@@ -3619,7 +3619,7 @@ var o = prefs.ot, k = otDateKey(), tk = todayKey(), p = k.split('-');
 var md = (+p[1]) + '／' + (+p[2]);
 var head = (k === tk ? '今日(' + md + ')' : md + '（' + wkOf(k) + '）') + (o.when || '') + '加班人員：';
 var lines = [head.replace(/：$/, '')], gs = otSync(), multi = gs.length > 1;
-if (o.sup) lines.push('督導：' + nameOut(o.sup));
+if (o.sup) lines.push('督導：' + (nmPerson(o.sup) || o.sup === '股長' ? nameOut(o.sup) : o.sup));   // 外單位自己輸入的名字照原樣，不縮寫
 gs.forEach(function (g, i) {
 var gl = [], f = (g.from || '').trim(), t = (g.to || '').trim(), nm = g.ppl.map(nameOut), rows = [];
 if (f || t) gl.push('時間：' + (f && t ? f + '～' + t : (f || t)));
