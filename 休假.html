@@ -1477,6 +1477,7 @@ ord.sort(function (a, b) { return (a.tm ? tmRange(a.tm)[0] : 2000) - (b.tm ? tmR
 ord.forEach(function (g) {
 var w = String(g.why || '').replace(/[；;]/g, '及'), ev = isOT(g.why) ? otGrpWhy(k, g.why, null) : '';
 t += '\n' + w + (ev ? '（' + ev + '）' : '') + '：' + g.names.map(nameOut).join('、');
+var sp = isOT(g.why) ? otSupShow(k, g.why, null) : ''; if (sp) t += '\n督導：' + sp.split('、').map(function (x) { return nmPerson(x) || x === '股長' ? nameOut(x) : x; }).join('、');
 });
 return t;
 }
