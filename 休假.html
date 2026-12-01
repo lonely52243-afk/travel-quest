@@ -1465,17 +1465,20 @@ return t;
 }
 function stayDutyText(k) {
 var names = stayOf(k).map(fmtStay), mons = monOf(k).map(function (m) { return nameOut(m.name); });
-var t = dayHead(k) + '\n留守：' + (names.length ? names.join('、') : '無');
-if (mons.length) t += '\n監控：' + mons.join('、');
 var G = {}, ord = [];
 (dutyAll[k] || []).forEach(function (x) {
 if (isTripDuty(k, x.n, x.why)) return;
 var g = G[x.why]; if (!g) { g = G[x.why] = { why: x.why, tm: x.time || '', names: [] }; ord.push(g); }
 if (g.names.indexOf(x.n) < 0) g.names.push(x.n);
 });
+var stRaw = stayOf(k).map(function (x) { return x.name; }), monRaw = monOf(k).map(function (m) { return m.name; }), ex = [];   // 留守列出當天所有的人：標了留守的＋有勤務（加班、查庫…）的
+ord.forEach(function (g) { g.names.forEach(function (n) { if (stRaw.indexOf(n) < 0 && monRaw.indexOf(n) < 0 && ex.indexOf(n) < 0) ex.push(n); }); otSupShow(k, g.why, null).split('、').forEach(function (n) { if (n && isOT(g.why) && nmPerson(n) && stRaw.indexOf(n) < 0 && monRaw.indexOf(n) < 0 && ex.indexOf(n) < 0) ex.push(n); }); });
+names = names.concat(ex.map(nameOut));
+var t = dayHead(k) + '\n留守：' + (names.length ? names.join('、') : '無');
+if (mons.length) t += '\n監控：' + mons.join('、');
 ord.sort(function (a, b) { return (a.tm ? tmRange(a.tm)[0] : 2000) - (b.tm ? tmRange(b.tm)[0] : 2000); });
 ord.forEach(function (g) {
-var w = String(g.why || '').replace(/[；;]/g, '及'), ev = isOT(g.why) ? otGrpWhy(k, g.why, null) : '';
+var w = String(g.why || '').replace(/[；;]/g, '及').replace(/[（(]指定[）)]\s*$/, ''), ev = isOT(g.why) ? otGrpWhy(k, g.why, null) : '';
 var spL = isOT(g.why) ? otSupShow(k, g.why, null).split('、').filter(Boolean) : [];
 var nm2 = spL.map(function (x) { return (nmPerson(x) || x === '股長' ? nameOut(x) : x) + '（督導）'; }).concat(g.names.filter(function (n) { return spL.indexOf(n) < 0; }).map(nameOut));
 t += '\n' + w + (ev ? '（' + ev + '）' : '') + '：' + nm2.join('、');
@@ -6482,7 +6485,7 @@ if (!o.off) { var b0 = o.here.length + o.stay.length + o.mon.length; L.push('應
 function line(t, list) { if (list.length) L.push(t + '：' + list.map(function (x) { return typeof x === 'string' ? nameOut(x) : nameOut(x.n) + (x.t ? '（' + (x.t === '上午' || x.t === '下午' ? x.t + '休' : x.t) + '）' : ''); }).join('、')); }
 eventsOf(k).forEach(function (e) { L.push('行程：' + (e.time ? e.time + ' ' : '') + e.title + '（' + evWho(e) + '）'); });
 line('休假', o.rest); line('出差', o.out.filter(function (x) { return x.t !== '受訓'; })); (function () { var gs = trainGroups(o.out.filter(function (x) { return x.t === '受訓'; })); if (gs.length) L.push('受訓：' + gs.map(function (g) { return (g.name === '受訓' && !g.span ? '' : g.name + (g.span ? '（' + g.span + '）' : '') + '：') + g.L.map(function (x) { return nameOut(x.n); }).join('、'); }).join('；')); })(); line('留守', o.stay); line('監控', o.mon);
-Object.keys(o.duty).forEach(function (w) { L.push('勤務（' + w + '）：' + o.duty[w].map(nameOut).join('、')); var sp = isOT(w) ? otSupShow(k, w, null) : ''; if (sp) L.push('督導：' + sp.split('、').map(function (x) { return nmPerson(x) || x === '股長' ? nameOut(x) : x; }).join('、')); });
+Object.keys(o.duty).forEach(function (w) { L.push('勤務（' + String(w).replace(/[（(]指定[）)]\s*$/, '') + '）：' + o.duty[w].map(nameOut).join('、')); var sp = isOT(w) ? otSupShow(k, w, null) : ''; if (sp) L.push('督導：' + sp.split('、').map(function (x) { return nmPerson(x) || x === '股長' ? nameOut(x) : x; }).join('、')); });
 try { flagDay(k).forEach(function (f) { L.push(f.ttl + (f.tm ? ' ' + f.tm : '') + '（' + f.nt + '）：' + f.names.map(nameOut).join('、')); }); } catch (e1) { /* 忽略 */ }
 try { var pl = dutyDayOf(k).plan; Object.keys(pl).forEach(function (it) { L.push(it + '：' + pl[it].map(function (p) { return nameOut(p.n); }).join('、')); }); } catch (e) { /* 忽略 */ }
 return L.join('\n');
