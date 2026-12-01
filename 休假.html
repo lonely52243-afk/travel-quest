@@ -1473,15 +1473,21 @@ if (g.names.indexOf(x.n) < 0) g.names.push(x.n);
 });
 var stRaw = stayOf(k).map(function (x) { return x.name; }), monRaw = monOf(k).map(function (m) { return m.name; }), ex = [];   // 留守列出當天所有的人：標了留守的＋有勤務（加班、查庫…）的
 ord.forEach(function (g) { g.names.forEach(function (n) { if (stRaw.indexOf(n) < 0 && monRaw.indexOf(n) < 0 && ex.indexOf(n) < 0) ex.push(n); }); otSupShow(k, g.why, null).split('、').forEach(function (n) { if (n && isOT(g.why) && nmPerson(n) && stRaw.indexOf(n) < 0 && monRaw.indexOf(n) < 0 && ex.indexOf(n) < 0) ex.push(n); }); });
-names = names.concat(ex.map(nameOut));
-var t = dayHead(k) + '\n留守：' + (names.length ? names.join('、') : '無');
-if (mons.length) t += '\n監控：' + mons.join('、');
+var rk = function (n) { for (var i = 0; i < employees.length; i++) if (employees[i].name === n) return i; return 9999; }, byRk = function (a, b) { return rk(a) - rk(b); };   // 照名冊（人員）的排序
+var sMap = {}; stayOf(k).forEach(function (x) { sMap[x.name] = fmtStay(x); });
+names = stRaw.concat(ex).sort(byRk).map(function (n) { return sMap[n] || nameOut(n); });
+var t = dayHead(k) + '\n▪ 留守：' + (names.length ? names.join('、') : '無');
+if (mons.length) t += '\n▪ 監控：' + mons.join('、');
 ord.sort(function (a, b) { return (a.tm ? tmRange(a.tm)[0] : 2000) - (b.tm ? tmRange(b.tm)[0] : 2000); });
 ord.forEach(function (g) {
 var w = String(g.why || '').replace(/[；;]/g, '及').replace(/[（(]指定[）)]\s*$/, ''), ev = isOT(g.why) ? otGrpWhy(k, g.why, null) : '';
-var spL = isOT(g.why) ? otSupShow(k, g.why, null).split('、').filter(Boolean) : [];
-var nm2 = spL.map(function (x) { return (nmPerson(x) || x === '股長' ? nameOut(x) : x) + '（督導）'; }).concat(g.names.filter(function (n) { return spL.indexOf(n) < 0; }).map(nameOut));
-t += '\n' + w + (ev ? '（' + ev + '）' : '') + '：' + nm2.join('、');
+if (isOT(g.why)) {
+var spL = otSupShow(k, g.why, null).split('、').filter(Boolean);
+var ppl = g.names.filter(function (n) { return spL.indexOf(n) < 0; }).sort(byRk).map(nameOut);
+t += '\n▪ ' + w + (ev ? '（' + ev + '）' : '');
+if (spL.length) t += '\n\u3000督導：' + spL.map(function (x) { return nmPerson(x) || x === '股長' ? nameOut(x) : x; }).join('、');
+t += '\n\u3000人員：' + (ppl.length ? ppl.join('、') : '無');
+} else t += '\n▪ ' + w + '：' + g.names.slice().sort(byRk).map(nameOut).join('、');
 });
 return t;
 }
@@ -3511,7 +3517,7 @@ var parts = [];
 if (outType === 'stay') {
 var sd = !!prefs.stayDuty;
 keys.forEach(function (k) { if (dayInfo(k).off) parts.push(sd ? stayDutyText(k) : stayText(k)); });
-$('outText').value = parts.length ? (sd ? '假日留守及勤務安排\n\n' : '') + parts.join('\n\n') : '此範圍沒有假日。';
+$('outText').value = parts.length ? (sd ? '【本週假日留守及勤務】\n\n' : '') + parts.join('\n\n') : '此範圍沒有假日。';
 $('outHint').textContent = parts.length + ' 個假日・名單是標記「留守」的人，文字框可直接修改';
 } else {
 keys.forEach(function (k) { parts.push(statusText(k)); });
