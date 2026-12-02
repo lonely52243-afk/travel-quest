@@ -252,7 +252,7 @@
   }
   .techBox > .ts::before {
     content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%;
-    background: linear-gradient(100deg, transparent, #8fc8ff26, transparent);
+    background: linear-gradient(100deg, #8fc8ff00 0%, #8fc8ff0d 30%, #8fc8ff1a 50%, #8fc8ff0d 70%, #8fc8ff00 100%);
     animation: sweep 7s linear infinite;
   }
   @keyframes sweep { from { transform: translateX(0); } to { transform: translateX(350%); } }
@@ -261,11 +261,35 @@
     padding: 24px 24px 26px;
     display: flex; flex-direction: column; gap: 12px;
   }
-  .chips { display: flex; gap: 8px; justify-content: space-between; }
-  .chips button { flex: 1; min-height: 36px; border-radius: 999px; font-size: 14px; font-weight: 800; letter-spacing: 1px; color: #b9c8f0;
-    background: #ffffff10; border: 1px solid #7fa8ff55; transition: transform .12s, filter .12s, background .2s, color .2s; }
-  .chips button:active { transform: scale(.96); filter: brightness(1.3); }
-  .chips button.on { color: #3a1a00; background: linear-gradient(180deg, #FFE9A0, #FFB22E); border-color: #FFE9A0; box-shadow: 0 0 12px #FFC24788; }
+  .themeBtn { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 12px; text-align: left;
+    background: #ffffff10; border: 1px solid #7fa8ff66; color: #b9c8f0; font-size: 15px; font-weight: 800; letter-spacing: 1px; transition: transform .12s, filter .12s; }
+  .themeBtn:active { transform: scale(.98); filter: brightness(1.3); }
+  .themeBtn b { flex: 1; text-align: right; color: #FFE9A0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .themeBtn b.none { color: #8fa3d6; font-weight: 700; }
+  .themeBtn i { font-style: normal; color: #7fa8ff; font-size: 20px; line-height: 1; }
+  #themeSheet { position: fixed; inset: 0; z-index: 95; display: none; align-items: flex-start; justify-content: center;
+    padding: calc(var(--sat) + 56px) 16px 16px; background: #030820d9; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #themeSheet.open { display: flex; }
+  .tsCard { width: min(100%, 400px); padding: 18px 16px 16px; border-radius: 18px; background: linear-gradient(180deg, #14267a, #0b1650);
+    border: 1px solid #7fa8ffaa; box-shadow: 0 10px 40px #000a, 0 0 24px #3a6cff44; display: flex; flex-direction: column; gap: 12px; }
+  .tsCard h3 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: 3px; color: #FFE9A0; text-align: center; }
+  #themeInput { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid #7fa8ff99; background: #060d36; color: #fff;
+    font-size: 17px; font-weight: 800; letter-spacing: 1px; outline: none; -webkit-appearance: none; appearance: none; }
+  #themeInput:focus { border-color: #FFC247; box-shadow: 0 0 0 2px #FFC24755; }
+  .tsAct { display: flex; gap: 10px; }
+  .tsAct button { flex: 1; min-height: 46px; border-radius: 12px; font-size: 17px; font-weight: 900; letter-spacing: 3px; transition: transform .12s, filter .12s; }
+  .tsAct button:active { transform: scale(.96); filter: brightness(1.2); }
+  #themeCancel { background: #ffffff14; border: 1px solid #7fa8ff88; color: #dbe6ff; }
+  #themeOk { background: linear-gradient(180deg, #FFE9A0, #FFB22E); border: 1px solid #FFE9A0; color: #3a1a00; box-shadow: 0 0 14px #FFC24766; }
+  .tsHead { display: flex; justify-content: space-between; align-items: center; color: #9fb4ee; font-size: 14px; font-weight: 800; letter-spacing: 2px; }
+  .tsHead button { min-height: 32px; padding: 0 12px; border-radius: 999px; background: #ffffff12; border: 1px solid #7fa8ff55; color: #b9c8f0; font-size: 13px; font-weight: 800; }
+  .tsList { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tsList button { min-height: 38px; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 800; color: #e6eeff; background: #ffffff14; border: 1px solid #7fa8ff66; }
+  .tsList button:active { filter: brightness(1.3); }
+  .tsList button.x { padding-right: 10px; border-color: #ff6b8a99; }
+  .tsList button.x::after { content: " ✕"; color: #ff8aa2; }
+  .tsList .empty { color: #7f93c8; font-size: 14px; }
+  #themeNone { align-self: center; min-height: 36px; padding: 0 14px; background: none; border: none; color: #8fa3d6; font-size: 14px; font-weight: 700; text-decoration: underline; }
   .panel hr { border: none; height: 1px; background: var(--line); }
   .row { display: flex; justify-content: space-between; align-items: center; }
   .row .lab { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; letter-spacing: 1px; }
@@ -300,7 +324,6 @@
     -webkit-appearance: none; appearance: none;
     width: var(--tw); height: var(--tw); border: none; border-radius: 0;
     background: url(data:image/webp;base64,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) center / contain no-repeat;
-    filter: drop-shadow(0 2px 5px #000a);
     transition: transform .15s;
   }
   input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.18); }
@@ -645,6 +668,9 @@
   #count.glow { animation: cntGlow 1.1s ease-out; }
   @keyframes cntGlow { 0% { filter: brightness(1); transform: scale(1); } 30% { filter: brightness(1.8) drop-shadow(0 0 14px #FFC247); transform: scale(1.14); } 100% { filter: none; transform: none; } }
   #result.multi .rSub { display: none; }
+  .rTheme { display: none; position: relative; z-index: 2; margin-top: 4px; padding: 4px 16px; border-radius: 999px; font-size: 16px; font-weight: 900; letter-spacing: 2px;
+    color: #FFE9A0; background: #0b1a4acc; border: 1px solid #FFC24799; box-shadow: 0 0 12px #FFC24744; opacity: 0; transition: opacity .5s .6s; max-width: 80vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #result.active .rTheme { opacity: 1; }
   #bgNote { position: fixed; left: 50%; top: calc(var(--sat) + 14px); transform: translate(-50%, -20px); z-index: 90; padding: 8px 16px; border-radius: 999px;
     background: #0b1a4aee; border: 1px solid #7fa8ff88; color: #e6eeff; font-size: 14px; font-weight: 800; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
   #bgNote.on { opacity: 1; transform: translate(-50%, 0); }
@@ -736,9 +762,7 @@
     </div>
     <div class="rng"><div class="trk"></div><div class="fill"></div><input type="range" id="numRange" min="1" max="5" step="1" value="1" aria-label="抽出人數"></div>
     <hr>
-    <div class="chips" id="themeChips" role="group" aria-label="開獎主題">
-      <button type="button" data-t="drink">買飲料</button><button type="button" data-t="treat">請客</button><button type="button" data-t="first">先上場</button><button type="button" data-t="duty">值日</button>
-    </div>
+    <button type="button" class="themeBtn" id="themeBtn"><span>這次要幹嘛</span><b id="themeVal" class="none">不指定</b><i>›</i></button>
   </div>
 
   <button class="btnGold pb pb-orange" id="goBtn"><i class="ic play"></i>開始遊戲</button>
@@ -782,11 +806,22 @@
 </div>
 
 <!-- ========== 開獎 ========== -->
+<div id="themeSheet" role="dialog" aria-modal="true" aria-label="這次要幹嘛">
+  <div class="tsCard">
+    <h3>這次要幹嘛</h3>
+    <input id="themeInput" type="text" maxlength="12" placeholder="自己輸入，例如：買飲料" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="tsAct"><button type="button" id="themeCancel">取消</button><button type="button" id="themeOk">確定</button></div>
+    <div class="tsHead"><span>常用</span><button type="button" id="themeEdit">整理</button></div>
+    <div class="tsList" id="themeList"></div>
+    <button type="button" id="themeNone">不指定</button>
+  </div>
+</div>
 <div id="bgNote"></div>
 <div id="result" class="layer">
   <div id="rFx"><i class="fw f1 a"></i><i class="fw f1 b"></i><i class="fw f2 a"></i><i class="fw f2 b"></i></div>
   <i id="rDog"></i>
   <div class="rTitle tImg" id="rTitle" role="img" aria-label="就是你！"></div>
+  <div class="rTheme" id="rTheme"></div>
   <div id="rBody"></div>
   <div class="rSub" id="rSub" role="img" aria-label="LUCKY YOU"></div>
   <div class="rQuote" id="rQuote"></div>
@@ -863,14 +898,10 @@
   let tickTimer = null, drawTimer = null, emptyTimer = null, flyTimer = null;
   let muted = false, wakeLock = null;
   let tapSeq = 0, peakN = 0, curSz = SIZE_BIG, gridCap = Infinity;
-  let skipDraw = null, lastQ = -1, revealT = [];
-  const THEMES = {
-    drink: ['今天就是你去買飲料！', '飲料就交給你啦！', '辛苦了，飲料靠你！'],
-    treat: ['今天輪到你請客！', '荷包準備好了嗎？', '請客大使就是你！'],
-    first: ['你先上場！', '第一棒就是你！', '衝吧，輪到你！'],
-    duty:  ['今天輪到你值日！', '這次由你負責！', '辛苦你了，值日生！']
-  };
-  let theme = '';
+  let skipDraw = null, lastQ = -1, revealT = [], finalLine = '', fxTimer = null;
+  const THEME_SEED = ['買飲料', '請客', '留下來', '監工', '出公差'];
+  const THEME_MAX = 8, THEME_LEN = 6;
+  let theme = '', themeList = [], themeEdit = false;
   let lastTapAt = 0, lastTapX = -99, lastTapY = -99, lastRoster = [];
   let ARENA = { x: 14, y: 120, w: 300, h: 400 };
   let confettiRaf = 0;
@@ -1092,17 +1123,72 @@
   function renderSound() { soundBtn.classList.toggle('muted', muted); }
   muted = store.get('muted', '0') === '1';
   renderSound();
-  // 開獎主題：讀取上次選擇，再點一次同一個即取消
-  theme = store.get('theme', '');
-  if (!THEMES[theme]) theme = '';
-  const chips = $('themeChips');
-  const renderTheme = () => chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === theme));
-  renderTheme();
-  chips.addEventListener('click', e => {
-    const bt = e.target.closest('button'); if (!bt) return;
-    theme = (theme === bt.dataset.t) ? '' : bt.dataset.t;
-    store.set('theme', theme); renderTheme();
-  });
+  /* ---------- 台詞庫（與抽籤、主題完全分離；洗牌池不重複） ---------- */
+  const LINES = {
+    single: [{s:"幽默",t:"別看旁邊，就是你！"},{s:"幽默",t:"沒看錯，真的是你！"},{s:"幽默",t:"不用懷疑，就是你！"},{s:"幽默",t:"欸！是你耶！"},{s:"幽默",t:"這麼巧，就是你！"},{s:"幽默",t:"沒想到吧！"},{s:"幽默",t:"驚不驚喜？"},{s:"幽默",t:"答案就在眼前！"},{s:"幽默",t:"鏡頭請給這一位！"},{s:"幽默",t:"看來今天很有戲！"},{s:"俏皮",t:"就決定是你了！"},{s:"俏皮",t:"登登！就是你！"},{s:"俏皮",t:"嘿嘿，找到你了！"},{s:"俏皮",t:"這次輪到你啦！"},{s:"俏皮",t:"就是這位朋友！"},{s:"俏皮",t:"猜到了嗎？"},{s:"俏皮",t:"答案是你！"},{s:"俏皮",t:"沒錯，正是你！"},{s:"俏皮",t:"來了來了，就是你！"},{s:"俏皮",t:"猜對的人請舉手！"},{s:"命運",t:"天選之人就是你！"},{s:"命運",t:"命運的安排！"},{s:"命運",t:"命運選中了你！"},{s:"命運",t:"一切都是緣分！"},{s:"命運",t:"命運之輪停在這裡！"},{s:"命運",t:"這就是命運的答案！"},{s:"命運",t:"冥冥之中自有安排！"},{s:"命運",t:"命運指向了你！"},{s:"命運",t:"這一刻，答案揭曉！"},{s:"命運",t:"命運之選，正式揭曉！"},{s:"熱血",t:"今天的主角登場！"},{s:"熱血",t:"全場焦點就是你！"},{s:"熱血",t:"主角正式登場！"},{s:"熱血",t:"聚光燈就位！"},{s:"熱血",t:"掌聲歡迎這一位！"},{s:"熱血",t:"重磅揭曉！"},{s:"熱血",t:"就是這個瞬間！"},{s:"熱血",t:"萬眾矚目的這一刻！"},{s:"熱血",t:"主角已經就位！"},{s:"熱血",t:"全場注意，答案來了！"},{s:"遊戲",t:"今日 SSR 登場！"},{s:"遊戲",t:"目標已鎖定！"},{s:"遊戲",t:"隨機選擇完成！"},{s:"遊戲",t:"系統指定，就是你！"},{s:"遊戲",t:"本輪主角已確認！"},{s:"遊戲",t:"抽籤結果已解鎖！"},{s:"遊戲",t:"選擇完成！"},{s:"遊戲",t:"本輪答案正式公開！"},{s:"遊戲",t:"隨機結果出爐！"},{s:"遊戲",t:"命運配對成功！"}],
+    multi: [{s:"幽默",t:"別看旁邊，就是你們！"},{s:"幽默",t:"沒看錯，就是各位！"},{s:"幽默",t:"欸！是你們耶！"},{s:"幽默",t:"這個組合有意思！"},{s:"幽默",t:"沒想到是這個組合吧！"},{s:"幽默",t:"猜對幾個了？"},{s:"俏皮",t:"就決定是你們了！"},{s:"俏皮",t:"登登！名單出爐！"},{s:"俏皮",t:"就是這幾位！"},{s:"俏皮",t:"各位，輪到你們啦！"},{s:"俏皮",t:"答案就是這些朋友！"},{s:"俏皮",t:"沒錯，就是這個組合！"},{s:"命運",t:"天選陣容出爐！"},{s:"命運",t:"命運的安排！"},{s:"命運",t:"緣分讓各位相遇！"},{s:"命運",t:"命運選擇了這個組合！"},{s:"命運",t:"命運名單正式揭曉！"},{s:"命運",t:"一切都是緣分！"},{s:"熱血",t:"今天的主角們登場！"},{s:"熱血",t:"全場焦點就在這裡！"},{s:"熱血",t:"掌聲歡迎各位！"},{s:"熱血",t:"主角陣容正式公開！"},{s:"熱血",t:"全員登場！"},{s:"熱血",t:"萬眾矚目的名單！"},{s:"遊戲",t:"SSR 陣容出爐！"},{s:"遊戲",t:"目標名單已確認！"},{s:"遊戲",t:"隨機組合完成！"},{s:"遊戲",t:"本輪陣容已解鎖！"},{s:"遊戲",t:"本輪名單正式公開！"},{s:"遊戲",t:"命運組合確認完成！"}],
+    singleAll: [{s:"x",t:"隨機選擇完成！"},{s:"x",t:"選擇完成！"},{s:"x",t:"本輪主角已確認！"},{s:"x",t:"本輪答案正式公開！"},{s:"x",t:"隨機結果出爐！"},{s:"x",t:"抽籤結果已解鎖！"},{s:"x",t:"目標已鎖定！"}],
+    multiAll: [{s:"x",t:"登登！名單出爐！"},{s:"x",t:"全員登場！"},{s:"x",t:"隨機組合完成！"},{s:"x",t:"本輪陣容已解鎖！"},{s:"x",t:"本輪名單正式公開！"},{s:"x",t:"目標名單已確認！"}],
+    draw: [{s:"x",t:"命運轉動中……"},{s:"x",t:"究竟會是誰呢？"},{s:"x",t:"答案即將揭曉……"},{s:"x",t:"緊張的時刻到了……"},{s:"x",t:"正在尋找本輪主角……"},{s:"x",t:"命運正在做選擇……"},{s:"x",t:"結果即將出爐……"},{s:"x",t:"讓我們拭目以待……"},{s:"x",t:"猜猜看會是誰……"},{s:"x",t:"聚光燈準備中……"},{s:"x",t:"隨機選擇中……"},{s:"x",t:"命運之輪轉動中……"},{s:"x",t:"好戲即將登場……"},{s:"x",t:"正在揭開謎底……"},{s:"x",t:"就快知道答案了……"},{s:"x",t:"神祕名單即將公開……"},{s:"x",t:"每一位都有機會……"},{s:"x",t:"正在確認本輪結果……"},{s:"x",t:"答案呼之欲出……"},{s:"x",t:"主角即將登場……"}],
+    final: [{s:"x",t:"關鍵時刻到了！"},{s:"x",t:"最後倒數！"},{s:"x",t:"準備揭曉！"},{s:"x",t:"答案即將出爐！"},{s:"x",t:"緊張的時刻到了！"},{s:"x",t:"命運即將揭曉！"},{s:"x",t:"就快知道答案了！"},{s:"x",t:"精彩就在下一秒！"},{s:"x",t:"即將鎖定名單！"},{s:"x",t:"倒數進入最後階段！"}]
+  };
+  let recentQ = [];
+  try { recentQ = JSON.parse(store.get('qrecent', '[]')); } catch (e) { recentQ = []; }
+  if (!Array.isArray(recentQ)) recentQ = [];
+  const qPool = {}, qLast = {};
+  function pickLine(key, ok) {
+    const items = LINES[key];
+    const valid = i => !ok || ok(items[i]);
+    let pool = (qPool[key] || []).filter(valid);
+    if (!pool.length) pool = shuffled(items.map((_, i) => i)).filter(valid);
+    if (!pool.length) pool = items.map((_, i) => i);
+    let c = pool.filter(i => items[i].s !== qLast[key] && recentQ.indexOf(items[i].t) < 0);
+    if (!c.length) c = pool.filter(i => recentQ.indexOf(items[i].t) < 0);
+    if (!c.length) c = pool.filter(i => items[i].t !== recentQ[0]);
+    if (!c.length) c = pool;
+    const i = c[randInt(c.length)];
+    qPool[key] = pool.filter(x => x !== i);
+    qLast[key] = items[i].s;
+    recentQ = [items[i].t].concat(recentQ.filter(x => x !== items[i].t)).slice(0, 12);
+    store.set('qrecent', JSON.stringify(recentQ));
+    return items[i].t;
+  }
+  // 開獎主題（這次要幹嘛）：自己輸入＋常用清單
+  const cleanTheme = v => Array.from(String(v || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim()).slice(0, THEME_LEN).join('').trim();
+  try { themeList = JSON.parse(store.get('themes', 'null')); } catch (e) { themeList = null; }
+  if (!Array.isArray(themeList)) themeList = THEME_SEED.slice();
+  themeList = themeList.map(cleanTheme).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).slice(0, THEME_MAX);
+  theme = cleanTheme(store.get('theme2', ''));
+  const sheet = $('themeSheet'), tIn = $('themeInput'), tList = $('themeList');
+  const renderThemeBtn = () => { const v = $('themeVal'); v.textContent = theme || '不指定'; v.classList.toggle('none', !theme); };
+  const renderThemeList = () => {
+    tList.innerHTML = '';
+    if (!themeList.length) { const e = document.createElement('span'); e.className = 'empty'; e.textContent = '還沒有常用項目'; tList.appendChild(e); }
+    themeList.forEach(t => {
+      const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = t; if (themeEdit) bt.className = 'x';
+      bt.addEventListener('click', () => {
+        if (themeEdit) { themeList = themeList.filter(x => x !== t); store.set('themes', JSON.stringify(themeList)); renderThemeList(); }
+        else { tIn.value = t; }
+      });
+      tList.appendChild(bt);
+    });
+    $('themeEdit').textContent = themeEdit ? '完成' : '整理';
+  };
+  const openSheet = () => { themeEdit = false; tIn.value = theme; renderThemeList(); sheet.classList.add('open'); };
+  const closeSheet = () => { sheet.classList.remove('open'); tIn.blur(); };
+  $('themeBtn').addEventListener('click', openSheet);
+  $('themeCancel').addEventListener('click', closeSheet);
+  $('themeEdit').addEventListener('click', () => { themeEdit = !themeEdit; renderThemeList(); });
+  $('themeNone').addEventListener('click', () => { theme = ''; store.set('theme2', ''); renderThemeBtn(); closeSheet(); });
+  const confirmTheme = () => {
+    theme = cleanTheme(tIn.value);
+    if (theme) { themeList = [theme].concat(themeList.filter(x => x !== theme)).slice(0, THEME_MAX); store.set('themes', JSON.stringify(themeList)); }
+    store.set('theme2', theme); renderThemeBtn(); closeSheet();
+  };
+  $('themeOk').addEventListener('click', confirmTheme);
+  tIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); confirmTheme(); } });
+  sheet.addEventListener('pointerdown', e => { if (e.target === sheet) closeSheet(); });
+  renderThemeBtn();
   // 震動開關：裝置不支援震動（例如 iPhone Safari）就不顯示
   const vibBtn = $('vibBtn');
   vibOn = store.get('vib', '1') === '1';
@@ -1233,10 +1319,12 @@
     const n = players.size;
     let t, warn = false;
     arena.classList.toggle('empty', accepting && n === 0);
+    const cap = (MODE === 'tap') ? MAX_TAP : MAX_HOLD;
     if (n === 0)                       t = '';
     else if (n < PICK_COUNT)           { t = `人數不足 ${PICK_COUNT} 人，將全部中獎`; warn = true; }
     else if (n >= (MODE === 'tap' ? MAX_TAP : MAX_HOLD)) t = `已達 ${MODE === 'tap' ? MAX_TAP : MAX_HOLD} 人上限`;
     else                               t = (MODE === 'tap') ? '點一下加入，再點頭像取消' : '持續按住，放開即退出';
+    if (finalLine && !warn && n > 0 && n < cap) t = finalLine;
     hintEl.textContent = t;
     hintEl.classList.toggle('warn', warn);
   }
@@ -1374,10 +1462,13 @@
     if (flyTimer)   { clearTimeout(flyTimer);   flyTimer = null; }
     stopConfetti();
     revealT.forEach(clearTimeout); revealT = [];
+    clearTimeout(fxTimer);
+    document.querySelectorAll('#result .star').forEach(s => s.remove());
     unlockScreen();
     clearPlayers();
     rBody.innerHTML = '';
     arena.dataset.phase = '';
+    finalLine = '';
     ringWrap.classList.remove('danger', 'strong', 'spot');
     $('cheer').classList.remove('on'); clearTimeout(cheerT);
     const sw0 = $('swirl'); if (sw0) sw0.remove();
@@ -1425,6 +1516,7 @@
         if (sec <= 3 && sec >= 1) {
           arena.dataset.phase = 'danger';
           ringWrap.classList.add('danger');
+          if (!finalLine) { finalLine = pickLine('final'); updateHint(); }
           if (sec === 2) ringWrap.classList.add('strong');
           if (sec === 1) { ringWrap.classList.remove('spot'); void ringWrap.offsetWidth; ringWrap.classList.add('spot'); sfx.final(); heartbeat(1.3); buzz(45); }
           else           { sfx.urgent(); heartbeat(1); buzz(25); }
@@ -1470,7 +1562,7 @@
 
     arena.dataset.phase = '';
     ringWrap.style.display = 'none';
-    hintEl.innerHTML = '<i class="ic lock"></i>' + ['幸運之神正在挑選……', '命運轉動中……', '究竟會是誰呢？'][randInt(3)];
+    hintEl.innerHTML = '<i class="ic lock"></i>' + pickLine('draw');
     hintEl.classList.remove('warn');
     phaseEl.style.display = 'block';
     $('cheer').classList.remove('on');
@@ -1556,19 +1648,19 @@
 
     showScreen('result');
     $('rCount').textContent = `共 ${list.length} 人報名`;
-    const quotes = wins.length === 1
-      ? ['別看旁邊，就是你！', '今天的主角登場！', '命運選中了你！', '千挑萬選，就是你！', '這次輪到你啦！', '幸運降臨！', '就決定是你了！', '今天就交給你啦！']
-      : ['別看旁邊，就是你們！', '今天的主角登場！', '命運選中了你們！', '千挑萬選，就是你們！', '這次輪到你們啦！', '幸運降臨！', '就決定是你們了！', '今天就交給你們啦！'];
-    const qs = theme ? THEMES[theme].map(q => wins.length === 1 ? q : q.replace(/你/g, '你們')) : quotes;
-    let qi = randInt(qs.length); if (qi === lastQ) qi = (qi + 1 + randInt(qs.length - 1)) % qs.length; lastQ = qi;
-    $('rQuote').textContent = qs[qi];
+    const all = wins.length === list.length;
+    const qKey = (wins.length === 1 ? 'single' : 'multi') + (all ? 'All' : '');
+    // 單人且主標題已是「就是你！」時，避開語意重複的句子
+    $('rQuote').textContent = pickLine(qKey, wins.length === 1 && !all ? (it => it.t.indexOf('就是你') < 0) : null);
+    const rth = $('rTheme'); rth.textContent = theme; rth.style.display = theme ? 'block' : 'none';
     if (wins.length === 1) buildSingle(wins[0]); else buildGrid(wins);
     const rt = $('rTitle');
     const rq = $('rQuote');
     const fx = 'ABC'[Math.floor(Math.random() * 3)];
     $('result').dataset.fx = fx;
     $('result').classList.toggle('multi', wins.length > 1);
-    if (fx === 'B') setTimeout(() => { for (let k = 0; k < 8; k++) spawnStar($('result'), (15 + Math.random() * 70) + '%', (12 + Math.random() * 40) + '%', 30); }, 700);
+    clearTimeout(fxTimer);
+    if (fx === 'B') fxTimer = setTimeout(() => { for (let k = 0; k < 8; k++) spawnStar($('result'), (15 + Math.random() * 70) + '%', (12 + Math.random() * 40) + '%', 30); }, 700);
     if (wins.length === 1) { rt.className = 'rTitle tImg'; rt.textContent = ''; rt.setAttribute('aria-label', '就是你！'); rq.className = 'rQuote bubble'; }
     else { rt.className = 'rTitle rib'; rt.textContent = '中獎名單'; rt.removeAttribute('aria-label'); rq.className = 'rQuote plate'; $('rCount').textContent = `${wins.length} 位幸運兒 · 共 ${list.length} 人報名`; }
     startConfetti();
