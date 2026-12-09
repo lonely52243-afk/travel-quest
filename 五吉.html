@@ -294,7 +294,7 @@ const FLT = { all: '全部', core: '核心', priority: '優先', watch: '觀察'
 /* ---------- 探索：搜尋、題材、個股介紹（資料全部來自後端 Directory，不寫死） ---------- */
 const MKN = { tse: '上市', otc: '上櫃', emg: '興櫃' };
 const PEND = '<span class="ex-pend">待查證</span>';
-const vLabel = v => { v = String(v || ''); if (/^已查證/.test(v)) return '✔ ' + esc(v); if (/^手動編輯/.test(v)) return '✎ ' + esc(v); if (/^初稿/.test(v)) return '初稿，待查證'; return '尚未查證'; };
+const vLabel = v => { v = String(v || ''); if (/^已查證/.test(v)) return '✔ ' + esc(v); if (/^手動編輯/.test(v)) return '✎ ' + esc(v); if (/^初稿/.test(v)) return '初稿，待查證'; return v ? esc(v) : '尚未查證'; };
 S.ex = { list: null }; S.exMap = {}; S.exTab = 'intro'; S.exEdit = false; S.exCode = ''; S.exHome = null; S.exLoading = false; S.exAllCat = false;
 async function loadExHome() {
   S.exLoading = true;
