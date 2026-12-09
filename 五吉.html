@@ -210,7 +210,7 @@ const stockOf = c => B().stocks.find(s => s.code === c);
 const tgtOf = c => B().targets.find(t => t.code === c);
 const posOf = c => B().positions.find(p => p.code === c);
 const priceOf = c => { const p = S.prices[c]; return p && Number(p.p) > 0 ? Number(p.p) : NaN; };
-const stale = c => { const p = S.prices[c]; return !!(p && p.d && B() && p.d !== B().today); };
+const stale = c => { const p = S.prices[c]; if (!p || !p.d) return false; let m = ''; Object.keys(S.prices).forEach(k => { const d = (S.prices[k] || {}).d; if (d && d > m) m = d; }); return p.d < m; };
 function levels(code) {
   const t = tgtOf(code); if (!t) return [];
   const out = [];
@@ -293,7 +293,7 @@ const FLT = { all: '全部', core: '核心', priority: '優先', watch: '觀察'
 /* ---------- 探索：搜尋、題材、個股介紹（資料全部來自後端 Directory，不寫死） ---------- */
 const MKN = { tse: '上市', otc: '上櫃', emg: '興櫃' };
 const PEND = '<span class="ex-pend">待查證</span>';
-S.ex = { list: null }; S.exMap = {}; S.exTab = 'intro'; S.exCode = ''; S.exHome = null; S.exLoading = false; S.exAllCat = false;
+S.ex = { list: null }; S.exMap = {}; S.exTab = 'intro'; S.exEdit = false; S.exCode = ''; S.exHome = null; S.exLoading = false; S.exAllCat = false;
 async function loadExHome() {
   S.exLoading = true;
   try { const r = await api('directoryHome'); S.exHome = r.data; } catch (e) { S.exHome = { fail: e.message || '載入失敗' }; }
@@ -335,10 +335,14 @@ function exDetail() {
   const tab = S.exTab, st = B().stocks.find(s => s.code === x.code);
   const card = (t, v) => `<div class="ex-c"><h4>${t}</h4><p>${v ? esc(v) : PEND}</p></div>`;
   let body = '';
-  if (tab === 'intro') {
+  if (tab === 'intro' && S.exEdit) {
+    const fld = (k, lb, v, mx) => `<div class="ex-c"><h4>${lb}</h4><textarea id="ed_${k}" maxlength="${mx}" style="min-height:${k === 'summary' || k === 'products' ? 78 : 44}px;font:15px/1.5 var(--sans)">${esc(v || '')}</textarea></div>`;
+    body = fld('summary', '這家公司在做什麼？（白話，200 字內）', x.summary, 200) + fld('products', '主要產品（200 字內）', x.products, 200) + fld('chain', '產業鏈位置（40 字內）', x.chain, 40) + fld('theme', '產業題材（40 字內）', x.theme, 40)
+      + '<div class="row" style="gap:8px"><button class="btn full" data-act="exEditCancel">取消</button><button class="btn p full" data-act="exSave">儲存</button></div>';
+  } else if (tab === 'intro') {
     body = card('這家公司在做什麼？', x.summary) + card('主要產品', x.products)
       + `<div class="ex-c"><h4>產業鏈位置</h4>${x.chain ? `<div class="ex-chain">${esc(x.chain)}・${esc(x.name)}</div>` : `<p>${PEND}</p>`}</div>`
-      + `<div class="sub" style="margin-top:6px">查證狀態：${x.verified ? esc(x.verified) : '尚未查證'}</div>`;
+      + `<div class="sub" style="margin:6px 0">查證狀態：${x.verified ? esc(x.verified) : '尚未查證'}</div><button class="btn s full" data-act="exEdit">編輯說明</button>`;
   } else if (tab === 'fin') {
     const hasCap = Number.isFinite(Number(x.mktCap)) && x.mktCap !== '';
     body = hasCap ? `<div class="ex-c"><div class="grid"><div><div class="k">市值（億）</div><div class="n" style="font:800 20px var(--serif)">${n2(Number(x.mktCap))}</div></div><div><div class="k">市值排名</div><div class="n" style="font:800 20px var(--serif)">${x.capRank || '--'}</div></div>
@@ -634,10 +638,20 @@ const A = {
     const b = $('#exBody'); if (b) b.innerHTML = exBody();
   },
   async exOpen(el) {
-    const c = el.dataset.code; S.exCode = c; S.exTab = 'intro';
+    const c = el.dataset.code; S.exCode = c; S.exTab = 'intro'; S.exEdit = false;
     if (!S.exMap[c]) { try { const r = await api('directoryInfo', { codes: [c] }); const d = r.data.info[c]; if (d) S.exMap[c] = d; } catch (e) { toast(e.message, true); return; } }
     if (!S.exMap[c]) { const s = B().stocks.find(x => x.code === c); S.exMap[c] = { code: c, name: s ? s.name : c, market: '', category: '', theme: '', summary: '', products: '', chain: '', verified: '', mktCap: '' }; }
     openSheet(exDetail());
+  },
+  exEdit() { S.exEdit = true; $('#sheetBody').innerHTML = exDetail(); },
+  exEditCancel() { S.exEdit = false; $('#sheetBody').innerHTML = exDetail(); },
+  exSave(el) {
+    const c = S.exCode, v = k => ($('#ed_' + k).value || '').trim();
+    guard(el, async () => {
+      const r = await api('saveDirectory', { code: c, summary: v('summary'), products: v('products'), chain: v('chain'), theme: v('theme') });
+      S.exMap[c] = Object.assign(S.exMap[c] || {}, r.data); if (S.dir) S.dir[c] = S.exMap[c];
+      S.exEdit = false; S.exHome = null; $('#sheetBody').innerHTML = exDetail();
+    }, '已儲存');
   },
   exTab(el) { S.exTab = el.dataset.k; $('#sheetBody').innerHTML = exDetail(); },
   tab(el) { S.tab = el.dataset.t; ls.set('sr_tab', S.tab); window.scrollTo(0, 0); render(); },
