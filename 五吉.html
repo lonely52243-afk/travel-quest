@@ -59,8 +59,17 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;padding:0;accent-color:
 label{display:block;font-size:12px;color:var(--mute);margin:12px 0 4px}.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 fieldset{border:0;border-top:1px solid var(--line);margin:14px 0 0;padding:6px 0 0}legend{font:700 12px var(--sans);letter-spacing:.14em;color:var(--bronze);padding:0 8px 0 0}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;min-height:44px}
+.ex-s{position:relative;margin:12px 0 10px}.ex-s input{padding-left:38px}.ex-s svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--bronze);stroke-width:2;stroke-linecap:round}
+.ex-m{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 4px}
+.ex-m button,.ex-t button{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);color:var(--paper);text-align:center}
+.ex-m button{padding:10px 4px;display:flex;flex-direction:column;gap:2px}.ex-m b{font:900 22px/1.1 var(--serif);color:var(--obs)}.ex-m span{font-size:12px;color:var(--mute)}
+.ex-t{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ex-t button{padding:12px 4px;font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:2px;min-height:64px;justify-content:center}.ex-t i{font:500 11px/1 var(--sans);color:var(--mute);font-style:normal}
+.ex-c{background:var(--ink3);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:8px 0}.ex-c h4{margin:0 0 6px;font:700 13px/1 var(--sans);letter-spacing:.12em;color:var(--bronze)}.ex-c p{margin:0;font-size:15px;line-height:1.6}
+.ex-chain{border:1px solid var(--bronze);background:var(--obs);color:var(--ink);font-weight:800;text-align:center;padding:10px;border-radius:var(--r)}
+.ex-tabs{display:flex;gap:6px;margin:10px 0}.ex-tabs button{flex:1;min-height:38px;border:1px solid var(--line);background:var(--ink);color:var(--mute);border-radius:var(--r);font-weight:700}.ex-tabs button.on{background:var(--ink3);color:var(--paper);border-color:var(--bronze)}
+.ex-pend{color:var(--mute);font-style:italic}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--ink);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 nav button{border:0;border-radius:0;min-height:56px;padding:8px 0 6px;color:var(--mute);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
 nav button.on{color:var(--red)}nav button.on:before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;background:var(--red)}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -94,6 +103,7 @@ summary:after{content:"＋";color:var(--bronze);font:500 18px var(--sans)}detail
 <div id="app"></div>
 <nav id="nav"><div>
 <button data-act="tab" data-t="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>首頁</button>
+<button data-act="tab" data-t="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>探索</button>
 <button data-act="tab" data-t="stocks"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>股票</button>
 <button data-act="tab" data-t="orders"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg>掛單</button>
 <button data-act="tab" data-t="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>設定</button>
@@ -150,7 +160,7 @@ async function loadDir() {
   try { const codes = S.b.stocks.map(s => s.code).slice(0, 200); const r = await api('directoryInfo', { codes }); S.dir = Object.assign(S.dir || {}, r.data.info || {}); } catch (e) { /* 名錄失敗不影響主功能 */ }
 }
 const dirOf = c => (S.dir && S.dir[c]) || null;
-let dirTimer;
+let dirTimer, exTimer;
 async function dirLookup() {
   const f = $('#sf'); if (!f || f.dataset.id) return;
   const code = String(f.elements.code.value || '').trim().toUpperCase(), h = $('#dirHint'); if (!h) return;
@@ -308,6 +318,71 @@ function viewHome() {
 
 /* ---------- 股票 ---------- */
 const FLT = { all: '全部', core: '核心', priority: '優先', watch: '觀察', extra: '其他', widget: '小工具' };
+/* ---------- 探索：搜尋、題材、個股介紹（資料全部來自後端 Directory，不寫死） ---------- */
+const MKN = { tse: '上市', otc: '上櫃', emg: '興櫃' };
+const PEND = '<span class="ex-pend">待查證</span>';
+S.ex = { list: null }; S.exMap = {}; S.exTab = 'intro'; S.exCode = ''; S.exHome = null; S.exLoading = false; S.exAllCat = false;
+async function loadExHome() {
+  S.exLoading = true;
+  try { const r = await api('directoryHome'); S.exHome = r.data; } catch (e) { S.exHome = { fail: e.message || '載入失敗' }; }
+  S.exLoading = false; if (S.tab === 'explore') { const b = $('#exBody'); if (b) b.innerHTML = exBody(); }
+}
+function exItem(x) {
+  S.exMap[x.code] = x;
+  return `<div class="item" data-act="exOpen" data-code="${esc(x.code)}" style="cursor:pointer"><div class="l"><b>${esc(x.name)}</b><span class="code">${esc(x.code)}</span><br><span class="sub">${esc(MKN[x.market] || '市場待確認')}${x.category ? '・' + esc(x.category) : ''}${x.theme ? '・' + esc(x.theme) : ''}</span></div><div class="r sub">${x.summary ? esc(x.summary).slice(0, 14) + (x.summary.length > 14 ? '…' : '') : PEND}</div></div>`;
+}
+function exBody() {
+  const L = S.ex.list;
+  if (L) {
+    return `<div class="row" style="margin:6px 0"><button class="btn s" data-act="exBack">← 返回</button><div class="sub n">${L.loading ? '載入中…' : '共 ' + L.total + ' 檔'}</div></div>
+    <div class="serif" style="font-weight:900;font-size:18px;margin:4px 0">${esc(L.title)}</div>
+    <div class="list">${L.items.map(exItem).join('') || (L.loading ? '' : '<div class="sub" style="padding:14px 2px">沒有符合的股票</div>')}</div>
+    ${L.items.length < L.total ? '<button class="btn s full" style="margin:10px 0" data-act="exMore">載入更多</button>' : ''}`;
+  }
+  const H = S.exHome;
+  if (!H) return '<div class="sub" style="padding:14px 2px">載入中…</div>';
+  if (H.fail) return `<div class="sub" style="padding:14px 2px">${esc(H.fail)}　<button class="btn s" data-act="exReload">重試</button></div>`;
+  const useTheme = H.themes.length >= 3, tiles = useTheme ? H.themes.slice(0, 12) : H.categories.slice(0, S.exAllCat ? 40 : 12);
+  const mine = B().stocks.filter(s => s.enabled && s.group !== 'extra').slice(0, 8);
+  return `<div class="ex-m">${['tse', 'otc', 'emg'].map(k => `<button data-act="exMarket" data-k="${k}"><b class="n">${(H.byMarket[k] || 0).toLocaleString('en-US')}</b><span>${MKN[k]}</span></button>`).join('')}</div>
+  <div class="sub" style="margin:4px 0 0">名錄共 ${H.total.toLocaleString('en-US')} 檔，點家數可瀏覽該市場。</div>
+  <h2><span class="t">${useTheme ? '產業題材' : '產業分類'}</span>${useTheme ? '' : `<button class="btn s" data-act="exAllCat">${S.exAllCat ? '收合' : '全部分類'}</button>`}</h2>
+  <div class="ex-t">${tiles.map(t => `<button data-act="${useTheme ? 'exTheme' : 'exCat'}" data-v="${esc(t.name)}">${esc(t.name)}<i class="n">${t.count} 檔</i></button>`).join('')}</div>
+  ${useTheme ? `<div style="margin-top:8px"><button class="btn s full" data-act="exAllCat">${S.exAllCat ? '收合官方產業別' : '依官方產業別瀏覽'}</button></div>${S.exAllCat ? `<div class="ex-t" style="margin-top:8px">${H.categories.map(t => `<button data-act="exCat" data-v="${esc(t.name)}">${esc(t.name)}<i class="n">${t.count} 檔</i></button>`).join('')}</div>` : ''}` : ''}
+  <h2><span class="t">我的觀察</span></h2>
+  ${mine.length ? `<div class="list">${mine.map(s => `<div class="item" data-act="exOpen" data-code="${esc(s.code)}" style="cursor:pointer"><div class="l"><b>${esc(s.name)}</b><span class="code">${esc(s.code)}</span><br><span class="sub">${esc(s.industry || '')}</span></div><div class="r sub">${GROUPS[s.group] || ''}</div></div>`).join('')}</div>` : '<div class="sub">尚未追蹤任何股票。</div>'}`;
+}
+function viewExplore() {
+  return `${header()}
+  <div class="banner"><div class="bt"><b class="serif">探索產業</b><span>搜尋代號、公司、產業題材</span></div><div class="art"></div></div>
+  <div class="ex-s"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="exq" type="search" placeholder="搜尋代號、公司、產業題材" value="${esc(S.exQ || '')}" autocomplete="off"></div>
+  <div id="exBody">${exBody()}</div>`;
+}
+function exDetail() {
+  const x = S.exMap[S.exCode]; if (!x) return '<div class="sub">查無資料</div>';
+  const tab = S.exTab, st = B().stocks.find(s => s.code === x.code);
+  const card = (t, v) => `<div class="ex-c"><h4>${t}</h4><p>${v ? esc(v) : PEND}</p></div>`;
+  let body = '';
+  if (tab === 'intro') {
+    body = card('這家公司在做什麼？', x.summary) + card('主要產品', x.products)
+      + `<div class="ex-c"><h4>產業鏈位置</h4>${x.chain ? `<div class="ex-chain">${esc(x.chain)}・${esc(x.name)}</div>` : `<p>${PEND}</p>`}</div>`
+      + `<div class="sub" style="margin-top:6px">查證狀態：${x.verified ? esc(x.verified) : '尚未查證'}</div>`;
+  } else if (tab === 'fin') {
+    const hasCap = Number.isFinite(Number(x.mktCap)) && x.mktCap !== '';
+    body = hasCap ? `<div class="ex-c"><div class="grid"><div><div class="k">市值（億）</div><div class="n" style="font:800 20px var(--serif)">${n2(Number(x.mktCap))}</div></div><div><div class="k">市值排名</div><div class="n" style="font:800 20px var(--serif)">${x.capRank || '--'}</div></div>
+      <div><div class="k">成交值（億）</div><div class="n" style="font:800 20px var(--serif)">${x.turnover !== '' ? n2(Number(x.turnover)) : '--'}</div></div><div><div class="k">成交值排名</div><div class="n" style="font:800 20px var(--serif)">${x.valueRank || '--'}</div></div></div>
+      <div class="sub" style="margin-top:8px">資料日期 ${esc(x.capDate || '--')}；市值＝發行股數×收盤價。</div></div>` : `<div class="ex-c"><p>${PEND}</p><div class="sub" style="margin-top:6px">此檔尚無市值資料（興櫃或價格來源未取得時不顯示）。</div></div>`;
+    body += '<div class="sub">財報、營收等數據尚未收錄。</div>';
+  } else {
+    const t = st ? tgtOf(st.code) : null, pr = st ? priceOf(st.code) : NaN;
+    body = st ? `<div class="ex-c"><div class="grid"><div><div class="k">分組</div><b>${esc(GROUPS[st.group] || '')}</b></div><div><div class="k">目前價</div><b class="n">${pr > 0 ? n2(pr) : '--'}</b></div>
+      <div><div class="k">觀察價</div><b class="n obs">${t ? n2(t.s1Price) + (t.s2Price !== '' ? ' / ' + n2(t.s2Price) : '') : '未設定'}</b></div></div></div><button class="btn s full" data-act="editStock" data-id="${esc(st.id)}">編輯這檔股票</button>`
+      : `<div class="ex-c"><p>這檔還沒加入你的股票清單。</p></div><button class="btn p full" data-act="topAdd" data-code="${esc(x.code)}">加入股票清單</button>`;
+  }
+  return `<button class="x" data-act="closeSheet" aria-label="關閉">×</button>
+  <div class="sub n">${esc(x.code)}・${esc(MKN[x.market] || '市場待確認')}</div><h3 class="serif" style="margin:2px 0">${esc(x.name)}</h3><div class="sub">${esc(x.category || '產業別待查證')}${x.theme ? '・' + esc(x.theme) : ''}</div>
+  <div class="ex-tabs">${[['intro', '公司介紹'], ['fin', '市值'], ['obs', '觀察']].map(a => `<button class="${tab === a[0] ? 'on' : ''}" data-act="exTab" data-k="${a[0]}">${a[1]}</button>`).join('')}</div>${body}<div style="height:18px"></div>`;
+}
 function viewStocks() {
   const q = S.q.trim().toLowerCase();
   let list = B().stocks.filter(s => (!q || s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || (s.industry || '').toLowerCase().includes(q))
@@ -486,7 +561,7 @@ function viewSettings() {
     <div class="k" style="margin-top:12px">後端網址</div><div style="word-break:break-all;font-size:13px">${esc(S.api)}</div>
     <div class="k" style="margin-top:12px">股票名錄</div><div class="sub">共 ${S.dirCount ? S.dirCount + ' 檔' : '（同步後顯示）'}。從證交所、櫃買官方資料更新，新上市櫃公司同步後即可用代號新增；你自己寫的說明不會被覆蓋。</div>
     <button class="btn g full" style="margin-top:6px" data-act="dirSync">更新上市櫃名錄</button>
-    <button class="btn s full" style="margin-top:6px" data-act="dirAudit">名錄完整度</button>${S.dirAudit ? `<div class="sub" style="margin-top:6px">共 ${S.dirAudit.total} 檔（上市 ${S.dirAudit.byMarket.tse}、上櫃 ${S.dirAudit.byMarket.otc}、其他 ${S.dirAudit.byMarket.other}）。說明完整 ${S.dirAudit.complete} 檔，已查證 ${S.dirAudit.verified} 檔；空白：說明 ${S.dirAudit.blank.summary}、產品 ${S.dirAudit.blank.products}、產業鏈 ${S.dirAudit.blank.chain}。重複代號 ${S.dirAudit.dupCode.length}、無市值 ${S.dirAudit.noCap}${S.dirAudit.capDate ? '，市值日期 ' + S.dirAudit.capDate : ''}。</div>` : ''}
+    <button class="btn s full" style="margin-top:6px" data-act="dirAudit">名錄完整度</button>${S.dirAudit ? `<div class="sub" style="margin-top:6px">共 ${S.dirAudit.total} 檔（上市 ${S.dirAudit.byMarket.tse}、上櫃 ${S.dirAudit.byMarket.otc}、興櫃 ${S.dirAudit.byMarket.emg || 0}、其他 ${S.dirAudit.byMarket.other}）。說明完整 ${S.dirAudit.complete} 檔，已查證 ${S.dirAudit.verified} 檔；空白：說明 ${S.dirAudit.blank.summary}、產品 ${S.dirAudit.blank.products}、產業鏈 ${S.dirAudit.blank.chain}。市場空白 ${S.dirAudit.blankMarket || 0}、重複代號 ${S.dirAudit.dupCode.length}、無市值 ${S.dirAudit.noCap}${S.dirAudit.capDate ? '，市值日期 ' + S.dirAudit.capDate : ''}。</div>` : ''}
     <div class="sub" style="margin-top:6px">小工具的實際同步時間以小工具畫面底部顯示為準，網頁無法得知。</div>
     <button class="btn full" style="margin-top:10px" data-act="refresh">手動重新同步</button>
     <div class="k" style="margin-top:14px">小工具唯讀金鑰（只能讀取，不能修改資料）</div><code id="tok" style="word-break:break-all;font-size:13px">${S.readToken ? esc(S.readToken) : '••••••••••'}</code>
@@ -543,9 +618,10 @@ function render() {
   $('#nav').style.display = S.b ? '' : 'none';
   if (!S.b) { app.innerHTML = viewLogin(); return; }
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
-  const v = { home: viewHome, stocks: viewStocks, orders: viewOrders, settings: viewSettings }[S.tab] || viewHome;
+  const v = { home: viewHome, explore: viewExplore, stocks: viewStocks, orders: viewOrders, settings: viewSettings }[S.tab] || viewHome;
   const y = window.scrollY; app.innerHTML = v(); window.scrollTo(0, y);
   if (S.tab === 'orders') updOrdTotal();
+  if (S.tab === 'explore' && !S.exHome && !S.exLoading) loadExHome();
 }
 function openSheet(html) { $('#sheetBody').innerHTML = html; $('#sheet').classList.remove('hide'); }
 function closeSheet() { $('#sheet').classList.add('hide'); $('#sheetBody').innerHTML = ''; }
@@ -566,6 +642,31 @@ const A = {
     } catch (e) { S.loginMsg = e.message; render(); }
     finally { S.loginBusy = false; }
   },
+  async exRun(kind, value, title) {
+    S.ex.list = { kind, value, title, items: [], total: 0, loading: true }; const b = $('#exBody'); if (b) b.innerHTML = exBody();
+    try { const r = await api('directoryList', { kind, value, offset: 0, limit: 30 }); S.ex.list = { kind, value, title, items: r.data.items, total: r.data.total, loading: false }; }
+    catch (e) { S.ex.list = null; toast(e.message, true); }
+    const b2 = $('#exBody'); if (b2) b2.innerHTML = exBody();
+  },
+  exMarket(el) { A.exRun('market', el.dataset.k, MKN[el.dataset.k] + '股票'); },
+  exTheme(el) { A.exRun('theme', el.dataset.v, el.dataset.v); },
+  exCat(el) { A.exRun('category', el.dataset.v, el.dataset.v); },
+  exBack() { S.ex.list = null; S.exQ = ''; render(); },
+  exReload() { S.exHome = null; render(); },
+  exAllCat() { S.exAllCat = !S.exAllCat; const b = $('#exBody'); if (b) b.innerHTML = exBody(); },
+  async exMore() {
+    const L = S.ex.list; if (!L || L.loading) return;
+    try { const r = await api('directoryList', { kind: L.kind, value: L.value, offset: L.items.length, limit: 30 }); L.items = L.items.concat(r.data.items); L.total = r.data.total; }
+    catch (e) { toast(e.message, true); }
+    const b = $('#exBody'); if (b) b.innerHTML = exBody();
+  },
+  async exOpen(el) {
+    const c = el.dataset.code; S.exCode = c; S.exTab = 'intro';
+    if (!S.exMap[c]) { try { const r = await api('directoryInfo', { codes: [c] }); const d = r.data.info[c]; if (d) S.exMap[c] = d; } catch (e) { toast(e.message, true); return; } }
+    if (!S.exMap[c]) { const s = B().stocks.find(x => x.code === c); S.exMap[c] = { code: c, name: s ? s.name : c, market: '', category: '', theme: '', summary: '', products: '', chain: '', verified: '', mktCap: '' }; }
+    openSheet(exDetail());
+  },
+  exTab(el) { S.exTab = el.dataset.k; $('#sheetBody').innerHTML = exDetail(); },
   tab(el) { S.tab = el.dataset.t; ls.set('sr_tab', S.tab); window.scrollTo(0, 0); render(); },
   async refresh() { try { await loadBundle(); await fetchQuotes(true); render(); if (!S.quoteErr) toast('五吉收著矣！'); } catch (e) { render(); toast(e.message, true); } },
   closeSheet() { closeSheet(); },
@@ -724,6 +825,7 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'q') { S.q = t.value; const pos = t.selectionStart; render(); const q = $('#q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }
+  else if (t.id === 'exq') { S.exQ = t.value; clearTimeout(exTimer); exTimer = setTimeout(() => { const v = S.exQ.trim(); if (v.length >= 1) A.exRun('q', v, '搜尋「' + v + '」'); else { S.ex.list = null; const b = $('#exBody'); if (b) b.innerHTML = exBody(); } }, 350); }
   else if (t.dataset && (t.dataset.op || t.dataset.os)) updOrdTotal();
   else if (t.id === 'impText') ls.set('sr_imp', t.value);
   else if (t.name === 'code' && t.form && t.form.id === 'sf') { clearTimeout(dirTimer); dirTimer = setTimeout(dirLookup, 400); }
