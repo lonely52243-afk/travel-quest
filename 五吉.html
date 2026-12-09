@@ -47,6 +47,7 @@ h2 a,h2 button{font-weight:500;letter-spacing:0}
 .item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
 .item .l{min-width:0;flex:1}.item .l b{font:800 16px/1.3 var(--serif)}.item .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .code{font:500 12px var(--mono);color:var(--mute);margin-left:6px}
+.tag[data-act=togW]{padding:5px 12px;font-size:12px;border-radius:12px}
 .tag{display:inline-block;font-size:11px;line-height:1.5;padding:0 6px;border:1px solid var(--line);border-radius:2px;color:var(--mute);margin:2px 4px 0 0}
 .tag.w{color:var(--paper);border-color:var(--bronze)}.tag.ok{color:var(--down);border-color:var(--down)}.tag.warn{color:var(--obs);border-color:var(--obs)}.tag.bad{color:var(--up);border-color:var(--up)}.tag.on{color:var(--paper);border-color:var(--bronze);background:var(--ink3)}
 .st{font-size:12px;font-weight:700;padding:1px 7px;border-radius:2px;display:inline-block}
@@ -69,7 +70,7 @@ fieldset{border:0;border-top:1px solid var(--line);margin:14px 0 0;padding:6px 0
 .ex-tabs{display:flex;gap:6px;margin:10px 0}.ex-tabs button{flex:1;min-height:38px;border:1px solid var(--line);background:var(--ink);color:var(--mute);border-radius:var(--r);font-weight:700}.ex-tabs button.on{background:var(--ink3);color:var(--paper);border-color:var(--bronze)}
 .ex-pend{color:var(--mute);font-style:italic}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--ink);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 nav button{border:0;border-radius:0;min-height:56px;padding:8px 0 6px;color:var(--mute);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
 nav button.on{color:var(--red)}nav button.on:before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;background:var(--red)}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -105,7 +106,6 @@ summary:after{content:"＋";color:var(--bronze);font:500 18px var(--sans)}detail
 <button data-act="tab" data-t="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>首頁</button>
 <button data-act="tab" data-t="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>探索</button>
 <button data-act="tab" data-t="stocks"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>股票</button>
-<button data-act="tab" data-t="orders"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg>掛單</button>
 <button data-act="tab" data-t="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>設定</button>
 </div></nav>
 <div id="sheet" class="sheet hide"><div class="bg" data-act="closeSheet"></div><div class="body" id="sheetBody"></div></div>
@@ -274,45 +274,17 @@ function viewLogin() {
 
 /* ---------- 首頁 ---------- */
 function viewHome() {
-  const b = B(), f = b.funds, core = b.stocks.find(s => s.group === 'core') || null;
-  const pos = core ? posOf(core.code) : null, pr = core ? priceOf(core.code) : NaN;
-  const mv = pos && pr > 0 ? pr * pos.shares : NaN, pl = Number.isFinite(mv) ? mv - pos.cost : NaN;
-  const plp = pos && pos.cost > 0 && Number.isFinite(pl) ? pl / pos.cost * 100 : NaN;
-  const totalCost = b.positions.reduce((a, p) => a + p.cost, 0);
-  const used = f.budget > 0 ? Math.min(100, (f.ordered + f.planned) / f.budget * 100) : 0, left = f.budget - f.ordered - f.planned;
-  const near = b.stocks.filter(s => s.enabled).map(s => ({ s, p: plan(s.code) })).filter(x => ['near', 'reached', 'nop'].includes(x.p.state)).sort((a, c) => rank(a.p) - rank(c.p)).slice(0, 6);
-  const today = b.orders.filter(o => o.orderDate === b.today);
-  const closed = marketState() === '休市';
+  const b = B(), closed = marketState() === '休市';
+  const radar = b.stocks.filter(s => s.enabled && tgtOf(s.code)).map(s => ({ s, p: plan(s.code) })).sort((a, c) => rank(a.p) - rank(c.p));
+  const wid = b.stocks.filter(s => s.enabled && s.showOnWidget);
   return `${header()}
   <div class="banner"><div class="bt"><b>有閒才看，有價才買。</b><span>${closed ? '休市：趁錢嘛愛歇睏。' : '免盯盤，到價再說。'}</span></div><div class="art"></div></div>
-  <h2><span class="t">核心資產</span></h2>
-  <div class="hero">
-    <div class="row"><div class="nm">${core ? esc(core.name) : '核心持股'}<small class="n">${core ? esc(core.code) : ''}</small></div>
-      <span class="sub">現價 <input style="width:88px;padding:4px 8px;min-height:36px;text-align:right" class="n" inputmode="decimal" data-price="${core ? esc(core.code) : ''}" value="${pr > 0 ? pr : ''}" placeholder="--"> ${core ? chgHTML(core.code) : ''}</span></div>
-    <div class="k" style="margin-top:12px">持股市值</div><div class="big">${money(mv)}</div>
-    <div class="row" style="margin-top:4px"><span class="mid ${col(pl)}">${Number.isFinite(pl) ? sgn(pl, 0) : '--'}</span><span class="mid ${col(pl)}">${Number.isFinite(plp) ? sgn(plp) + '%' : '--'}</span></div>
-    <div class="k">未實現損益／報酬率</div>
-    <div class="grid" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
-      <div><div class="k">持有股數</div><div class="v">${pos ? pos.shares + ' 股' : '--'}</div></div>
-      <div><div class="k">平均成本${pos && !pos.feesComplete ? '（理論）' : ''}</div><div class="v">${pos ? n2(pos.avgCost) : '--'}</div></div>
-      <div style="grid-column:span 2"><div class="k">累計投入本金${pos && !pos.feesComplete ? '（試算，手續費未完整）' : ''}</div><div class="v">${money(totalCost)}</div></div></div>
-    <div class="sub" style="margin-top:10px">未扣賣出手續費與證交稅。${S.quoteAt ? '行情來自證交所，' + hhmm(S.quoteAt) + ' 更新' + (S.quoteErr ? '（最近一次更新失敗）' : '') : '現價為手動輸入'}　<a href="#" data-act="prices" style="color:var(--obs)">手動輸入現價</a></div>
-  </div>
-  <h2><span class="t">資金總覽</span></h2>
-  <div class="sec" style="padding-top:0">
-    <div class="grid"><div><div class="k">剩餘投資預算${f.confirmed ? '' : '（未確認）'}</div><div class="v">${money(f.budget)}</div></div>
-      <div><div class="k">有效委託預估</div><div class="v ${f.overOrdered ? 'up' : ''}">${money(f.ordered)}</div></div>
-      <div><div class="k">計畫最高投入</div><div class="v">${money(f.planned)}</div></div>
-      <div><div class="k">預計剩餘資金</div><div class="v ${left < 0 ? 'up' : ''}">${money(left)}</div></div></div>
-    <div class="bar ${f.overAll ? 'over' : ''}"><i style="width:${used.toFixed(1)}%"></i></div><div class="sub">資金使用 ${n2(used, 0)}%　預算不等於銀行可用交割資金</div>
-    ${f.overOrdered ? '<div class="warnbar">荷包愛顧好：委託金額超過預算</div>' : f.overAll ? '<div class="warnbar">荷包愛顧好：委託加計畫超過預算</div>' : ''}</div>
-  <h2><span class="t">買點雷達</span></h2>
-  ${near.length ? `<div class="list">${near.map(x => `<div class="item"><div class="l"><b>${esc(x.s.name)}</b><span class="code">${esc(x.s.code)}</span><div style="margin-top:3px">${badge(x.s.code, x.p)}</div></div>
+  <h2><span class="t">買點雷達</span><a href="#" data-act="tab" data-t="stocks" style="color:var(--obs);font-size:13px">管理股票 ›</a></h2>
+  ${radar.length ? `<div class="list">${radar.map(x => `<div class="item"><div class="l"><b>${esc(x.s.name)}</b><span class="code">${esc(x.s.code)}</span><div style="margin-top:3px">${badge(x.s.code, x.p)}</div></div>
     <div class="r"><div class="v">${priceOf(x.s.code) > 0 ? n2(priceOf(x.s.code)) : '--'} ${chgHTML(x.s.code)}</div><div class="sub">觀察 <span class="obs">${x.p.level ? n2(x.p.level.price) : '--'}</span> ｜ ${distTxt(x.p)}</div></div></div>`).join('')}</div>
-    <div class="sub" style="margin-top:8px">已達觀察價不代表成交，也不代表必須買進。</div>` : emptyBox('毋免緊，閣等一下。<br><span class="sub">尚無接近的觀察價</span>')}
-  <h2><span class="t">今日掛單</span><a href="#" data-act="tab" data-t="orders" style="color:var(--obs);font-size:13px">前往掛單 ›</a></h2>
-  ${today.length ? `<div class="list">${today.map(o => `<div class="item"><div class="l"><b>${esc((stockOf(o.code) || {}).name || o.code)}</b><span class="code">第${o.stage}階段</span></div>
-    <div class="r"><span class="n">${n2(o.price)} × ${o.shares}</span> <span class="tag ${EFFCLS[o.effStatus]}">${EFF[o.effStatus]}</span></div></div>`).join('')}</div>` : emptyBox('今日未成交？無要緊，錢猶原佇咧。')}
+    <div class="sub" style="margin-top:8px">${S.quoteAt ? '行情來自證交所，' + hhmm(S.quoteAt) + ' 更新' + (S.quoteErr ? '（最近一次更新失敗）' : '') + '。' : '行情尚未取得，請按右上角更新。'}已達觀察價不代表成交，也不代表必須買進。</div>` : emptyBox('尚未設定觀察價<br><span class="sub">到「股票」頁新增股票並設定觀察價</span>')}
+  <h2><span class="t">手機小工具</span><a href="#" data-act="tab" data-t="settings" style="color:var(--obs);font-size:13px">小工具設定 ›</a></h2>
+  ${wid.length ? `<div class="sub" style="margin-bottom:6px">目前顯示 ${wid.length} 檔，更改後小工具下次更新時自動套用。</div><div>${wid.map(s => `<span class="tag on">${esc(s.name)}</span>`).join(' ')}</div>` : emptyBox('尚未選擇小工具要顯示的股票<br><span class="sub">到「股票」頁點股票旁的「小工具」即可開關</span>')}
   <div class="sub" style="text-align:center;margin-top:18px">設定最近更新 ${esc(lastUpdate())} ｜ 資料版本 ${b.version}</div>`;
 }
 
@@ -399,7 +371,7 @@ function viewStocks() {
   ${list.length ? `<div class="list">${list.map(s => { const t = tgtOf(s.code), pr = priceOf(s.code);
     return `<div class="item" ${S.sortMode ? '' : `data-act="editStock" data-id="${esc(s.id)}" style="cursor:pointer"`}>
       <div class="l"><b>${esc(s.name)}</b><span class="code">${esc(s.code)}</span><br>
-        <span class="tag w">${GROUPS[s.group]}</span><span class="tag">${MARKETS[s.market]}</span><span class="tag">P${s.priority}</span>${s.showOnWidget ? '<span class="tag on">小工具</span>' : ''}${s.enabled ? '' : '<span class="tag bad">停用</span>'}${s.industry ? `<span class="sub"> ${esc(s.industry)}</span>` : ''}${dirOf(s.code) && dirOf(s.code).summary ? `<div class="sub" style="margin-top:3px;line-height:1.4">${esc(dirOf(s.code).summary)}</div>` : ''}</div>
+        <span class="tag w">${GROUPS[s.group]}</span><span class="tag">${MARKETS[s.market]}</span><span class="tag">P${s.priority}</span><span class="tag ${s.showOnWidget ? 'on' : ''}" data-act="togW" data-id="${esc(s.id)}" style="cursor:pointer">小工具${s.showOnWidget ? ' ✓' : ''}</span>${s.enabled ? '' : '<span class="tag bad">停用</span>'}${s.industry ? `<span class="sub"> ${esc(s.industry)}</span>` : ''}${dirOf(s.code) && dirOf(s.code).summary ? `<div class="sub" style="margin-top:3px;line-height:1.4">${esc(dirOf(s.code).summary)}</div>` : ''}</div>
       <div class="r">${S.sortMode ? `<button class="btn s" data-act="mv" data-id="${esc(s.id)}" data-d="-1">▲</button> <button class="btn s" data-act="mv" data-id="${esc(s.id)}" data-d="1">▼</button>`
         : `<div class="v">${pr > 0 ? n2(pr) : '<span class="sub">--</span>'} ${chgHTML(s.code)}</div>${t ? `<div class="obs n" style="font-size:13px">${n2(t.s1Price)}${t.s2Price !== '' ? ' / ' + n2(t.s2Price) : ''}</div>` : '<div class="sub">未設觀察價</div>'}`}</div></div>`; }).join('')}</div>` : emptyBox('沒有符合的股票')}`;
 }
@@ -618,6 +590,7 @@ function render() {
   $('#nav').style.display = S.b ? '' : 'none';
   if (!S.b) { app.innerHTML = viewLogin(); return; }
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
+  if (S.tab === 'orders') S.tab = 'home';
   const v = { home: viewHome, explore: viewExplore, stocks: viewStocks, orders: viewOrders, settings: viewSettings }[S.tab] || viewHome;
   const y = window.scrollY; app.innerHTML = v(); window.scrollTo(0, y);
   if (S.tab === 'orders') updOrdTotal();
@@ -695,6 +668,10 @@ const A = {
     const ids = B().stocks.map(s => s.id), i = ids.indexOf(el.dataset.id), j = i + Number(el.dataset.d);
     if (i < 0 || j < 0 || j >= ids.length) return;
     const st = B().stocks; [st[i], st[j]] = [st[j], st[i]]; render();
+  },
+  togW(el) {
+    const s = B().stocks.find(x => x.id === el.dataset.id); if (!s) return;
+    guard(null, async () => { await api('saveStock', { stock: { id: s.id, code: s.code, name: s.name, market: s.market, industry: s.industry, priority: s.priority, group: s.group, note: s.note, enabled: s.enabled, showOnWidget: !s.showOnWidget } }, true); });
   },
   saveStock(el) {
     const x = readStockForm();
