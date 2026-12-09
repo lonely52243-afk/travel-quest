@@ -112,7 +112,7 @@ const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v === n
 function jparse(s, d) { try { const v = JSON.parse(s); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
 const S = { api: ls.get('sr_api', '') || DEFAULT_API, token: ls.get('sr_tok', ''), b: null, tab: ls.get('sr_tab', 'home'), busy: false, q: '', flt: 'all', sortBy: 'manual', sortMode: false,
   ordCode: '', impText: ls.get('sr_imp', ''), imp: null, prof: 'default', pf: null, pvFam: 'medium', prices: jparse(ls.get('sr_prices', '{}'), {}),
-  loadedAt: 0, backups: null, logs: null, readToken: null, loginMsg: '', loginBusy: false, sync: 'idle', open: { inv: true } };
+  loadedAt: 0, quoteAt: 0, quoteErr: '', quoteBusy: false, backups: null, logs: null, readToken: null, loginMsg: '', loginBusy: false, sync: 'idle', open: { inv: true } };
 
 const n2 = (v, d) => Number.isFinite(v) ? v.toFixed(d === undefined ? 2 : d) : '--';
 const money = v => !Number.isFinite(v) ? '--' : (v < 0 ? '-' : '') + Math.round(Math.abs(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -144,7 +144,48 @@ async function api(action, payload, write) {
   if (err.code === 'CONFLICT') { try { await loadBundle(); render(); } catch (e) { /* 忽略 */ } }
   throw { code: err.code, message: err.message, details: res && res.details };
 }
+/* 股票名錄：資料來自後端 Directory 工作表（可自行編輯，也可從官方名單同步新上市櫃公司） */
+async function loadDir() {
+  if (!S.b) return;
+  try { const codes = S.b.stocks.map(s => s.code).slice(0, 200); const r = await api('directoryInfo', { codes }); S.dir = Object.assign(S.dir || {}, r.data.info || {}); } catch (e) { /* 名錄失敗不影響主功能 */ }
+}
+const dirOf = c => (S.dir && S.dir[c]) || null;
+let dirTimer;
+async function dirLookup() {
+  const f = $('#sf'); if (!f || f.dataset.id) return;
+  const code = String(f.elements.code.value || '').trim().toUpperCase(), h = $('#dirHint'); if (!h) return;
+  if (!/^\d{4,6}[A-Z]?$/.test(code)) { h.textContent = ''; return; }
+  try {
+    const r = await api('directorySearch', { q: code });
+    const d = (r.data.results || []).filter(x => x.code === code)[0];
+    if (!$('#sf') || String($('#sf').elements.code.value).trim().toUpperCase() !== code) return;
+    if (!d) { h.textContent = '名錄查無此代號。新上市櫃公司可到「設定 → 雲端同步」更新名錄。'; return; }
+    S.dir = S.dir || {}; S.dir[d.code] = d;
+    const F = $('#sf').elements;
+    if (!F.name.value.trim()) F.name.value = d.name;
+    if (!F.industry.value.trim()) F.industry.value = d.theme || d.category || '';
+    if (d.market && F.market.value === 'auto') F.market.value = d.market;
+    h.innerHTML = `<b>${esc(d.name)}</b>　${esc([d.category, d.chain].filter(Boolean).join('｜'))}<br>${esc(d.summary || '（尚無白話說明，可到名錄表補寫）')}`;
+  } catch (e) { h.textContent = ''; }
+}
 async function loadBundle() { const r = await api('bundle'); S.b = r.data; S.loadedAt = Date.now(); }
+/* 即時行情：由後端向證交所取價（約 5～20 秒延遲），瀏覽器自己抓會被跨網域限制擋下 */
+async function fetchQuotes(manual) {
+  if (!S.b || S.quoteBusy) return;
+  S.quoteBusy = true;
+  try {
+    const items = S.b.stocks.filter(s => s.enabled).slice(0, 80).map(s => ({ code: s.code, market: s.market }));
+    const r = await api('quotes', { items });
+    const qs = r.data.quotes || {};
+    Object.keys(qs).forEach(c => { const q = qs[c]; S.prices[c] = { p: q.price, d: q.date || S.b.today, t: q.time, chg: q.chgPct, k: q.kind, live: 1 }; });
+    ls.set('sr_prices', JSON.stringify(S.prices));
+    S.quoteErr = r.data.error || '';
+    if (Object.keys(qs).length) S.quoteAt = Date.now();
+    if (manual && S.quoteErr) toast(S.quoteErr, true);
+  } catch (e) { S.quoteErr = e.message || '行情失敗'; if (manual) toast(S.quoteErr, true); }
+  finally { S.quoteBusy = false; }
+}
+const chgHTML = code => { const p = S.prices[code]; return p && Number.isFinite(p.chg) ? `<span class="${col(p.chg)} n" style="font-size:13px">${sgn(p.chg)}%</span>` : ''; };
 async function guard(btn, fn, msg) {
   if (S.busy) return false;
   S.busy = true; if (btn) btn.disabled = true;
@@ -207,7 +248,7 @@ const hhmm = ts => { if (!ts) return '--:--'; const d = new Date(ts); return Str
 function header() {
   const ok = S.sync === 'ok', bad = S.sync === 'fail';
   return `<div class="hd"><div class="brand"><b>五吉</b><i>WUJI</i></div>
-  <div class="hs"><div><div>${marketState() === '盤中' ? '盤中' : '休市'} <span class="tm n">${hhmm(S.loadedAt)}</span></div><div><span class="dot ${ok ? 'ok' : bad ? 'bad' : ''}"></span>${ok ? '已同步' : bad ? '同步失敗' : '尚未同步'}</div></div>
+  <div class="hs"><div><div>${marketState()} <span class="tm n">${hhmm(S.quoteAt || S.loadedAt)}</span></div><div><span class="dot ${S.quoteErr || bad ? 'bad' : ok ? 'ok' : ''}"></span>${S.quoteErr ? '行情失敗' : ok ? '已同步' : bad ? '同步失敗' : '尚未同步'}</div></div>
   <button class="ic btn g" data-act="refresh" aria-label="手動更新">↻</button></div></div>`;
 }
 const emptyBox = msg => `<div class="empty"><div class="art"></div>${msg}</div>`;
@@ -237,7 +278,7 @@ function viewHome() {
   <h2><span class="t">核心資產</span></h2>
   <div class="hero">
     <div class="row"><div class="nm">${core ? esc(core.name) : '核心持股'}<small class="n">${core ? esc(core.code) : ''}</small></div>
-      <span class="sub">現價 <input style="width:88px;padding:4px 8px;min-height:36px;text-align:right" class="n" inputmode="decimal" data-price="${core ? esc(core.code) : ''}" value="${pr > 0 ? pr : ''}" placeholder="--"></span></div>
+      <span class="sub">現價 <input style="width:88px;padding:4px 8px;min-height:36px;text-align:right" class="n" inputmode="decimal" data-price="${core ? esc(core.code) : ''}" value="${pr > 0 ? pr : ''}" placeholder="--"> ${core ? chgHTML(core.code) : ''}</span></div>
     <div class="k" style="margin-top:12px">持股市值</div><div class="big">${money(mv)}</div>
     <div class="row" style="margin-top:4px"><span class="mid ${col(pl)}">${Number.isFinite(pl) ? sgn(pl, 0) : '--'}</span><span class="mid ${col(pl)}">${Number.isFinite(plp) ? sgn(plp) + '%' : '--'}</span></div>
     <div class="k">未實現損益／報酬率</div>
@@ -245,7 +286,7 @@ function viewHome() {
       <div><div class="k">持有股數</div><div class="v">${pos ? pos.shares + ' 股' : '--'}</div></div>
       <div><div class="k">平均成本${pos && !pos.feesComplete ? '（理論）' : ''}</div><div class="v">${pos ? n2(pos.avgCost) : '--'}</div></div>
       <div style="grid-column:span 2"><div class="k">累計投入本金${pos && !pos.feesComplete ? '（試算，手續費未完整）' : ''}</div><div class="v">${money(totalCost)}</div></div></div>
-    <div class="sub" style="margin-top:10px">未扣賣出手續費與證交稅。現價為手動輸入${Object.keys(S.prices).length ? '' : '（尚未輸入）'}　<a href="#" data-act="prices" style="color:var(--obs)">批次輸入現價</a></div>
+    <div class="sub" style="margin-top:10px">未扣賣出手續費與證交稅。${S.quoteAt ? '行情來自證交所，' + hhmm(S.quoteAt) + ' 更新' + (S.quoteErr ? '（最近一次更新失敗）' : '') : '現價為手動輸入'}　<a href="#" data-act="prices" style="color:var(--obs)">手動輸入現價</a></div>
   </div>
   <h2><span class="t">資金總覽</span></h2>
   <div class="sec" style="padding-top:0">
@@ -257,7 +298,7 @@ function viewHome() {
     ${f.overOrdered ? '<div class="warnbar">荷包愛顧好：委託金額超過預算</div>' : f.overAll ? '<div class="warnbar">荷包愛顧好：委託加計畫超過預算</div>' : ''}</div>
   <h2><span class="t">買點雷達</span></h2>
   ${near.length ? `<div class="list">${near.map(x => `<div class="item"><div class="l"><b>${esc(x.s.name)}</b><span class="code">${esc(x.s.code)}</span><div style="margin-top:3px">${badge(x.s.code, x.p)}</div></div>
-    <div class="r"><div class="v">${priceOf(x.s.code) > 0 ? n2(priceOf(x.s.code)) : '--'}</div><div class="sub">觀察 <span class="obs">${x.p.level ? n2(x.p.level.price) : '--'}</span> ｜ ${distTxt(x.p)}</div></div></div>`).join('')}</div>
+    <div class="r"><div class="v">${priceOf(x.s.code) > 0 ? n2(priceOf(x.s.code)) : '--'} ${chgHTML(x.s.code)}</div><div class="sub">觀察 <span class="obs">${x.p.level ? n2(x.p.level.price) : '--'}</span> ｜ ${distTxt(x.p)}</div></div></div>`).join('')}</div>
     <div class="sub" style="margin-top:8px">已達觀察價不代表成交，也不代表必須買進。</div>` : emptyBox('毋免緊，閣等一下。<br><span class="sub">尚無接近的觀察價</span>')}
   <h2><span class="t">今日掛單</span><a href="#" data-act="tab" data-t="orders" style="color:var(--obs);font-size:13px">前往掛單 ›</a></h2>
   ${today.length ? `<div class="list">${today.map(o => `<div class="item"><div class="l"><b>${esc((stockOf(o.code) || {}).name || o.code)}</b><span class="code">第${o.stage}階段</span></div>
@@ -278,14 +319,27 @@ function viewStocks() {
     <div style="display:flex;gap:6px"><button class="btn s" data-act="${S.sortMode ? 'sortDone' : 'sortMode'}">${S.sortMode ? '完成排序' : '手動排序'}</button><button class="btn s p" data-act="addStock">＋ 新增</button></div></div>
   <input id="q" placeholder="搜尋名稱、代號、產業" value="${esc(S.q)}">
   <div class="seg" style="margin:10px 0">${Object.keys(FLT).map(k => `<button class="${S.flt === k ? 'on' : ''}" data-act="flt" data-k="${k}">${FLT[k]}</button>`).join('')}</div>
-  <div class="row" style="margin-bottom:6px"><select id="sortBy" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px">${opts({ manual: '排序：我的順序', dist: '排序：買點距離', prio: '排序：研究優先度' }, S.sortBy)}</select><button class="btn s g" data-act="import">批次匯入</button></div>
+  <div class="row" style="margin-bottom:6px"><select id="sortBy" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px">${opts({ manual: '排序：我的順序', dist: '排序：買點距離', prio: '排序：研究優先度' }, S.sortBy)}</select><div style="display:flex;gap:6px"><button class="btn s g" data-act="top500">主流 500</button><button class="btn s g" data-act="import">批次匯入</button></div></div>
   ${S.sortMode ? '<div class="sub" style="margin-bottom:6px">用 ▲▼ 調整順序，完成後儲存。</div>' : ''}
   ${list.length ? `<div class="list">${list.map(s => { const t = tgtOf(s.code), pr = priceOf(s.code);
     return `<div class="item" ${S.sortMode ? '' : `data-act="editStock" data-id="${esc(s.id)}" style="cursor:pointer"`}>
       <div class="l"><b>${esc(s.name)}</b><span class="code">${esc(s.code)}</span><br>
-        <span class="tag w">${GROUPS[s.group]}</span><span class="tag">${MARKETS[s.market]}</span><span class="tag">P${s.priority}</span>${s.showOnWidget ? '<span class="tag on">小工具</span>' : ''}${s.enabled ? '' : '<span class="tag bad">停用</span>'}${s.industry ? `<span class="sub"> ${esc(s.industry)}</span>` : ''}</div>
+        <span class="tag w">${GROUPS[s.group]}</span><span class="tag">${MARKETS[s.market]}</span><span class="tag">P${s.priority}</span>${s.showOnWidget ? '<span class="tag on">小工具</span>' : ''}${s.enabled ? '' : '<span class="tag bad">停用</span>'}${s.industry ? `<span class="sub"> ${esc(s.industry)}</span>` : ''}${dirOf(s.code) && dirOf(s.code).summary ? `<div class="sub" style="margin-top:3px;line-height:1.4">${esc(dirOf(s.code).summary)}</div>` : ''}</div>
       <div class="r">${S.sortMode ? `<button class="btn s" data-act="mv" data-id="${esc(s.id)}" data-d="-1">▲</button> <button class="btn s" data-act="mv" data-id="${esc(s.id)}" data-d="1">▼</button>`
-        : `<div class="v">${pr > 0 ? n2(pr) : '<span class="sub">--</span>'}</div>${t ? `<div class="obs n" style="font-size:13px">${n2(t.s1Price)}${t.s2Price !== '' ? ' / ' + n2(t.s2Price) : ''}</div>` : '<div class="sub">未設觀察價</div>'}`}</div></div>`; }).join('')}</div>` : emptyBox('沒有符合的股票')}`;
+        : `<div class="v">${pr > 0 ? n2(pr) : '<span class="sub">--</span>'} ${chgHTML(s.code)}</div>${t ? `<div class="obs n" style="font-size:13px">${n2(t.s1Price)}${t.s2Price !== '' ? ' / ' + n2(t.s2Price) : ''}</div>` : '<div class="sub">未設觀察價</div>'}`}</div></div>`; }).join('')}</div>` : emptyBox('沒有符合的股票')}`;
+}
+function topHTML() {
+  const T = S.top || {}, L = (T.list || []), have = new Set(B().stocks.map(s => s.code)), by = T.by || 'cap';
+  return `<button class="x" data-act="closeSheet" aria-label="關閉">×</button><h3>主流 500</h3>
+  <div class="seg" style="margin:8px 0"><button class="${by === 'cap' ? 'on' : ''}" data-act="topBy" data-k="cap">市值排名</button><button class="${by === 'value' ? 'on' : ''}" data-act="topBy" data-k="value">成交值排名</button></div>
+  ${T.loading ? '<div class="sub">載入中…</div>' : L.length ? `<div class="sub" style="margin-bottom:6px">共 ${L.length} 檔，點一檔可加入追蹤。${by === 'cap' ? '市值＝發行股數×收盤價' : '成交值＝當日成交金額'}，單位億元。</div>
+  <div class="list" style="max-height:60vh;overflow:auto">${L.map(x => `<div class="item" ${have.has(x.code) ? '' : `data-act="topAdd" data-code="${esc(x.code)}" style="cursor:pointer"`}><div class="l"><span class="n sub">${x.rank}</span> <b>${esc(x.name)}</b><span class="code">${esc(x.code)}</span><br><span class="sub">${esc(x.category || '')}</span></div><div class="r"><div class="v n" style="font-size:15px">${n2(by === 'cap' ? x.mktCap : x.turnover)}</div>${have.has(x.code) ? '<div class="sub">已追蹤</div>' : ''}</div></div>`).join('')}</div>`
+  : T.err ? `<div class="sub">${esc(T.err)}</div>` : '<div class="sub">名錄還沒有排名資料。請先到「設定 → 雲端同步」按「更新上市櫃名錄」。</div>'}`;
+}
+async function loadTop(by) {
+  S.top = { by, loading: true, list: [] }; openSheet(topHTML());
+  try { const r = await api('directoryTop', { by, n: 500 }); S.top = { by, list: r.data.list }; } catch (e) { S.top = { by, list: [], err: e.message }; }
+  if (sheetOpen() && $('#sheetBody') && /主流 500/.test($('#sheetBody').textContent)) openSheet(topHTML());
 }
 function stockForm(s) {
   const t = s ? tgtOf(s.code) || {} : {}, v = x => (x === undefined || x === null ? '' : x);
@@ -295,7 +349,8 @@ function stockForm(s) {
   <div class="f2"><div><label>股票代號</label><input name="code" value="${esc(s ? s.code : '')}" ${s ? 'readonly' : ''} autocapitalize="characters" autocomplete="off"></div>
   <div><label>股票名稱</label><input name="name" value="${esc(s ? s.name : '')}" autocomplete="off"></div></div>
   <div class="f2"><div><label>市場別</label><select name="market">${opts(MARKETS, s ? s.market : 'auto')}</select></div>
-  <div><label>產業分類</label><input name="industry" value="${esc(s ? s.industry : '')}"></div></div></fieldset>
+  <div><label>產業分類</label><input name="industry" value="${esc(s ? s.industry : '')}"></div></div>
+  <div id="dirHint" class="sub" style="margin-top:6px;line-height:1.45">${s && dirOf(s.code) ? `${esc([dirOf(s.code).category, dirOf(s.code).chain].filter(Boolean).join('｜'))}<br>${esc(dirOf(s.code).summary || '')}` : ''}</div></fieldset>
   <fieldset><legend>研究設定</legend>
   <div class="f2"><div><label>研究優先度</label><select name="priority">${opts({ 1: '1（最高）', 2: '2', 3: '3' }, s ? s.priority : 3)}</select></div>
   <div><label>分組</label><select name="group">${opts(GROUPS, s ? s.group : 'watch')}</select></div></div>
@@ -426,8 +481,12 @@ function viewSettings() {
   const cloud = `<div class="grid"><div><div class="k">連線狀態</div><div class="v"><span class="dot ${S.sync === 'ok' ? 'ok' : S.sync === 'fail' ? 'bad' : ''}"></span>${S.sync === 'ok' ? '正常' : S.sync === 'fail' ? '失敗' : '未確認'}</div></div>
     <div><div class="k">設定版本</div><div class="v">${b.version}</div></div>
     <div><div class="k">最後儲存</div><div class="v" style="font-size:14px">${esc(lastUpdate())}</div></div>
-    <div><div class="k">網頁最後載入</div><div class="v" style="font-size:14px">${hhmm(S.loadedAt)}</div></div></div>
+    <div><div class="k">網頁最後載入</div><div class="v" style="font-size:14px">${hhmm(S.loadedAt)}</div></div>
+    <div style="grid-column:span 2"><div class="k">即時行情</div><div class="v" style="font-size:14px"><span class="dot ${S.quoteErr ? 'bad' : S.quoteAt ? 'ok' : ''}"></span>${S.quoteErr ? esc(S.quoteErr) : S.quoteAt ? hhmm(S.quoteAt) + ' 更新' : '尚未取得'}</div></div></div>
     <div class="k" style="margin-top:12px">後端網址</div><div style="word-break:break-all;font-size:13px">${esc(S.api)}</div>
+    <div class="k" style="margin-top:12px">股票名錄</div><div class="sub">共 ${S.dirCount ? S.dirCount + ' 檔' : '（同步後顯示）'}。從證交所、櫃買官方資料更新，新上市櫃公司同步後即可用代號新增；你自己寫的說明不會被覆蓋。</div>
+    <button class="btn g full" style="margin-top:6px" data-act="dirSync">更新上市櫃名錄</button>
+    <button class="btn s full" style="margin-top:6px" data-act="dirAudit">名錄完整度</button>${S.dirAudit ? `<div class="sub" style="margin-top:6px">共 ${S.dirAudit.total} 檔（上市 ${S.dirAudit.byMarket.tse}、上櫃 ${S.dirAudit.byMarket.otc}、其他 ${S.dirAudit.byMarket.other}）。說明完整 ${S.dirAudit.complete} 檔，已查證 ${S.dirAudit.verified} 檔；空白：說明 ${S.dirAudit.blank.summary}、產品 ${S.dirAudit.blank.products}、產業鏈 ${S.dirAudit.blank.chain}。重複代號 ${S.dirAudit.dupCode.length}、無市值 ${S.dirAudit.noCap}${S.dirAudit.capDate ? '，市值日期 ' + S.dirAudit.capDate : ''}。</div>` : ''}
     <div class="sub" style="margin-top:6px">小工具的實際同步時間以小工具畫面底部顯示為準，網頁無法得知。</div>
     <button class="btn full" style="margin-top:10px" data-act="refresh">手動重新同步</button>
     <div class="k" style="margin-top:14px">小工具唯讀金鑰（只能讀取，不能修改資料）</div><code id="tok" style="word-break:break-all;font-size:13px">${S.readToken ? esc(S.readToken) : '••••••••••'}</code>
@@ -439,7 +498,7 @@ function viewSettings() {
     <div class="sub">台語「有錢」的創意諧音。為正常上班、不想盯盤的投資者設計的個人投資管理工具。</div>
     <div class="sub" style="margin-top:8px">${esc(VERSION)}</div>
     <div class="sub" style="margin-top:8px">使用說明：在「股票」設定觀察價 → 在券商下單後到「掛單」記錄 → 成交後記入成交紀錄，持股才會更新。</div>
-    <div class="sub" style="margin-top:8px">限制：網頁沒有即時行情，現價為手動輸入；小工具更新由 iOS 決定，不保證即時；系統不會自動下單，也不儲存券商或銀行帳密。</div>`;
+    <div class="sub" style="margin-top:8px">行情：由後端向證交所取得，盤中約每 15 秒更新，可能有數秒延遲；休市顯示最後成交價。小工具更新由 iOS 決定，不保證即時。系統不會自動下單，也不儲存券商或銀行帳密。</div>`;
   return `${header()}<div style="height:12px"></div>${det('inv', '投資設定', inv)}${det('wid', '小工具管理', wid)}${det('cloud', '雲端同步', cloud)}${det('data', '資料管理', data)}${det('about', '關於五吉', about)}
   <div style="text-align:center;margin:20px 0"><button class="btn s g" data-act="logout">登出</button></div>`;
 }
@@ -503,17 +562,18 @@ const A = {
       const r = await api('login', { password: $('#lg_pw').value });
       S.token = r.data.token; ls.set('sr_tok', S.token); S.loginMsg = '';
       await loadBundle(); render();
+      await fetchQuotes(false); if (S.b) render();
     } catch (e) { S.loginMsg = e.message; render(); }
     finally { S.loginBusy = false; }
   },
   tab(el) { S.tab = el.dataset.t; ls.set('sr_tab', S.tab); window.scrollTo(0, 0); render(); },
-  async refresh() { try { await loadBundle(); render(); toast('五吉收著矣！'); } catch (e) { render(); toast(e.message, true); } },
+  async refresh() { try { await loadBundle(); await fetchQuotes(true); render(); if (!S.quoteErr) toast('五吉收著矣！'); } catch (e) { render(); toast(e.message, true); } },
   closeSheet() { closeSheet(); },
   flt(el) { S.flt = el.dataset.k; render(); },
   prices() {
     const codes = B().stocks.filter(s => s.enabled && (tgtOf(s.code) || s.group === 'core')).map(s => s.code);
     const lines = codes.map(c => c + ' ' + (priceOf(c) > 0 ? priceOf(c) : '')).join('\n');
-    openSheet(`<button class="x" data-act="closeSheet" aria-label="關閉">×</button><h3>批次輸入現價</h3><div class="sub">每行：代號 價格。僅存在這支手機，用於本頁計算；隔日會標示「行情過期」。</div><textarea id="pxText" style="margin-top:8px">${esc(lines)}</textarea><div class="bar2"><button class="btn g" data-act="closeSheet">取消</button><button class="btn p" data-act="pricesSave">儲存</button></div>`);
+    openSheet(`<button class="x" data-act="closeSheet" aria-label="關閉">×</button><h3>批次輸入現價</h3><div class="sub">每行：代號 價格。只在無法取得即時行情時使用，僅存在這支手機；下一次取得即時行情會覆蓋。</div><textarea id="pxText" style="margin-top:8px">${esc(lines)}</textarea><div class="bar2"><button class="btn g" data-act="closeSheet">取消</button><button class="btn p" data-act="pricesSave">儲存</button></div>`);
   },
   pricesSave() {
     const out = {};
@@ -521,6 +581,12 @@ const A = {
     S.prices = out; ls.set('sr_prices', JSON.stringify(out)); closeSheet(); render(); toast('已儲存');
   },
   addStock() { openSheet(stockForm(null)); },
+  top500() { loadTop('cap'); },
+  topBy(el) { loadTop(el.dataset.k); },
+  dirAudit(el) { guard(el, async () => { const r = await api('directoryAudit'); S.dirAudit = r.data; }, null); },
+  topAdd(el) { openSheet(stockForm(null)); const f = $('#sf').elements; f.code.value = el.dataset.code; dirLookup(); },
+  dirSync(el) { guard(el, async () => { const r = await api('directorySync'); const d = r.data; S.dirCount = (d.tse || 0) + (d.otc || 0); await loadDir();
+    if (d.errors && d.errors.length) throw { message: '名錄更新不完整：' + d.errors.join('；') }; S.dirMsg = d.added; }, '名錄已更新'); },
   editStock(el) { const s = B().stocks.find(x => x.id === el.dataset.id); if (s) openSheet(stockForm(s)); },
   sortMode() { S.sortMode = true; S.sortBy = 'manual'; render(); },
   async sortDone() { S.sortMode = false; await guard(null, async () => { await api('reorderStocks', { ids: B().stocks.map(s => s.id) }, true); }, '已儲存排序'); },
@@ -660,19 +726,27 @@ document.addEventListener('input', e => {
   if (t.id === 'q') { S.q = t.value; const pos = t.selectionStart; render(); const q = $('#q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }
   else if (t.dataset && (t.dataset.op || t.dataset.os)) updOrdTotal();
   else if (t.id === 'impText') ls.set('sr_imp', t.value);
+  else if (t.name === 'code' && t.form && t.form.id === 'sf') { clearTimeout(dirTimer); dirTimer = setTimeout(dirLookup, 400); }
 });
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.tagName === 'DETAILS' && d.dataset.k) S.open[d.dataset.k] = d.open; }, true);
 document.addEventListener('focusin', e => { const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type !== 'checkbox') setTimeout(() => { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { /* 忽略 */ } }, 320); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen()) closeSheet(); if (e.key === 'Enter' && !S.b && e.target.id === 'lg_pw') { const b = document.querySelector('[data-act="login"]'); if (b) b.click(); } });
 document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState === 'visible' && S.b && !sheetOpen() && Date.now() - S.loadedAt > 60000 && !S.busy) { try { await loadBundle(); render(); } catch (e) { render(); } }
+  if (document.visibilityState === 'visible' && S.b && !sheetOpen() && Date.now() - S.loadedAt > 60000 && !S.busy) { try { await loadBundle(); } catch (e) { /* 忽略 */ } await fetchQuotes(false); if (S.b && safeToRender()) render(); }
 });
 
+const safeToRender = () => { const a = document.activeElement; return !sheetOpen() && !S.sortMode && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+setInterval(async () => {
+  if (document.visibilityState !== 'visible' || !S.b || S.busy || marketState() !== '盤中') return;
+  await fetchQuotes(false);
+  if (S.b && (S.tab === 'home' || S.tab === 'stocks') && safeToRender()) render();   // 掛單與設定頁不重繪，避免洗掉正在輸入的內容
+}, 15000);
 (async function boot() {
   setTimeout(() => document.documentElement.style.setProperty('--art', 'url(' + ART + ')'), 0);
   if (S.token && S.api) { try { await loadBundle(); } catch (e) { S.loginMsg = e.code === 'NETWORK' ? '' : e.message; } }
   render();
   const sp = $('#splash'); if (sp) setTimeout(() => sp.remove(), 350);
+  if (S.b) { await loadDir(); if (safeToRender()) render(); await fetchQuotes(false); if (S.b && safeToRender()) render(); }
 })();
 })();
 </script>
