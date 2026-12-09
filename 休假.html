@@ -648,7 +648,8 @@ table.grid tbody tr:not(.secrow):not(.footrow):nth-child(even) td.namecol{backgr
 table.grid tbody tr:not(.secrow):not(.footrow):nth-child(even) td.cell:not(.off):not(.tdy){background-color:#EAF0F7}
 table.grid tbody tr:not(.secrow):not(.footrow):has(td.cell:active) td.namecol,table.grid tbody tr:not(.secrow):not(.footrow):has(td.cell:active) td.cell:not(.off){background-color:#FFF1CC}
 /* 沒有提醒文字時，橫幅要整條隱藏（原本被更高優先的顯示規則蓋掉，登入頁、首頁會出現只有「提醒」兩個字的空橫幅） */
-html body #gSea[hidden]:not(#q1):not(#q2):not(#q3):not(#q4){display:none !important}
+/* 沒有內容時整個隱藏：提醒橫幅、待辦數字徽章（原本被顯示規則蓋掉，會出現空的橫幅或空的紅圈） */
+html body #gSea[hidden]:not(#h1):not(#h2):not(#h3):not(#h4):not(#h5),html body #gTodoN[hidden]:not(#h1):not(#h2):not(#h3):not(#h4):not(#h5):not(#h6):not(#h7):not(#h8){display:none !important}
 </style>
 </head>
 <body>
@@ -1808,8 +1809,7 @@ if (isTripDuty(k, x.n, x.why)) return;
 var g = G[x.why]; if (!g) { g = G[x.why] = { why: x.why, tm: x.time || '', names: [] }; ord.push(g); }
 if (g.names.indexOf(x.n) < 0) g.names.push(x.n);
 });
-var stRaw = stayOf(k).map(function (x) { return x.name; }), monRaw = monOf(k).map(function (m) { return m.name; }), ex = [];   // 留守列出當天所有的人：標了留守的＋有勤務（加班、查庫…）的
-ord.forEach(function (g) { g.names.forEach(function (n) { if (stRaw.indexOf(n) < 0 && monRaw.indexOf(n) < 0 && ex.indexOf(n) < 0) ex.push(n); }); otSupShow(k, g.why, null).split('、').forEach(function (n) { if (n && isOT(g.why) && nmPerson(n) && stRaw.indexOf(n) < 0 && monRaw.indexOf(n) < 0 && ex.indexOf(n) < 0) ex.push(n); }); });
+var stRaw = stayOf(k).map(function (x) { return x.name; }), monRaw = monOf(k).map(function (m) { return m.name; }), ex = [];   // 留守只列標了「留守」的人；有勤務的（查庫、加班…）只出現在自己那一行
 var rk = function (n) { for (var i = 0; i < employees.length; i++) if (employees[i].name === n) return i; return 9999; }, byRk = function (a, b) { return rk(a) - rk(b); };   // 照名冊（人員）的排序
 var sMap = {}; stayOf(k).forEach(function (x) { sMap[x.name] = fmtStay(x); });
 names = stRaw.concat(ex).sort(byRk).map(function (n) { return sMap[n] || nameOut(n); });
