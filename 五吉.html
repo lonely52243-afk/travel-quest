@@ -187,7 +187,7 @@ async function fetchQuotes(manual) {
     const items = S.b.stocks.filter(s => s.enabled).slice(0, 80).map(s => ({ code: s.code, market: s.market }));
     const r = await api('quotes', { items });
     const qs = r.data.quotes || {};
-    Object.keys(qs).forEach(c => { const q = qs[c]; S.prices[c] = { p: q.price, d: q.date || S.b.today, t: q.time, chg: q.chgPct, k: q.kind, live: 1 }; });
+    Object.keys(qs).forEach(c => { const q = qs[c]; S.prices[c] = { p: q.price, d: q.date || (q.kind === 'close' ? '' : S.b.today), t: q.time, chg: q.chgPct, k: q.kind, live: 1 }; });
     ls.set('sr_prices', JSON.stringify(S.prices));
     S.quoteErr = r.data.error || '';
     if (Object.keys(qs).length) S.quoteAt = Date.now();
