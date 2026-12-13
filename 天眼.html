@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#10BFC8">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="誰誰誰">
@@ -602,8 +602,102 @@
   .spin svg.ico { animation:spin .8s linear infinite; }
   @media (max-width:360px) { .feats { gap:7px; } .feat { font-size:13px; } .acts { gap:5px; } .ac { font-size:12px; } .kpi b { font-size:20px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
-</style>
-</head>
+
+  /* ===== 批次資料產出：沿用原版品牌與元件 ===== */
+  .batch-hint{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.5} #batchOutput{font-size:16px;line-height:1.65} #batchImages .batch-page{margin-top:12px;padding:10px;border:2px solid var(--line);border-radius:var(--r);background:var(--cream)} #batchImages .batch-page img{display:block;width:100%;height:auto;border-radius:12px} #batchImages .batch-page button{width:100%;margin-top:8px;background:var(--yellow);border:var(--stroke)}
+  .batch-entry,.batch-panel { margin:12px 0; }
+  .batch-entry button,.batch-panel button { font:inherit; font-weight:800; cursor:pointer; color:var(--ink); border:2px solid var(--line2); background:var(--card); border-radius:var(--rb); min-height:44px; padding:8px 12px; box-shadow:var(--shadow); }
+  .batch-entry button { width:100%; display:flex; align-items:center; gap:9px; text-align:left; background:var(--brand); border:var(--stroke); box-shadow:var(--pop-s); }
+  .batch-entry button span { margin-left:auto; font-size:23px; line-height:1; transition:transform var(--ease); }
+  .batch-entry button[aria-expanded=true] span { transform:rotate(90deg); }
+  .batch-panel { background:var(--card); border:2px solid var(--line); border-radius:var(--r); padding:14px; box-shadow:var(--shadow); color:var(--ink); }
+  .batch-panel h3 { margin:0; font-size:17px; font-weight:900; color:var(--ink); }
+  .batch-panel p { margin:4px 0 10px; font-size:13px; color:var(--sub); }
+  .batch-panel label { display:block; font-size:14px; font-weight:800; margin:10px 0 5px; }
+  .batch-panel textarea,#batchFormat { display:block; width:100%; border:2px solid var(--line2); border-radius:var(--rb); background:var(--cream); color:var(--ink); font:inherit; font-size:16px; padding:10px 12px; }
+  .batch-panel textarea { resize:vertical; min-height:90px; line-height:1.5; }
+  .batch-panel textarea:focus,#batchFormat:focus { outline:2px solid var(--brand); outline-offset:1px; }
+  .batch-fields { border:2px solid var(--line); border-radius:var(--rb); padding:10px; margin:12px 0; min-width:0; }
+  .batch-fields legend { font-weight:800; font-size:14px; padding:0 6px; color:var(--brand-ink); }
+  .batch-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .batch-grid label { display:flex; align-items:center; justify-content:center; gap:5px; border:2px solid var(--line); border-radius:12px; background:var(--cream); font-size:13px; min-height:44px; margin:0; white-space:nowrap; cursor:pointer; }
+  .batch-grid label:has(input:checked) { background:var(--brand-soft); border-color:var(--brand-ink); color:var(--brand-ink); }
+  .batch-grid input { width:16px; height:16px; accent-color:var(--brand-ink); flex:none; margin:0; }
+  .batch-select { display:flex; justify-content:flex-end; gap:6px; margin-bottom:8px; }
+  .batch-select button { font-size:12px; min-height:34px; padding:4px 9px; color:var(--brand-ink); box-shadow:none; }
+  .batch-fields small { display:block; font-size:11px; color:var(--sub); margin-top:8px; }
+  .batch-actions { display:flex; gap:8px; margin-top:12px; }
+  #batchRun,#batchCopy { background:var(--yellow); border:var(--stroke); box-shadow:var(--pop-s); flex:1; }
+  #batchCopy { width:100%; margin-top:10px; }
+  #batchResult { margin-top:16px; border-top:2px dashed var(--line2); padding-top:6px; }
+  #batchStatus { color:var(--brand-ink); font-weight:700; }
+  #batchIssues { font-size:13px; white-space:pre-wrap; color:var(--red); overflow-wrap:anywhere; margin-top:8px; }
+  .batch-panel button:disabled { opacity:.45; cursor:default; }
+  .batch-entry button:active,.batch-panel button:not(:disabled):active { transform:translateY(1px); }
+  @media(max-width:350px) { .batch-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* 3.3.0 原版品牌全站精修 */
+.wrap {padding-bottom:24px} .card {padding:13px;margin-top:12px} .vhero {padding:10px 12px;margin-top:10px} .vhero img {margin:0;max-height:82px;object-fit:contain} .vhero h2 {font-size:20px}
+.top {gap:8px;padding-top:calc(6px + var(--st));padding-bottom:6px} .top .logo {width:34px;height:34px} .top small {font-size:11.5px} .nav button {min-height:49px} .nav button span.ni {height:28px} .nav button svg.ico {width:22px;height:22px} .totop {width:44px;height:44px;right:8px;bottom:calc(67px + var(--sb));opacity:.94}
+.skpi {gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))} .skpi div {min-width:0;padding:8px 2px} .skpi img {width:29px;height:29px} .skpi b {font-size:clamp(17px,5.2vw,23px)} .skpi span {font-size:11px} .shd {gap:8px;margin:0 0 9px} .shd img {width:54px;max-height:47px} .shd p {overflow-wrap:anywhere}
+.disc {gap:8px;padding:8px;min-height:52px} .disc > span.chev {flex:0 0 auto;width:auto} .disc b {word-break:normal;overflow-wrap:anywhere} .disc small {line-height:1.35} .disc > img {width:32px;height:32px;object-fit:contain}
+.jump {position:sticky;top:var(--tb);z-index:20;background:var(--cream);padding:6px 0;margin-bottom:6px} .jump button {min-height:44px;padding:0 11px;font-size:13px} .vplot {height:clamp(112px,32vw,150px);padding-top:8px} .vbar {height:calc(var(--h) * (100% - 24px));gap:0} .vbar i {min-height:0;box-shadow:inset 0 1px #fff} .vc-in {gap:4px} .vlab {font-size:11px} .vn {margin-bottom:3px} #vc-mon .vc-in {grid-template-columns:repeat(12,minmax(0,1fr));min-width:0;gap:3px} #vc-mon .vlab {font-size:9px} #vc-mon .vn {font-size:10px} #vc-mon .vbar {width:80%}
+.podium {grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px} .podium button {padding:7px 4px;min-height:44px} .podium img {width:42px;height:42px;object-fit:contain} .podium b {font-size:14px} .mx.zheat {table-layout:fixed;width:100%;border-spacing:3px} .mx.zheat th {white-space:normal;font-size:11px;padding:1px} .mx.zheat th:first-child {width:24%} .mx.zheat th img {width:19px;height:19px;margin-right:2px} .mx.zheat td button,.mx.zheat td span {width:100%;min-width:0;height:44px;border-radius:8px} .mile {min-height:44px;gap:6px} .mile b {min-width:0;overflow-wrap:anywhere;font-size:14px} .mile .tag {flex:none;font-size:12px} .cmp {padding:8px 0} .ugh {min-height:58px;padding:8px 12px} .ugh img {width:36px;height:36px;object-fit:contain} .batch-panel {padding:12px} .batch-grid {gap:6px} .batch-panel textarea {scroll-margin-top:100px} .batch-panel button:focus-visible {outline:3px solid var(--brand-ink)} .stat-more {margin-top:6px} .stat-more summary {cursor:pointer;min-height:44px;padding:10px 4px;color:var(--brand-ink);font-weight:800} .stat-more[open] summary {border-bottom:1px dashed var(--line2)}
+@media(max-width:340px){.skpi {grid-template-columns:repeat(2,minmax(0,1fr))}.mx.zheat th img {display:none}.mx.zheat th {font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after {animation-duration:.01ms!important;animation-delay:0ms!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.vn {opacity:1}}
+
+#batchTitle{box-sizing:border-box;width:100%;border:2px solid var(--line2);border-radius:var(--rb);background:var(--cream);color:var(--ink);font:inherit;padding:10px 12px;min-height:44px} #batchCopy,#batchImage{margin:0;width:auto;flex:1} #batchImage{background:var(--brand);border:var(--stroke);box-shadow:var(--pop-s)} #batchImages img{width:100%;height:auto;border:2px solid var(--line);border-radius:var(--rb);display:block;margin:12px 0 6px} #batchImages button{width:100%;margin-bottom:8px}
+
+#batchReview:empty{display:none} .batch-review{margin:10px 0;padding:12px;border:2px solid var(--line2);border-radius:var(--rb);background:var(--cream);color:var(--ink)} .batch-review b{display:block;margin-bottom:6px} .batch-review button{display:block;width:100%;text-align:left;min-height:44px;margin:6px 0;padding:8px 12px;border:2px solid var(--line2);border-radius:var(--rb);background:white;color:var(--ink);font:inherit;overflow-wrap:anywhere} .batch-review button small{display:block;color:var(--sub);font-size:12px} .batch-review button.batch-skip{text-align:center;background:var(--yellow)}
+#batchReview details{margin:10px 0} #batchReview summary{cursor:pointer;color:var(--brand-ink);font-weight:800;padding:8px 0} #batchReview input[type=search]{box-sizing:border-box;width:100%;min-height:44px;border:2px solid var(--line2);border-radius:var(--rb);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:8px 10px}
+
+#managerPanel{position:fixed;inset:0;z-index:9999;background:#fffaf0;color:#183447;overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 24px);overscroll-behavior:contain}#managerPanel[hidden]{display:none}#managerPanel .mgwrap{max-width:560px;margin:auto}#managerPanel .mghead{background:#10BFC8;border:2px solid #183447;border-radius:18px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}#managerPanel h2,#managerPanel h3{margin:0 0 6px}#managerPanel .mgcard{background:white;border:1px solid #e4dcc8;border-radius:16px;padding:14px;margin:12px 0}#managerPanel .mgrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#managerPanel input,#managerPanel select{width:100%;box-sizing:border-box;border:1px solid #d4cbb6;border-radius:10px;padding:12px;font-size:16px;background:white;color:#183447}#managerPanel label{display:block;font-weight:bold;margin:12px 0 5px}#managerPanel button{min-height:44px;border:1px solid #183447;border-radius:12px;padding:10px 14px;background:#fff;color:#183447;font:inherit;font-weight:bold}#managerPanel button.mgmain{background:#ffd65a;box-shadow:0 3px 0 #183447}#managerPanel button:disabled{opacity:.5}#managerPanel .mgperson{display:block;width:100%;text-align:left;margin:7px 0;background:#e1f6f7}#managerPanel small{display:block;font-weight:normal;margin-top:4px;color:#52656d}#managerPanel .mgmsg{white-space:pre-wrap;overflow-wrap:anywhere;color:#a24c27}#managerPanel .mgactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}#managerPanel .mgactions button{flex:1}#managerPanel .mgdiff{padding:8px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+
+#managerPanel .mghead{padding:14px;gap:8px}#managerPanel .mghead h2{font-size:23px;line-height:1.2}#managerPanel .mghead button{flex:none;padding:8px 12px;background:#fffaf0}#managerPanel .mghead small{color:#183447}#managerPanel .mgcard{margin:10px 0;padding:12px;min-width:0}#managerPanel h3{font-size:18px}#managerPanel .mgtools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#managerPanel .mgtools button{min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-color:#e4dcc8}#managerPanel .mgtools button:first-child{background:#fff0bc}#managerPanel .mgtools button:last-child{background:#ddf5f5}#managerPanel .mgtools img,#managerPanel .mgtools svg{width:24px;height:24px;object-fit:contain}#managerPanel .mgperson{display:flex;align-items:center;justify-content:space-between;gap:8px;background:white;border-color:#e4dcc8;overflow-wrap:anywhere}#managerPanel .mgperson span{min-width:0}#managerPanel .mgperson .mggo{color:#087e87;white-space:nowrap;font-size:13px}#managerPanel .mgquick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}#managerPanel .mgquick button{padding:8px 4px;font-size:14px;border-color:#ded6c4}#managerPanel .mgquick button[aria-pressed=true]{background:#ddf5f5;border-color:#087e87}#managerPanel .mgsection{margin-top:14px;padding-top:10px;border-top:1px solid #eee6d8;color:#087e87;font-size:14px;font-weight:bold}#managerPanel .mgactions{gap:8px;flex-wrap:nowrap}#managerPanel .mgactions button{min-width:0;padding:10px 6px}#managerPanel .mgsticky{position:sticky;bottom:0;background:#fff;padding:10px 0 8px;margin-top:12px;border-top:1px solid #eee6d8}#managerPanel .mgmore{width:100%;margin-top:8px;background:#fff0bc}#managerPanel .mghead button{min-height:44px}#managerPanel [hidden]{display:none!important}#managerPanel .mgmsg:empty{display:none}#managerPanel .mgmsg{padding:8px;margin:6px 0}#managerPanel input:focus,#managerPanel select:focus{outline:2px solid #10bfc8;outline-offset:1px}
+#managerPanel [hidden]{display:none!important}#managerPanel .mgmsg:empty{display:none}#managerPanel .mgmsg:not(:empty){background:#fff0bc;border-radius:12px;padding:12px;position:sticky;bottom:0;z-index:3}#managerPanel input:focus-visible,#managerPanel select:focus-visible,#managerPanel button:focus-visible{outline:3px solid #087e87;outline-offset:2px}
+
+/* V3.6 全站導覽與手機版面 */
+.nav-new{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-inline:12px!important}.nav-new button{min-width:0;position:relative}.nav-new button.on .ni{background:#ffda63;border-radius:14px;padding:5px 15px;color:#183447}.new-search-head{padding:8px 2px 10px}.new-search-head h2{margin:0;font-size:24px;letter-spacing:.02em;color:#183447}.new-search-head p{margin:4px 0 0;color:#64797e;font-size:13px}.legacy-batch-toggle{display:none!important}.new-switch{display:flex;gap:8px;margin:10px 0}.new-switch button{flex:1;padding:11px 5px;border:1px solid #ded6c4;border-radius:13px;background:#fffdf7;color:#183447;font-weight:700;min-height:44px}.new-switch .selected{background:#d8f5f5;border-color:#087e87}.home-quick-title{font-size:16px;font-weight:800;margin:13px 0 8px;color:#183447}.new-home-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.new-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 3px;background:#fffdf7;border:1px solid #e6ddc8;border-radius:16px;color:#183447;min-width:0;min-height:100px}.new-tool img{width:42px;height:42px;object-fit:contain}.new-tool b{font-size:14px}.new-tool small{font-size:10px;color:#63767a;line-height:1.35}.new-welcome{display:flex;align-items:center;gap:8px;background:#e1f6f7;border:1px solid #c2e5e4;border-radius:16px;padding:8px;margin:12px 0}.new-welcome img{width:44px;height:44px;object-fit:contain}.new-welcome div{flex:1;min-width:0}.new-welcome b,.new-welcome small{display:block}.new-welcome small{font-size:11px;color:#64797e}.new-welcome button{border:0;background:#fff6d5;border-radius:10px;padding:9px 6px;font-size:12px;color:#183447;font-weight:700}.new-see-card{display:flex;align-items:center;text-align:left;width:100%;gap:14px;margin:10px 0;padding:14px;background:#fffdf7;border:1px solid #e6ddc8;border-radius:18px;color:#183447;min-height:94px}.new-see-card:first-child{background:#fff0f4}.new-see-card:nth-child(2){background:#e7f8f7}.new-see-card:nth-child(3){background:#fff5d4}.new-see-card img{height:65px;width:65px;object-fit:contain}.new-see-card span{flex:1;min-width:0}.new-see-card b,.new-see-card small{display:block}.new-see-card b{font-size:19px;margin-bottom:5px}.new-see-card small{font-size:13px;color:#60757a}.new-see-card i{font-style:normal;font-size:25px}.new-back{margin:0 0 8px}.new-back button{background:transparent;border:0;color:#087e87;font-weight:700;min-height:40px;padding:4px 6px}.new-details summary{cursor:pointer;font-weight:800;padding:6px 0}.newhero img{object-fit:contain}.newhero{min-height:82px}.batch-panel{margin-top:10px!important}.batch-panel textarea{font-size:16px!important}.new-tool:active,.new-see-card:active{transform:translateY(1px)}@media(max-width:360px){.new-tool b{font-size:12px}.new-tool small{font-size:9px}.new-welcome button{font-size:11px}.new-see-card{padding:10px;gap:10px}}
+
+/* V3.6.1 — shared mobile navigation and list tools */
+#phoneSwitch.hidden,#bseg.hidden,#bseg button.hidden{display:none!important}
+#v-names .batch-panel{margin-top:8px}
+#v-names .batch-panel>h3,#v-names .batch-panel>h3+p{display:none}
+#v-names .batch-panel textarea,#v-names .batch-panel input:not([type=checkbox]),#pzone input{font-size:16px}
+.new-switch button{min-height:44px;line-height:1.3}
+.new-back button{min-height:44px}
+.nav-new button{min-height:48px}
+.new-home-tools .new-tool{min-width:0;overflow-wrap:anywhere}
+.new-home-tools .new-tool small{line-height:1.4}
+#v-search .new-search-head{padding-bottom:6px}
+#v-search .new-search-head p{line-height:1.45}
+#v-names .batch-fields legend{font-size:14px;line-height:1.4}
+#v-names .batch-grid label{min-height:44px}
+#v-names .batch-actions button{min-height:44px;white-space:normal}
+@media(max-width:360px){.new-home-tools .new-tool{padding-inline:5px}.nav-new button.on .ni{padding-inline:10px}.new-switch{gap:6px}}
+/* V3.6.2 — confirmation first */
+#batchShareArea[hidden]{display:none!important}#v-names .batch-panel .batch-result-title{display:block;margin:14px 0 6px;font-size:18px;color:var(--ink)}
+#batchReview .batch-history{background:var(--card);margin-top:8px}#batchReview .batch-history summary{padding:4px 0;font-size:14px}#batchReview .batch-review button{min-height:44px}#batchShareArea{margin-top:12px;padding-top:12px;border-top:1px solid var(--line2)}
+.home-tips summary{display:flex;align-items:center;gap:8px;min-height:32px}.home-tips summary img{width:28px;height:28px;object-fit:contain}.home-tips summary:after{content:'＋';margin-left:auto;color:#087e87}.home-tips[open] summary:after{content:'−'}
+
+/* V3.6.3 手機操作細節 */
+#pcopyBtn:disabled{opacity:.45;cursor:default;box-shadow:none}
+#browseBack{min-height:44px}
+#v-names .new-switch button,#phoneSwitch button{min-height:44px}
+#batchStatus:empty,#batchIssues:empty{display:none}
+#batchOutput{overflow-wrap:anywhere}
+.nav-new button:focus-visible,.new-tool:focus-visible,.new-see-card:focus-visible,.new-switch button:focus-visible{outline:3px solid var(--brand-ink);outline-offset:2px}
+@media(max-width:360px){#v-names .batch-panel{padding:10px}#v-names .batch-fields{padding:8px}.new-switch button{font-size:14px}}
+
+/* V3.7.0: manager mobile refinements */
+#managerPanel .mghead{position:sticky;top:0;z-index:4;box-shadow:0 3px 0 #183447}
+#managerPanel .mgcard input,#managerPanel .mgcard select{min-height:44px}
+#managerPanel .mgperson{min-height:54px;text-align:left}
+#managerPanel .mgdiff{overflow-wrap:anywhere}
+#managerPanel button:disabled{opacity:.5;cursor:not-allowed}
+#managerPanel .mgmsg:not(:empty){position:relative;bottom:auto}
+@media(max-width:360px){#managerPanel{padding-left:10px;padding-right:10px}#managerPanel .mghead h2{font-size:21px}#managerPanel .mgquick button{font-size:12px}}
+</style></head>
 <body>
 
 <!-- ================= 登入 ================= -->
@@ -635,7 +729,7 @@
 
   <div class="wrap">
     <!-- 搜尋 -->
-    <section id="v-search">
+    <section id="v-search"><div class="new-search-head"><div><h2>今天要找誰？</h2><p>輸入名字、單位或其他關鍵字</p></div></div>
       <div class="sbar">
         <div class="sbox">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>
@@ -657,10 +751,18 @@
       </div>
     </section>
 
+<section id="v-names" class="hidden"><div class="vhero newhero"><div class="vt"><h2>名單小幫手</h2><p>找好幾位朋友，整理好再分享</p></div><img src="" data-pic="unit" alt=""></div><div class="new-switch"><button class="selected" aria-current="page" data-act="tab" data-v="names">多人找找</button><button data-act="feat" data-v="phone">電話名單</button></div>      <div class="batch-entry legacy-batch-toggle"><button type="button" id="batchToggle" aria-controls="batchPanel" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>多人找找 <span>›</span></button></div>
+<div id="batchPanel" class="batch-panel">
+  <h3>多人找找</h3><p>一次找好幾位？把名字貼上來，小誰幫你整理！</p>
+  <label for="batchNames">要找誰？</label><textarea id="batchNames" rows="5" placeholder="換行、頓號、空格都可以喔！" spellcheck="false" autocapitalize="off"></textarea><div id="batchCount" class="batch-hint" aria-live="polite">還沒貼上名字喔</div>
+  <fieldset class="batch-fields"><legend>想找哪些資料？（姓名一定會附上）</legend><div class="batch-select"><button type="button" id="batchAll">全選</button><button type="button" id="batchNone">全不選</button></div><div class="batch-grid"><label><input type="checkbox" name="batchField" value="電話" checked> 電話</label><label><input type="checkbox" name="batchField" value="生日" > 生日</label><label><input type="checkbox" name="batchField" value="年班" > 年班</label><label><input type="checkbox" name="batchField" value="身分證" > 身分證</label><label><input type="checkbox" name="batchField" value="單位" > 單位</label><label><input type="checkbox" name="batchField" value="專長" > 專長</label><label><input type="checkbox" name="batchField" value="血型" > 血型</label><label><input type="checkbox" name="batchField" value="入伍日期" > 入伍日期</label><label><input type="checkbox" name="batchField" value="年資" > 年資</label></div><small>身分證會遮住部分號碼。分享前記得確認群組成員有權查看，別傳到公開群組喔！</small></fieldset><label for="batchFormat">名單怎麼排？</label><select id="batchFormat"><option value="line">簡單版・一人一行</option><option value="detail">詳細版・一人一段</option></select><div class="batch-actions"><button type="button" id="batchRun">幫我找找</button><button type="button" id="batchClear">清空</button></div>
+  <div id="batchResult" class="hidden"><h3 class="batch-result-title">小誰的查找結果</h3><p id="batchStatus" aria-live="polite"></p><div id="batchIssues"></div><div id="batchReview" aria-live="polite"></div><div id="batchShareArea" hidden><label for="batchOutput">分享預覽</label><textarea id="batchOutput" rows="5" readonly aria-label="文字分享預覽"></textarea><label for="batchTitle">幫名單取個名字（可不填）</label><input id="batchTitle" maxlength="40" placeholder="例如：今日聯絡名單" autocomplete="off"><div class="batch-actions"><button type="button" id="batchCopy" disabled>複製文字</button><button type="button" id="batchImage" disabled>做成圖片</button></div><div id="batchImages" class="hidden" aria-live="polite"></div><p class="batch-hint">需要確認的提醒會另外列出，不會一起分享喔。</p></div></div>
+</div>
+</section><section id="v-see" class="hidden"><div class="vhero newhero"><div class="vt"><h2>一起看看</h2><p>生日、單位和有趣的發現</p></div><img src="" data-pic="stats" alt=""></div><div id="seeCards"></div></section>
     <!-- 瀏覽 -->
-    <section id="v-browse" class="hidden">
+    <section id="v-browse" class="hidden"><div class="new-back"><button id="browseBack" data-act="tab" data-v="see">‹ 回到看看</button></div>
       <div class="vhero"><div class="vt"><h2 id="bTitle">單位瀏覽</h2><p id="bSub">點單位列出人員，色條為身分比例</p></div><img id="bImg" src="" data-pic="unit" alt=""></div>
-      <div class="seg" id="bseg"><button data-act="bmode" data-v="unit" class="on">單位</button><button data-act="bmode" data-v="year">年班</button><button data-act="bmode" data-v="phone">電話名單</button></div>
+      <div class="new-switch hidden" id="phoneSwitch"><button data-act="tab" data-v="names">多人找找</button><button class="selected" aria-current="page" data-act="feat" data-v="phone">電話名單</button></div><div class="seg" id="bseg"><button data-act="bmode" data-v="unit" class="on">單位</button><button data-act="bmode" data-v="year">年班</button><button data-act="bmode" data-v="phone">電話名單</button></div>
       <div id="browse"></div>
       <div id="pzone" class="hidden">
         <div class="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg><input id="pq" type="text" placeholder="篩選姓名、單位、階級" autocomplete="off" enterkeyhint="search"></div>
@@ -671,14 +773,14 @@
     </section>
 
     <!-- 生日 -->
-    <section id="v-bday" class="hidden">
+    <section id="v-bday" class="hidden"><div class="new-back"><button data-act="tab" data-v="see">‹ 回到看看</button></div>
       <div class="vhero pink"><div class="vt"><h2>生日提醒</h2><p>壽星、月份、星座一次看</p></div><img src="" data-pic="bday" alt=""></div>
       <div id="bday"></div>
     </section>
 
 
     <!-- 統計 -->
-    <section id="v-stats" class="hidden">
+    <section id="v-stats" class="hidden"><div class="new-back"><button data-act="tab" data-v="see">‹ 回到看看</button></div>
       <div class="vhero band"><div class="vt"><h2>統計分析</h2><p>人力現況・有趣發現</p></div><img src="" data-pic="stats" alt=""></div>
       <div class="seg sm" id="sseg"></div>
       <div class="quick ssub hidden" id="ssub"></div>
@@ -694,13 +796,7 @@
     <div class="foot" id="foot"></div>
   </div>
 
-  <nav class="nav">
-    <button data-tab="search" class="on"><span class="ni"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg></span>首頁</button>
-    <button data-tab="browse"><span class="ni"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h6l2 2h10V19H3zM3 6.5V5h6"/></svg></span>瀏覽</button>
-    <button data-tab="bday"><span class="ni"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M5 21v-7h14v7M5 17.5c2.3 1 4.7-1 7 0s4.7 1 7 0M12 14v-4M12 7.5c-1-.8-1-2 0-3.2 1 1.2 1 2.4 0 3.2z"/></svg></span>生日<span class="nb hidden" id="bdayBadge"></span></button>
-    <button data-tab="stats"><span class="ni"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 16v-4M12 16V8M16 16v-6"/></svg></span>統計</button>
-    <button data-tab="set"><span class="ni"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>設定</button>
-  </nav>
+  <nav class="nav nav-new" aria-label="主要導覽"><button data-tab="search" class="on" aria-current="page"><span class="ni"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span>找人</button><button data-tab="names"><span class="ni"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>名單</button><button data-tab="see"><span class="ni"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span>看看<span class="nb hidden" id="bdayBadge"></span></button><button data-tab="set"><span class="ni"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>設定</button>  </nav>
   <div id="pbar" class="pbar hidden">
     <span id="pcount" class="num">已選 0 人</span>
     <button data-act="pall">全選</button><button data-act="pclear">清除</button><button class="pri" data-act="pcopyall" id="pcopyBtn">複製</button>
@@ -715,14 +811,39 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="donePop" class="done-pop hidden"><div><img src="" data-pic="ok" alt="">完成</div></div>
 
+<section id="managerPanel" hidden aria-label="小誰管家"></section>
 <script>
 // ★ 後端（Apps Script）網址
 const API_URL = 'https://script.google.com/macros/s/AKfycbwDHcV9hNLwcCWY9KaTcur1HL_S6sarm_5uxw20fpHNTHJUpyBkgy4YmsaoKCeldZNTvg/exec';
 // 預覽用：true = 使用假資料、不連後端（正式版一律是 false）
 const DEMO = false;
 // ★ 版本：每次發布改這裡
-const APP_VERSION = '3.2.1';
+const APP_VERSION = '4.1.0';
 const CHANGELOG = [
+  ['4.0.0','管家後端整合、離退恢復、異動紀錄'],
+  ['3.7.0', '管家編輯、搜尋與手機操作整合'],
+  ['3.6.7', '常用與最近查看改用固定人員識別碼'],
+  ['3.6.6', '管家資料比對、日期檢查與更新防呆'],
+  ['3.6.5', '管家欄位建議、電話檢查與修改比對'],
+  ['3.6.4', '管家離開提醒、儲存保護與操作細節'],
+  ['3.6.3', '手機導覽、電話名單與更新時的畫面保護'],
+  ['3.6.2', '多人找找：先確認姓名，再預覽分享；精簡首頁提示'],
+  ['3.6.1', '精簡名單切換、統一導覽與手機操作'],
+  ['3.6.0', '全站重新分區：找人、名單、看看、設定'],
+  ['3.5.3', '小誰管家：搜尋及儲存防呆精修'],
+  ['3.5.2', '小誰管家：獨立管理介面與安全寫入介接'],
+  ['3.4.7', '多人找找：大量名單重選與欄位切換的搜尋效能改善'],
+  ['3.4.6', '多人找找：常見多音字及特殊姓氏推薦補強'],
+  ['3.4.5', '多人找找：離線同音字推薦、常見異體字補強'],
+  ['3.4.4', '多人找找：相似姓名排序、重複人員提醒及複製備援'],
+  ['3.4.3', '多人找找：常見異體字提示、修改名單保留已確認人員'],
+  ['3.4.2', '多人找找：手動找人、保留確認及貼上辨識改善'],
+  ['3.4.1', '多人找找：確認紀錄、重選名字及相似推薦精修'],
+  ['3.4.0', '多人找找：相似姓名提醒與手動確認'],
+  ['3.3.9', '多人找找：貼上名單支援多種分隔方式'],
+  ['3.3.8', '多人找找：統一小誰的介面用語'],
+  ['3.3.7', '群組分享版：名單預覽、欄位標示、圖片分頁及分享操作精修'],
+  ['3.3.6', '統一手機電話顯示及分享格式 09XX-XXX-XXX'],
   ['3.2.1', '換上 Q 版功能圖示'],
   ['3.2.0', '統計可細分到股別'],
   ['3.1.0', '正式版收尾：程式修復、效能、版本提示、統計圖微調'],
@@ -1070,7 +1191,11 @@ function firstPhone(raw) {
   const v = String(raw || '').trim();
   if (!v) return '';
   const parts = v.split(/[,，\/、;；]+/);
-  return (parts[0] || '').trim() || v;
+  const first = (parts[0] || '').trim() || v;
+  let digits = first.normalize('NFKC').replace(/[\s\-‐‑–—()（）]/g, '');
+  if (/^\+8869\d{8}$/.test(digits)) digits='0'+digits.slice(4);
+  if (/^09\d{8}$/.test(digits)) return digits.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1-$2-$3');
+  return first;
 }
 function dialPhone(raw) { const p = firstPhone(raw); return p ? p.replace(/[^\d+]/g, '') : ''; }
 
@@ -1354,18 +1479,31 @@ const PAGE = 50;
 const EMPTY = { q: '', unit: '', year: '', month: '', day: '', cat: '', week: '', zod: '', set: '' };
 const WK = ['日', '一', '二', '三', '四', '五', '六'];
 let token = sessionStorage.getItem('tk') || '';
+let managerAllowed = false;
 let people = [], view = [], shown = PAGE, tab = 'search', loadedAt = null;
 let flt = Object.assign({}, EMPTY);
 let sugs = [], sugIdx = -1, browseMode = 'unit', statScope = '', cur = null;
 const idState = {}, collapsed = {}, sets = {};
 let favs = (function () { try { const v = JSON.parse(localStorage.getItem('tyFav') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
-// 人員識別：姓名＋遮罩身分證（同名也分得開）；舊版只存姓名的常用會自動轉換
-function pkey(p) { return p.name + '|' + (p.idMask || ('r' + p.row)); }
-function byKey(k) { return people.find(function (p) { return pkey(p) === k; }) || (k.indexOf('|') === -1 ? (function () { const L = people.filter(function (p) { return p.name === k; }); return L.length === 1 ? L[0] : null; })() : null); }
+// 人員識別：優先使用後端固定識別碼；舊資料僅在唯一匹配時轉換。
+function legacyPkey(p) { return p.name + '|' + (p.idMask || ('r' + p.row)); }
+function pkey(p) { return p.personId != null && String(p.personId).trim() ? 'pid:' + String(p.personId) : legacyPkey(p); }
+function byKey(k) {
+  if(typeof k !== 'string' || !k) return null;
+  const exact=people.filter(p=>pkey(p)===k);
+  if(exact.length) return exact.length===1?exact[0]:null;
+  if(k.startsWith('pid:')) return null;
+  const matches=people.filter(p=>k.includes('|')?legacyPkey(p)===k:p.name===k);
+  return matches.length===1?matches[0]:null;
+}
+function normalizePersonKeys(keys,keepMissing=false) {
+  if(!Array.isArray(keys)) return [];
+  return [...new Set(keys.filter(k=>typeof k==='string'&&k).map(k=>{const p=byKey(k);return p?pkey(p):keepMissing?k:null;}).filter(Boolean))];
+}
 function migrateFavs() {
-  let changed = false;
-  favs = favs.map(function (k) { if (k.indexOf('|') !== -1) return k; const p = byKey(k); changed = true; return p ? pkey(p) : null; }).filter(Boolean);
-  if (changed) saveFavs();
+  const next=normalizePersonKeys(favs,true);
+  if(JSON.stringify(next)!==JSON.stringify(favs)){favs=next;saveFavs();}
+  try {const old=JSON.parse(sessionStorage.getItem('recent')||'[]');sessionStorage.setItem('recent',JSON.stringify(normalizePersonKeys(old).slice(0,8)));} catch(e) {}
 }
 
 // ---------- 小工具 ----------
@@ -1422,11 +1560,11 @@ function catBar(list) {
   const c = catCounts(list);
   return '<div class="cbar">' + CATS.map(function (k, i) { return c[i] ? '<i style="width:' + (c[i] * 100 / list.length) + '%;background:' + k.color + '"></i>' : ''; }).join('') + '</div>';
 }
-async function api(body) {
+async function api(body, ms) {
   if (DEMO) return demoApi(body);
   if (!navigator.onLine) throw new Error('offline');
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
+  const timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 20000);
   try {
     const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
     if (!res.ok) throw new Error('http');
@@ -1462,11 +1600,16 @@ function setMsg(text, kind, withImg) {
 }
 function shakeLogin() { restart($('lcard'), 'shake'); buzz([30, 40, 30]); $('pw').select(); }
 function logoutLocal(msg) {
+  managerClose(); managerAllowed=false;
   token = ''; sessionStorage.removeItem('tk'); sessionStorage.removeItem('recent');
-  people = []; view = []; cur = null; loadSeq++; loading = false;
+  people = []; view = []; phoneView = []; cur = null; loadSeq++; revealEpoch++; loading = false; clearBatch(); $('batchPanel').classList.add('hidden'); $('batchToggle').setAttribute('aria-expanded','false'); $('batchRun').disabled=false;
   for (const k in idState) delete idState[k];
   flt = Object.assign({}, EMPTY); $('q').value = '';
-  closeSheet(true); clearTimeout(idleT);
+  closeSheet(true); clearTimeout(idleT); clearTimeout(qT); loadedAt=null; navList=null; navIdx=-1; statD=[]; statAllD=[]; statDirty=true; sugs=[]; sugIdx=-1;
+  for(const obj of [sets,phoneSel]) for(const k of Object.keys(obj)) delete obj[k];
+  for(const id of ['home','list','browse','plist','bday','stats','setBox','sug','sheet','toast','quick','fchips','ynav','legend']) $(id).textContent='';
+  $('pq').value=''; phoneQ=''; $('results').classList.add('hidden'); $('sug').classList.add('hidden'); $('status').textContent=''; $('bdayBadge').classList.add('hidden'); $('pw').value=''; $('pw').type='password';
+  document.querySelectorAll('[name=batchField]').forEach(el=>el.checked=el.value==='電話'); $('batchFormat').selectedIndex=0; setTab('search');
   setMsg(msg || '已登出', msg ? '' : 'note', msg && /過期|閒置/.test(msg) ? IMG.expired : (msg ? '' : IMG.bye));
   showApp(false);
 }
@@ -1485,7 +1628,7 @@ async function login() {
 }
 let loadSeq = 0, loading = false;
 async function loadData() {
-  const seq = ++loadSeq; loading = true;
+  const seq = ++loadSeq; loading = true; managerClose(); closeSheet(true); resetBatchResult(); $('batchRun').disabled=true; for(const k in idState) delete idState[k]; navList=null; navIdx=-1;
   showApp(true);
   $('status').innerHTML = '<i style="background:var(--amber);box-shadow:0 0 6px var(--amber)"></i>資料載入中…';
   if (!people.length) $('home').innerHTML = '<div class="loading">' + img(IMG.loading) + '資料載入中…</div>';
@@ -1497,11 +1640,12 @@ async function loadData() {
       if (people.length) { toast('更新失敗：' + (r.msg || '請稍後再試'), 'err'); renderStatus(); return; }
       $('home').innerHTML = '<div class="empty">' + img(IMG.offline) + '<b>載入失敗</b>' + esc(r.msg || '') + '</div>'; return;
     }
+    managerClose(); if(!mgPending)mgUncertain=false; managerAllowed = r.capabilities?.peopleAdmin === true;
     people = r.people.filter(function (p) { return p && p.name; }).map(function (p, i) { p._i = i; return p; });
     for (const k in phoneSel) delete phoneSel[k];
     migrateFavs();
     loadedAt = new Date();
-    renderAll(); bumpIdle();
+    renderAll(); if(tab==='set')renderSet(); bumpIdle();
     return true;
   } catch (e) {
     if (seq !== loadSeq) return;
@@ -1510,7 +1654,7 @@ async function loadData() {
       $('status').innerHTML = '<i style="background:var(--err)"></i>' + esc(netMsg(e));
       $('home').innerHTML = '<div class="empty">' + img(IMG.offline) + '<b>' + esc(netMsg(e)) + '</b>請按右上角重新整理</div>';
     }
-  } finally { if (seq === loadSeq) loading = false; }
+  } finally { if (seq === loadSeq) { loading = false; $('batchRun').disabled=false; } }
 }
 function renderStatus() {
   const t = loadedAt, old = t && Date.now() - t.getTime() > 30 * 60 * 1000;
@@ -1528,6 +1672,8 @@ function bumpIdle() {
 window.addEventListener('scroll', function () { $('toTop').classList.toggle('hidden', window.scrollY < 700); }, { passive: true });
 document.addEventListener('visibilitychange', function () {
   if (document.hidden) {
+    managerClose();
+    revealEpoch++; resetBatchResult();
     if (Object.keys(idState).length) { for (const k in idState) delete idState[k]; if (cur) renderSheet(); }
   } else if (token) {
     if (Date.now() - lastActive > 30 * 60 * 1000) { logoutLocal('閒置過久，已自動登出'); return; }
@@ -1537,12 +1683,22 @@ document.addEventListener('visibilitychange', function () {
 
 // ---------- 分頁 ----------
 function setTab(name) {
+  clearTimeout(qT);
+  if(name!=='search') $('q').blur();
+  if(name==='search' && token && people.length) renderSearch();
+  $('cmenu').classList.add('hidden');
+  if(name!=='set') managerClose();
+  if(name!=='names') resetBatchResult();
+  if(name==='names'){ $('batchPanel').classList.remove('hidden'); $('batchToggle').setAttribute('aria-expanded','true'); }
+  if(name==='see') renderSee();
   tab = name;
-  ['search', 'browse', 'bday', 'stats', 'set'].forEach(function (t) { const s = $('v-' + t); s.classList.toggle('hidden', t !== name); s.classList.remove('show'); });
+  ['search', 'names', 'see', 'browse', 'bday', 'stats', 'set'].forEach(function (t) { const s = $('v-' + t); s.classList.toggle('hidden', t !== name); s.classList.remove('show'); });
   restart($('v-' + name), 'show');
-  document.querySelectorAll('.nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
+  document.querySelectorAll('.nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === (name==='browse' ? (browseMode==='phone'?'names':'see') : (name==='bday'||name==='stats'?'see':name))); });
+  document.querySelectorAll('.nav button').forEach(b=>{if(b.classList.contains('on'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   hideSug(); window.scrollTo(0, 0); buzz(6);
   if (name === 'set') renderSet();
+  if(name==='browse') renderBrowse();
   if (name === 'stats' && statDirty) renderStats();
   $('foot').classList.toggle('hidden', name === 'set');
   if ($('pbar')) updatePbar();
@@ -1595,10 +1751,11 @@ function quickHtml() {
 
 // ---------- 渲染 ----------
 function renderAll() {
+  resetBatchResult();
   statDirty = true;
   if (tab === 'stats' || flt.set) renderStats();
   if (flt.set && !sets[flt.set]) flt.set = '';
-  renderSearch(); renderBrowse(); renderBday();
+  renderSearch(); renderBrowse(); renderBday(); renderSee();
   if (browseMode === 'phone') renderPhone();
   const now = new Date();
   const n = people.filter(function (p) { return isBirthdayOn(p, now); }).length;
@@ -1606,7 +1763,7 @@ function renderAll() {
   const t = loadedAt;
   $('status').innerHTML = '<i></i>' + people.length + ' 人 · ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes()) + ' 更新';
   $('foot').textContent = '誰誰誰 v' + APP_VERSION + ' · 吱吱製作 · 資料來源 Google 試算表';
-  if (cur) { cur = people.find(function (p) { return p.row === cur.row; }) || null; if (cur) renderSheet(); else closeSheet(true); }
+  if (cur) closeSheet(true); // 更新後不以可能已移動的試算表列號重新開啟個資
 }
 function renderSearch() {
   $('clr').classList.toggle('hidden', !$('q').value);
@@ -1621,6 +1778,11 @@ function renderSearch() {
   renderResults();
 }
 
+function renderSee(){
+ const now=new Date(), n=people.filter(p=>isBirthdayOn(p,now)).length;
+ const cards=[['bday','生日提醒',n?'今天有 '+n+' 位壽星':'看看近期壽星',IMG.feat.bday],['unit','單位瀏覽','依單位、年班找朋友',IMG.feat.unit],['stats','統計分析','人力現況與有趣發現',IMG.feat.stats]];
+ $('seeCards').innerHTML=cards.map(f=>'<button class="new-see-card" data-act="feat" data-v="'+f[0]+'">'+img(f[3])+'<span><b>'+f[1]+'</b><small>'+f[2]+'</small></span><i>›</i></button>').join('');
+}
 function renderHome() {
   if (!people.length) { $('home').innerHTML = '<div class="empty">' + img(IMG.empty) + '<br>沒有讀到人員資料<br><small>請確認試算表分頁名稱與內容</small></div>'; return; }
   const now = new Date(), cm = now.getMonth() + 1, hr = now.getHours();
@@ -1628,24 +1790,9 @@ function renderHome() {
   const wr = weekRange(now);
   const weekB = filterPeople(people, Object.assign({}, EMPTY, { week: '1' }), now);
   const monthB = people.filter(function (p) { return Number(p.birthM) === cm; });
-  let h = '<div class="hero"><div class="bubble"><b>' + (hr < 11 ? '早安！' : (hr < 18 ? '午安！' : '晚安！')) + '今天要找誰？</b><span>' + cm + ' 月 ' + now.getDate() + ' 日 星期' + WK[now.getDay()] + '</span></div>' + img(IMG.wave) + '</div>';
-  h += '<div class="kpis">' +
-    '<button class="kpi" data-act="tab" data-v="stats">' + img(IMG.st[0]) + '<b class="num">' + people.length + '</b><span>總人數</span></button>' +
-    '<button class="kpi' + (todayB.length ? ' hot' : '') + '" data-act="quick" data-k="today">' + img(IMG.st[1]) + '<b class="num">' + todayB.length + '</b><span>今天壽星</span></button>' +
-    '<button class="kpi' + (weekB.length ? ' hot' : '') + '" data-act="quick" data-k="week">' + img(IMG.st[2]) + '<b class="num">' + weekB.length + '</b><span>本週壽星</span></button>' +
-    '<button class="kpi" data-act="quick" data-k="month">' + img(IMG.st[3]) + '<b class="num">' + monthB.length + '</b><span>本月壽星</span></button></div>';
-  h += '<div class="feats">' + [['unit', '單位瀏覽'], ['year', '年班瀏覽'], ['bday', '生日提醒'], ['stats', '統計資訊'], ['phone', '電話名單'], ['set', '設定']].map(function (f) {
-    return '<button class="feat" data-act="feat" data-v="' + f[0] + '">' + img(IMG.feat[f[0]]) + f[1] + '</button>';
-  }).join('') + '</div>';
-  const soonB = people.map(function (p) { return { p: p, d: daysToNext(p, now) }; }).filter(function (x) { return x.d !== null && x.d <= 7; })
-    .sort(function (a, b) { return a.d - b.d; });
-  if (soonB.length) {
-    h += '<div class="card bdmini' + (todayB.length ? ' gold' : '') + '" data-group><h3>' + img(IMG.bday) + '近期壽星<em>' + (todayB.length ? '今天 ' + todayB.length + ' 人' : '7 天內 ' + soonB.length + ' 人') + '</em></h3>' +
-      soonB.slice(0, 5).map(function (x) {
-        const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + x.d);
-        return '<button class="lrow" data-act="open" data-i="' + x.p._i + '"><span class="d num">' + (dt.getMonth() + 1) + '/' + dt.getDate() + '（' + WK[dt.getDay()] + '）</span><span class="n">' + esc(x.p.name) + '<small>' + esc(x.p.rank || '') + '</small></span><span class="tag' + (x.d === 0 ? ' today' : ' soon') + '">' + relText(x.d) + '</span></button>';
-      }).join('') + '<button class="more" data-act="tab" data-v="bday">查看全部生日提醒</button></div>';
-  }
+  let h = '<div class="home-quick-title">常用小工具</div><div class="new-home-tools">' +
+    [['names','多人找找','一次貼上多個名字',IMG.feat.phone],['phone','電話名單','勾選後直接複製',IMG.feat.phone],['unit','單位瀏覽','依單位找朋友',IMG.feat.unit]].map(function(f){return '<button class="new-tool" data-act="feat" data-v="'+f[0]+'">'+img(f[3])+'<b>'+f[1]+'</b><small>'+f[2]+'</small></button>';}).join('')+'</div>';
+  h += '<div class="new-welcome">'+img(IMG.wave)+'<div><b>'+ (hr<11?'早安！':hr<18?'午安！':'晚安！')+'</b><small>'+people.length+' 位朋友 · '+cm+'/'+now.getDate()+' 星期'+WK[now.getDay()]+'</small></div><button data-act="tab" data-v="bday">今天壽星 '+todayB.length+' 位 ›</button></div>';
   const favP = favs.map(byKey).filter(Boolean);
   if (favP.length) {
     h += '<div class="card"><h3>' + img(IMG.b.star) + '常用</h3><div class="pills">' +
@@ -1653,16 +1800,16 @@ function renderHome() {
   }
   let recent = [];
   try { recent = JSON.parse(sessionStorage.getItem('recent') || '[]'); } catch (e) {}
-  recent = recent.map(function (k) { return typeof k === 'string' ? byKey(k) : null; }).filter(Boolean);
+  recent = normalizePersonKeys(recent).map(function (k) { return typeof k === 'string' ? byKey(k) : null; }).filter(Boolean);
   if (recent.length) {
     h += '<div class="card"><h3>' + img(IMG.recent) + '最近查看</h3><div class="pills">' +
       recent.map(function (p) { return '<button class="pill" data-act="open" data-i="' + p._i + '">' + esc(p.name) + '</button>'; }).join('') + '</div></div>';
   }
-  h += '<div class="card"><h3>' + img(IMG.tips) + '可以這樣搜尋</h3><div class="tips">' +
+  h += '<details class="card new-details home-tips"><summary>' + img(IMG.tips) + '可以這樣搜尋</summary><div class="tips">' +
     '<div><code data-act="try" data-t="蔡">蔡</code>打姓氏，邊打邊選名字</div>' +
     '<div><code data-act="try" data-t="通導">通導</code><code data-act="try" data-t="航儀課">航儀課</code>單位　<code data-act="try" data-t="99">99</code>年班</div>' +
     '<div><code data-act="try" data-t="3月生日">3月生日</code><code data-act="try" data-t="3/15">3/15</code>生日　<code data-act="try" data-t="O型">O型</code>血型</div>' +
-    '<div><code data-act="try" data-t="雙魚座">雙魚座</code>星座　<code data-act="try" data-t="通導 士官">通導 士官</code>空白隔開可混搭</div></div></div>';
+    '<div><code data-act="try" data-t="雙魚座">雙魚座</code>星座　<code data-act="try" data-t="通導 士官">通導 士官</code>空白隔開可混搭</div></div></details>';
   $('home').innerHTML = h;
   countUp($('home')); reveal($('home'));
   
@@ -1735,7 +1882,9 @@ function updatePbar() {
   $('pzone').classList.toggle('hidden', browseMode !== 'phone');
   const n = Object.keys(phoneSel).length;
   $('pcount').textContent = n ? '已選 ' + n + ' 人' : '共 ' + phoneView.filter(function (p) { return dialPhone(p.phone); }).length + ' 人有電話';
-  $('pcopyBtn').textContent = n ? '複製 ' + n + ' 人' : '複製全部';
+  $('pcopyBtn').textContent = n ? '複製 ' + n + ' 人' : '複製目前名單';
+  $('pcopyBtn').disabled = !n && !phoneView.some(p=>dialPhone(p.phone));
+  document.documentElement.classList.toggle('phone-list-active',show);
 }
 function renderPhone() {
   const scopes = [['', '全部']].concat(UNITS.map(function (g) { return ['g:' + g.name, g.name]; }));
@@ -1755,6 +1904,14 @@ function renderPlist() {
 }
 function phoneLine(p) { return p.name + ' ' + firstPhone(p.phone); }
 function renderBrowse() {
+  const inPhone = browseMode === 'phone';
+  $('phoneSwitch').classList.toggle('hidden', !inPhone);
+  $('bseg').classList.toggle('hidden', inPhone);
+  $('bseg').querySelector('[data-v=phone]').classList.add('hidden');
+  $('browseBack').parentElement.classList.toggle('hidden',inPhone);
+  $('browseBack').setAttribute('data-v',browseMode==='phone'?'names':'see'); $('browseBack').textContent=browseMode==='phone'?'‹ 回到名單':'‹ 回到看看';
+  document.querySelectorAll('.nav button').forEach(b=>{if(tab==='browse') b.classList.toggle('on',b.dataset.tab===(browseMode==='phone'?'names':'see'));});
+  if(tab==='browse') document.querySelectorAll('.nav button').forEach(b=>{if(b.classList.contains('on'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   const BH = { unit: ['單位瀏覽', '點課別展開股別，色條為身分比例', IMG.unitPic], year: ['年班瀏覽', '點年班列出同年班人員', IMG.yearPic], phone: ['電話名單', '勾選多人，一次複製姓名電話', IMG.wave] }[browseMode];
   $('bTitle').textContent = BH[0]; $('bSub').textContent = BH[1]; $('bImg').src = BH[2];
   document.querySelectorAll('#bseg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === browseMode); });
@@ -1780,7 +1937,7 @@ function renderBrowse() {
       h += '</div>';
     });
     const known = people.filter(function (p) { return unitSel(p.unit); }).length;
-    if (known < people.length) h += '<p class="ch-note">另有 ' + (people.length - known) + ' 人的單位不在上面分類中，可用搜尋找到。</p>';
+    if (known < people.length) h += '<button class="more" data-act="set" data-v="' + regSet('browse:other','未歸類單位',people.filter(p=>!unitSel(p.unit))) + '">其他／未歸類（' + (people.length-known) + ' 人） ›</button>'; h += catLegend(people);
   } else if (browseMode === 'phone') {
     $('browse').innerHTML = ''; renderPhone(); return;
   } else {
@@ -1840,7 +1997,7 @@ function renderSet() {
   const t = loadedAt; let rc = 0;
   try { rc = JSON.parse(sessionStorage.getItem('recent') || '[]').length; } catch (e) {}
   function row(icon, title, sub, btn) { return '<div class="srow">' + img(icon) + '<div class="sl"><b>' + title + '</b><small>' + sub + '</small></div>' + (btn || '') + '</div>'; }
-  $('setBox').innerHTML =
+  $('setBox').innerHTML = (managerAllowed ? '<div class="card"><h3>'+img('svg:lock')+'小誰管家</h3><div class="srow"><div class="sl"><b>新增、修改人員資料</b><small>管理者專用</small></div><button class="sbtn" id="managerEntry">進入管家</button></div></div>' : '') +
     '<div class="card"><h3>' + img('svg:refresh') + '資料</h3>' +
       row('svg:users', '人員資料 ' + people.length + ' 筆', t ? '更新於 ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes()) + '，來源 Google 試算表' : '尚未載入', '<button class="sbtn" data-act="reload">重新整理</button>') + '</div>' +
     '<div class="card"><h3>' + img('svg:lock') + '安全規則</h3>' +
@@ -1851,11 +2008,12 @@ function renderSet() {
       row('svg:star', '常用同仁 ' + favs.length + ' 位', '只存在這支手機', favs.length ? '<button class="sbtn warn" data-act="clrfav">清除</button>' : '') +
       row('svg:clock', '最近查看 ' + rc + ' 位', '登出時自動清除', rc ? '<button class="sbtn warn" data-act="clrrecent">清除</button>' : '') + '</div>' +
     '<button class="btn-pop logout-big" data-act="logout">' + img('svg:logout') + '登出</button>' +
-    '<div class="card"><h3>' + img('svg:bulb') + '版本資訊</h3>' +
+    '<details class="card new-details"><summary>版本資訊與更新紀錄</summary>' +
       row('svg:flag', '目前版本 ' + APP_VERSION, newVer ? '有新版本 ' + newVer + '，按頁面下方提示更新' : '已是最新版本') +
       CHANGELOG.map(function (c) { return row('svg:clock', c[0], c[1]); }).join('') +
-      row('svg:copy', '診斷資訊', '不含個人資料，問題回報時貼給管理者', '<button class="sbtn" data-act="diag">複製</button>') + '</div>' +
+      row('svg:copy', '診斷資訊', '不含個人資料，問題回報時貼給管理者', '<button class="sbtn" data-act="diag">複製</button>') + '</details>' +
     '<div class="about">' + img(IMG.bye) + '誰誰誰 · 同仁通訊錄 · 吱吱製作 · v' + APP_VERSION + '</div>';
+  if($('managerEntry')) $('managerEntry').onclick=managerOpen;
 }
 
 // ---------- 版本更新檢查（GitHub 上的檔案版本比手機上的新時提示） ----------
@@ -2045,14 +2203,14 @@ function renderStats() {
   h += '<div class="card" data-group>' + secHead('s-svc', PIC.mpeople, '年資分布', '每 5 年一組，柱內依身分堆疊') +
     (svcBins.length ? vchart('svc', svcBins.map(function (b) { return { short: b.lo + '–' + (b.lo + 4), sub: '年', title: '年資 ' + svcLabel(b.lo), items: ppl(b.items) }; }), { total: S.n, prefix: sname + ' ' }) : '<p class="ch-note">沒有可計算年資的資料。</p>') + catLegend(ppl(D.filter(function (d) { return d.sb !== null; }))) +
     '<p class="ch-note">有效 ' + S.n + ' 人' + (S.n < n ? '，' + (n - S.n) + ' 人缺入伍日期未列入' : '') + '。</p>' +
-    (ms.length ? '<div class="msub">' + img(IMG.f.service) + '今年屆滿整數年資</div>' + ms.slice(0, 12).map(function (x) {
+    (ms.length ? '<div class="msub">' + img(IMG.f.service) + '今年屆滿整數年資</div>' + ms.map(function (x) {
       return '<button class="mile" data-act="open" data-i="' + x.p._i + '"><b>' + esc(x.p.name) + '<small>' + esc(x.p.rank || '') + '</small></b><span class="tag">' + (x.m ? x.m + '/' + x.d + ' ' : '') + '屆滿 ' + x.n + ' 年</span></button>';
     }).join('') : '') + '</div>';
   const byY = {}; D.forEach(function (d) { const y = westYear(d.p.birthY, d.p.birthRY); if (!isNaN(y) && d.age !== null) (byY[y] = byY[y] || []).push(d.p); });
   const yk = Object.keys(byY).map(Number);
   if (yk.length) {
     const yb = []; for (let y = Math.min.apply(null, yk); y <= Math.max.apply(null, yk); y++) yb.push({ short: String(y), sub: '民' + (y - 1911), title: y + ' 年出生（民國 ' + (y - 1911) + '）', items: byY[y] || [] });
-    h += '<div class="card">' + secHead('s-born', PIC.mpie, '出生年份分布', '目前名單的出生年份，柱內依身分堆疊') + vchart('born', yb, { total: A.n, prefix: sname + ' ', minw: 44 }) + '</div>';
+    h += '<div class="card">' + secHead('s-born', PIC.mpie, '出生年份分布', '目前名單的出生年份，柱內依身分堆疊') + vchart('born5', (()=>{const g=[];for(let y=Math.floor(Math.min(...yk)/5)*5;y<=Math.max(...yk);y+=5){g.push({short:y+'–'+String(y+4).slice(-2),title:y+'–'+(y+4)+' 年出生',items:yb.filter(b=>Number(b.short)>=y&&Number(b.short)<y+5).flatMap(b=>b.items)});}return g;})(), {total:A.n,prefix:sname+' ',minw:52}) + '<details class="stat-more"><summary>查看逐年分布</summary>' + vchart('born', yb, { total: A.n, prefix: sname + ' ', minw: 44 }) + '</details></div>';
   }
   h += '<div class="card">' + secHead('s-join', PIC.mtrend, '各年度入伍人數', '目前在職人員的入伍年份，不是歷年編制人數') + lineChart(joinsByYear(L), 'st:join:') + '</div>';
 
@@ -2070,10 +2228,10 @@ function renderStats() {
     '</div>' +
     vchart('mon', mb.map(function (b) { return { short: b.lo + '月', title: b.lo + ' 月壽星', items: b.items }; }), { solid: true, hot: now.getMonth(), total: mv.length, prefix: sname + ' ', minw: 30 }) +
     '<p class="ch-note">粉紅為本月。</p>' +
-    (sd.length ? '<div class="msub">' + img('svg:cake') + '同一天生日</div>' + sd.slice(0, 8).map(function (k, i) {
+    (sd.length ? '<div class="msub">' + img('svg:cake') + '同一天生日</div>' + sd.map(function (k, i) {
       const g = sameDay[k], key = regSet('st:sd:' + i, sname + ' ' + Math.floor(k / 100) + '/' + (k % 100) + ' 同一天生日', g);
       return '<button class="mile" data-act="set" data-v="' + key + '"><b>' + g.map(function (p) { return esc(p.name); }).join('、') + '</b><span class="tag">' + Math.floor(k / 100) + '/' + (k % 100) + '</span></button>';
-    }).join('') + (sd.length > 8 ? '<p class="ch-note">另有 ' + (sd.length - 8) + ' 組。</p>' : '') : '') + '</div>';
+    }).join('') : '') + '</div>';
   // 星座
   const zv = D.filter(function (d) { return d.zi >= 0; });
   const zc = ZODIACS.map(function (z, i) { return { i: i, items: zv.filter(function (d) { return d.zi === i; }) }; });
@@ -2082,7 +2240,7 @@ function renderStats() {
   const podium = ranked.filter(function (z) { return z.items.length >= third && z.items.length > 0; });
   const zmin = extreme(zc.map(function (z) { return { label: ZODIACS[z.i].name, items: z.items, i: z.i }; }), true);
   h += '<div class="card yuan">' + secHead('s-zod', PIC.yuan, '星座分布', '趣味統計，不代表個性或能力 · 有效 ' + zv.length + ' 人') +
-    (zv.length ? '<div class="podium">' + podium.slice(0, 5).map(function (z, i) {
+    (zv.length ? '<div class="podium">' + podium.map(function (z, i) {
       const key = regSet('st:zt:' + z.i, sname + ' ' + ZODIACS[z.i].name, ppl(z.items));
       const rank = ranked.findIndex(function (r) { return r.items.length === z.items.length; }) + 1;
       return '<button data-act="set" data-v="' + key + '"><em>第 ' + rank + ' 名</em>' + img(IMG.zi[z.i]) + '<b>' + ZODIACS[z.i].name.replace('座', '') + '</b><span class="num">' + z.items.length + ' 人</span></button>';
@@ -2091,7 +2249,7 @@ function renderStats() {
     hbars(zc.map(function (z) { return { label: ZODIACS[z.i].name.replace('座', ''), icon: IMG.zi[z.i], title: sname + ' ' + ZODIACS[z.i].name, items: z.items }; }), 'st:zod:', zv.length, { color: function (r) { return r.items.length === (ranked[0] ? ranked[0].items.length : -1) ? 'var(--pink)' : 'var(--brand)'; } })
       : '<p class="ch-note">沒有有效生日資料。</p>');
   if (isAll && zv.length) {
-    h += '<div class="msub">各課星座比較</div><div class="mxw"><table class="mx"><thead><tr><th>星座</th>' + UNITS.map(function (u) { return '<th>' + esc(u.name) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    h += '<div class="msub">各課星座比較</div><div class="mxw"><table class="mx zheat"><thead><tr><th>星座</th>' + UNITS.map(function (u) { return '<th>' + esc(u.name) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       ZODIACS.map(function (z, i) {
         return '<tr><th>' + img(IMG.zi[i]) + z.name.replace('座', '') + '</th>' + UNITS.map(function (u, ui) {
           const part = zv.filter(function (d) { return d.zi === i && d.grp === u.name; });
@@ -2134,6 +2292,11 @@ function renderStats() {
     }).join('') + '<p class="ch-note">姓名或電話相同不一定是同一人，僅供核對；本頁不會修改任何資料。</p>'
       : '<div class="okline">' + img(IMG.ok) + '資料完整，沒有發現問題。</div>') + '</div>';
   $('stats').innerHTML = h;
+  const heat = [...$('stats').querySelectorAll('.zheat td button')];
+  const hm = Math.max(1,...heat.map(b=>Number(b.textContent)||0));
+  heat.forEach(b=>{const a=Number(b.textContent)/hm;b.style.background=a>.75?'#087880':a>.5?'#66CDD2':a>.25?'#ACE5E8':'#E3F8F9';b.style.color=a>.75?'#fff':'#183447';});
+  const ztable=$('stats').querySelector('.zheat'); if(ztable){const note=document.createElement('p');note.className='ch-note';note.textContent='顏色越深代表人數越多；僅含已分類課別。';ztable.parentElement.after(note);}
+  $('stats').querySelectorAll('.card').forEach(card=>{const rows=[...card.querySelectorAll(':scope > .mile')];if(rows.length>5){const d=document.createElement('details');d.className='stat-more';const summary=document.createElement('summary');summary.textContent='展開其餘 '+(rows.length-5)+' 筆';d.append(summary);rows[5].before(d);rows.slice(5).forEach(r=>d.append(r));d.addEventListener('toggle',()=>summary.textContent=d.open?'收合名單':'展開其餘 '+(rows.length-5)+' 筆');}});
   countUp($('stats')); reveal($('stats'));
   renderExplorer();
 }
@@ -2189,12 +2352,13 @@ function pushRecent(i) {
   const p = people[i]; if (!p) return;
   const k = pkey(p); let r = [];
   try { r = JSON.parse(sessionStorage.getItem('recent') || '[]'); if (!Array.isArray(r)) r = []; } catch (e) {}
-  r = [k].concat(r.filter(function (x) { return x !== k; })).slice(0, 8);
+  r = [k].concat(normalizePersonKeys(r).filter(function (x) { return x !== k; })).slice(0, 8);
   try { sessionStorage.setItem('recent', JSON.stringify(r)); } catch (e) {}
 }
-let navList = null, navIdx = -1;
+let navList = null, navIdx = -1, revealEpoch = 0;
 function openSheet(p, list) {
   if (!p) return;
+  revealEpoch++; for(const k in idState) delete idState[k];
   navList = list && list.length > 1 ? list : null;
   navIdx = navList ? navList.indexOf(p) : -1;
   if (navIdx < 0) navList = null;
@@ -2208,16 +2372,16 @@ function sheetStep(d) {
   if (!navList) return;
   const i = navIdx + d;
   if (i < 0 || i >= navList.length) { buzz([10, 30, 10]); return; }
-  navIdx = i; cur = navList[i]; pushRecent(cur._i);
+  revealEpoch++; for(const k in idState) delete idState[k]; navIdx = i; cur = navList[i]; pushRecent(cur._i);
   renderSheet(); $('sheet').scrollTop = 0; buzz(6);
 }
 function closeSheet(instant) {
+  revealEpoch++;
   if (!$('sheet').classList.contains('on') && !instant) return;
   $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); $('sheet').style.transform = '';
   document.body.style.overflow = '';
-  const done = function () { $('scrim').classList.add('hidden'); $('sheet').classList.add('hidden'); };
-  if (instant) done(); else setTimeout(done, 280);
-  cur = null;
+  const done = function () { if(cur) return; $('scrim').classList.add('hidden'); $('sheet').classList.add('hidden'); $('sheet').textContent=''; };
+  cur = null; if (instant) done(); else setTimeout(done, 280); navList=null; navIdx=-1; for(const k in idState) delete idState[k];
   if (tab === 'search' && !hasFilter()) renderHome();
 }
 function renderSheet() {
@@ -2277,15 +2441,15 @@ function renderSheet() {
   });
 })();
 async function toggleId(btn) {
-  const p = cur; if (!p) return;
+  const p = cur, requestToken=token, requestSeq=loadSeq, requestEpoch=revealEpoch; if (!p||!token||loading) return;
   if (idState[p.row]) { delete idState[p.row]; renderSheet(); return; }
   btn.disabled = true;
   try {
-    const r = await api({ action: 'reveal', token: token, row: p.row });
+    const r = await api({ action: 'reveal', token: token, row: p.row, personId:p.personId, expectedRevision:p.revision });
+    if(token!==requestToken||requestSeq!==loadSeq||requestEpoch!==revealEpoch||cur!==p||document.hidden) return;
     if (r.expired) { logoutLocal(r.msg); return; }
     if (r.ok) { idState[p.row] = r.id; renderSheet(); } else toast(r.msg || '讀取失敗', 'err');
-  } catch (e) { toast('連線失敗', 'err'); }
-  btn.disabled = false;
+  } catch (e) { if(token===requestToken&&requestSeq===loadSeq&&requestEpoch===revealEpoch&&cur===p&&!document.hidden) toast('連線失敗', 'err'); } finally { btn.disabled = false; }
 }
 function flash(el, text, icon) {
   const old = el.innerHTML; el.classList.add('done'); el.innerHTML = img(icon || IMG.b.copy) + text;
@@ -2346,10 +2510,11 @@ function listOut(mode) {
 }
 $('moreBtn').addEventListener('click', function () { shown += PAGE; renderResults(); });
 $('toTop').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
-document.querySelector('.nav').addEventListener('click', function (e) { const b = e.target.closest('button[data-tab]'); if (b) { closeSheet(); setTab(b.getAttribute('data-tab')); } });
+document.querySelector('.nav').addEventListener('click', function (e) { const b = e.target.closest('button[data-tab]'); if (b) { if(b.getAttribute('data-tab')==='set'&&!$('managerPanel').hidden)return;if(b.getAttribute('data-tab')!=='set'&&!managerCanLeave())return; closeSheet(); setTab(b.getAttribute('data-tab')); } });
 $('app').addEventListener('click', function (e) {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const act = el.getAttribute('data-act'), v = el.getAttribute('data-v'), now = new Date();
+  if(loading && ['open','pcopy','pcopyall','copyphone','copymode','psel','pall','notice'].includes(act)){toast('名單更新中，請稍後再試','note');return;}
   if (act === 'open') {
     const box = el.closest('[data-group]');
     const list = box ? Array.prototype.map.call(box.querySelectorAll('[data-act="open"]'), function (x) { return people[Number(x.getAttribute('data-i'))]; }) : null;
@@ -2411,7 +2576,7 @@ $('app').addEventListener('click', function (e) {
     if (!L.length) { toast('沒有可複製的電話'); return; }
     copyToClipboard(L.map(phoneLine).join('\n')).then(function () { buzz(); celebrate('已複製 ' + L.length + ' 人的電話'); }, function () { toast('無法複製，請改用長按選取文字', 'err'); });
   }
-  else if (act === 'copyphone' && cur) copyToClipboard(phoneLine(cur)).then(function () { buzz(); toast('已複製：' + phoneLine(cur), 'ok'); }, function () { toast('無法複製，請改用長按選取文字', 'err'); });
+  else if (act === 'copyphone' && cur) { const line=phoneLine(cur); copyToClipboard(line).then(function () { buzz(); toast('姓名電話複製好囉！', 'ok'); }, function () { toast('無法複製，請改用長按選取文字', 'err'); }); }
   else if (act === 'scope') { statScope = v; if (v.indexOf('u:') === 0) { ex.grp = groupOf(v.slice(2)); ex.sub = v.slice(2); } else { ex.grp = v ? v.slice(2) : ''; ex.sub = ''; } discPage = 0; renderStats(); buzz(6); }
   else if (act === 'exo') { const k = el.getAttribute('data-k'); ex[k] = String(ex[k]) === v ? '' : v; if (k === 'grp') ex.sub = ''; renderExplorer(); buzz(5); }
   else if (act === 'exclr') { EXK.forEach(function (k) { ex[k] = ''; }); renderExplorer(); buzz(); }
@@ -2436,15 +2601,16 @@ $('app').addEventListener('click', function (e) {
   }
 });
 $('reloadBtn').addEventListener('click', function () {
-  const b = $('reloadBtn'); if (b.classList.contains('spin') || loading) return;
+  const b = $('reloadBtn'); if (b.classList.contains('spin') || loading || !managerCanLeave()) return;
   b.classList.add('spin'); buzz();
   loadData().then(function (ok) { b.classList.remove('spin'); if (ok) toast('資料已更新', 'ok'); });
 });
-$('logoutBtn').addEventListener('click', async function () { try { await api({ action: 'logout', token: token }); } catch (e) {} logoutLocal(''); });
+$('logoutBtn').addEventListener('click', function () { const oldToken=token; logoutLocal(''); if(oldToken) api({ action:'logout', token:oldToken }).catch(()=>{}); });
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape' && cur) closeSheet();
+  if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,[contenteditable]')) return;
   if (cur && navList && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) sheetStep(e.key === 'ArrowRight' ? 1 : -1);
-  if (e.key === '/' && token && document.activeElement !== $('q') && document.activeElement !== $('pw')) { e.preventDefault(); closeSheet(); setTab('search'); $('q').focus(); }
+  if (e.key === '/' && token && $('managerPanel').hidden && document.activeElement !== $('q') && document.activeElement !== $('pw')) { e.preventDefault(); closeSheet(); setTab('search'); $('q').focus(); }
 });
 $('pq').addEventListener('input', function () { phoneQ = $('pq').value; clearTimeout(qT); qT = setTimeout(renderPlist, 90); });
 $('eyeBtn').addEventListener('click', function () {
@@ -2454,7 +2620,167 @@ $('eyeBtn').addEventListener('click', function () {
   $('eyePath').setAttribute('d', on ? 'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2' : 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z');
   $('pw').focus();
 });
-$('updBar').addEventListener('click', function () { location.replace(location.href.split('?')[0].split('#')[0] + '?v=' + newVer); });
+$('updBar').addEventListener('click', function () { if(!managerCanLeave()||mgPending)return; location.replace(location.href.split('?')[0].split('#')[0] + '?v=' + newVer); });
+
+const batchFields = {
+ '電話':p=>dialPhone(p.phone)?firstPhone(p.phone):'', '生日':p=>batchDate(p,'birth'), '年班':p=>p.yearClass,
+ '身分證':p=> /^[A-Z]\*{5,8}\d{1,4}$/i.test(String(p.idMask||''))?p.idMask:'', '單位':p=>p.unit?unitLabel(p.unit):'', '專長':p=>p.skill,
+ '血型':p=>p.blood, '入伍日期':p=>batchDate(p,'join'), '年資':p=>batchDate(p,'join')&&Number.isFinite(westYear(p.joinY,p.joinRY))?serviceText(p):''
+};
+function batchDate(p, prefix) {
+ const y=westYear(p[prefix+'Y'],p[prefix+'RY']),m=Number(p[prefix+'M']),d=Number(p[prefix+'D']);
+ if(!Number.isInteger(m)||!Number.isInteger(d)||m>12||d>31||m<1||d<1) return '';
+ const dt=new Date(Number.isFinite(y)?y:2000,m-1,d);
+ if(dt.getMonth()!==m-1||dt.getDate()!==d) return '';
+ return Number.isFinite(y)? y+'-'+pad2(m)+'-'+pad2(d):m+'月'+d+'日';
+}
+function batchNamesList(raw){return String(raw||'').normalize('NFKC').replace(/[\u200B\u200C\u200D\uFEFF]/g,'').split(/[\s、，,；;]+/u).map(n=>n.trim()).filter(Boolean);}
+function updateBatchCount(){const names=batchNamesList($('batchNames').value),n=new Set(names).size;$('batchCount').textContent=n?'已貼上 '+n+' 個名字'+(names.length>n?'（重複 '+(names.length-n)+' 筆）':''):'還沒貼上名字喔';}
+// 相似姓名只提供建議，不自動代入任何人員資料。
+function batchNameKey(n){return String(n||'').normalize('NFKC').trim().toLowerCase();}
+function batchDistance(a,b){a=Array.from(a);b=Array.from(b);const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=0;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}return d[a.length][b.length];}
+// 常見姓名字形差異，僅用於建議，不改變精確姓名索引。
+function batchVariantKey(n){return batchNameKey(n).replace(/[鐘鍾钟锺]/g,'鍾').replace(/[邱丘]/g,'邱').replace(/[蕭肖萧]/g,'蕭').replace(/[臺台]/g,'台').replace(/[游遊]/g,'游').replace(/[陳陈]/g,'陳').replace(/[劉刘]/g,'劉').replace(/[張张]/g,'張').replace(/[黃黄]/g,'黃').replace(/[吳吴]/g,'吳').replace(/[鄭郑]/g,'鄭').replace(/[謝谢]/g,'謝').replace(/[蘇苏]/g,'蘇').replace(/[葉叶]/g,'葉').replace(/[啓啟启]/g,'啟');}
+// 離線 ICU 漢字讀音索引（不含人員名單）；單字預設讀音，僅供推薦。
+const batchSoundGroups = {"qiu":"㐀㕤㚱㛏㞗㟈㤹㥢㧨㭝㳋㷕㺫䆋䊵䎿䐐䜪䟬䟵䠓䠗䣇䤛䨂䲡丘丠俅叴唒囚坵媝崷巯巰恘扏搝梂楸殏毬求汓泅浗渞湭煪犰玌球璆皳盚秋秌穐篍糗紌絿緧肍莍萩蓲蘒虬虯蚯蛷蝤蝵蟗蠤裘觓觩訄訅賕赇趥逎逑遒邱酋醔釚釻銶鞦鞧鮂鯄鰌鰍鰽鳅鶖鹙鼽龝","tian":"㐁㖭㙉㥏㧂㬲㮇㶺䀖䄼䄽䋬䐌䑚䚶䟧䠄䡒䡘䥖䧃倎兲唺塡填天婖屇忝恬悿掭搷晪殄沺淟添湉琠瑱璳甛甜田畋畑畠痶盷睓睼碵磌窴緂胋腆舔舚菾覥觍賟酟鈿錪鍩闐阗靔靝靦餂鴫鷆鷏黇鿬","kua":"㐄㛻㡁䓙䠸䦚䯞侉咵垮夸姱挎胯舿誇跨銙骻","wu":"㐅㐳㑄㒇㡔㬳㮧㵲㷻㹳㻍㽾䃖䉑䍢䎸䑁䒉䓊䖚䛩䜑䟼䡧䦍䦜䨁䫓䮏䳇䳱乄乌五仵伆伍侮俉倵儛兀剭务務勿午卼吳吴吾呉呜唔啎嗚圬坞塢奦妩娪娬婺嫵寤屋屼岉峿嵍嵨巫庑廡弙忢忤怃悞悟悮憮戊扤捂摀敄无旿晤杇杌梧橆歍武毋汙汚污洖洿浯溩潕烏焐無熃熓物牾玝珷珸瑦璑甒痦矹碔祦禑窏窹箼粅舞芜芴茣莁蕪蘁蜈螐蟱誈誣誤譕诬误躌迕逜邬郚鄔鋈錻鎢钨铻阢隖雺雾霚霧靰騖骛鯃鰞鴮鵐鵡鶩鷡鹀鹉鹜鼯鼿齀","yin":"㐆㐺㒚㕂㖗㙬㝙㞤㡥㣧㥯㥼㦩㧈㧢㪦㱃㴈㶏㸒㹜㹞䄄䇙䌥䒡䓄䓰䕃䕾䖐䖜䚿䜾䡛䤃䨸䪩䲟䴦乑乚侌冘凐印吟吲喑噖噾嚚囙因圁垔垠垽堙堷夤姻婣婬寅尹峾崟崯嶾廕廴引愔慇慭憖憗懚斦朄栶檃檭檼櫽歅殥殷氤泿洇洕淫淾湚溵滛濥濦烎犾狺猌珢璌瘖瘾癊癮硍碒磤禋秵窨筃粌絪緸胤苂茚茵荫荶蒑蔩蔭蘟蚓螾蟫裀訔訚訡誾諲讔赺趛輑鄞酳鈏鈝銀銦铟银闉阥阴陰陻隂隐隠隱霒霠霪靷鞇音韾飮飲饮駰骃鮣鷣齗龂龈","yi":"㐌㐹㑊㑜㑥㓷㔴㕈㖂㘁㘈㙠㙪㙯㚤㚦㛄㛕㛳㜋㜒㝖㝣㞔㠖㠯㡫㡼㢞㣇㣻㥋㥴㦉㦤㦾㫊㰘㰝㰻㱅㱞㱲㲼㳑㳖㴁㴒㵝㵩㶠㹫㹭㺿㼢㽈㾨䃜䄁䄩䄬䄿䆿䇩䇵䇼䉗䉝䉨䋚䋵䌻䎈䒾䓃䓈䓹䔟䔬䔱䕍䖁䖊䖌䗑䗟䗷䘝䘸䚷䝘䝝䝯䞅䢃䣡䣧䦴䧅䧇䧧䩟䪰䫑䬁䬥䬮䭂䭞䭲䭿䮊䯆䰙䰯䱌䲑䴊䴬䵝一乁乂义乊乙亄亦亿以仪伇伊伿佁佚佾侇依俋倚偯儀億兿冝刈劓劮勚勩匇匜医吚呓呭呹咦咿唈噫囈圛圯坄垼埶埸墿壱壹夁夷奕姨媐嫕嫛嬄嬑嬟宐宜宧寱寲屹峄峓崺嶧嶬嶷已巸帟帠幆庡廙异弈弋弌弬彛彜彝彞役忆怈怡怿恞悒悘悥意憶懌懿扅扆抑拸挹掜揖撎攺敡敼斁旑旖易晹暆曀曎杙枍枻柂栘栧栺桋棭椅椬椸榏槸檍檥檹欥欭歝殔殪殹毅毉沂沶泆洢浂浥浳渏湙溢漪潩澺瀷炈焲熠熤熪熼燚燡燱狋猗獈玴珆瑿瓵畩異疑疫痍痬瘗瘞瘱癔益眙睪瞖矣硛礒祎禕秇移稦穓竩笖箷簃籎縊繄繶繹绎缢羛羠義羿翊翌翳翼耛耴肄肊胰膉臆舣艗艤艺芅苅苡苢萓萟蓺薏藙藝蘙虉蚁蛜蛡蛦蜴螔螘螠蟻衣衤衪衵袘袣裔裛裿褹襼觺訑訲訳詍詑詒詣誃誼謻譩譯議讉讛议译诒诣谊豙豛豷貖貤貽賹贀贻跇跠踦軼輢轙轶辷迆迤迻逘逸遗遺邑郼酏醫醳醷釔釴鈘鈠鉯銥鎰鏔鐿钇铱镒镱陭隿霬靾頉頤頥顊顗颐飴饐饴駅驛驿骮鮨鯣鳦鶂鶃鶍鷁鷊鷖鷧鷾鸃鹝鹢鹥黓黟黳齮齸","xie":"㐖㒠㓔㔎㕐㖑㖿㗨㙝㙦㙰㝍㞒㞕㡜㢵㣯㣰㥟㦪㨙㨝㩦㩪㭨㰔㰡㱔㳦㳿㴬㴮㴽㸉㽊㾚䀘䁋䉏䉣䊝䔑䕈䕵䙊䙎䙝䙽䚸䝱䡡䥱䥾䦏䦖䩤䩧䪥䲒䵦些亵伳偕偞偰僁写冩劦勰协協卨卸嗋噧垥塮夑奊娎媟寫屑屓屟屧峫嶰廨徢恊愶懈拹挟挾揳携撷擕擷攜斜旪暬械楔榍榭歇泄泻洩渫澥瀉瀣灺炧炨烲焎熁燮燲爕猲獬瑎祄禼糏紲絏絬綊緤緳繲纈绁缬缷翓胁脅脇脋膎薢薤藛蝎蝢蟹蠍蠏衺褉褻襭諧謝讗谐谢躞邂邪鞋鞢鞵韰頡齂齘齛齥龤","chou":"㐜㤽㦞㨨㮲㵞㿧䀺䌧䌷䓓䔏䪮䲖丑丒仇侴俦偢儔吜嚋嬦帱幬怞惆愁懤抽搊杻杽栦椆殠燽犨犫畴疇瘳皗瞅矁稠筹篘籌紬絒綢绸臭臰菗薵裯讎讐踌躊遚酧酬醜醻雔雠魗","nuo":"㐡㑚㔮㖠㛂㡅㰙䚥傩儺喏愞懦懧挪掿搦搻梛榒橠稬穤糑糥糯諾诺蹃逽郍锘","dan":"㐤㕪㗖㠆㡺㲷㴷䃫䄡䉞䐷䒟䨢䨵䩥䭛䳉丹亶伔但僤儋刐勯匰单単啖啗啿單嘾噉嚪妉媅帎弹弾彈惮憚憺抌担掸撢撣擔旦柦殚殫氮沊泹淡澸澹狚玬瓭甔疍疸瘅癉癚眈砃禫窞箪簞紞繵耼耽聃聸胆腅膽萏蓞蛋蜑衴褝襌觛誕诞贉赕躭郸鄲霮頕饏馾駳髧鴠黕黮鿕","xu":"㐨㑔㑯㕛㖅㗵㘧㜅㜿㞊㞰㥠㰭㳚㵰㷦㺷㽳䂆䅡䇓䈝䋶䍱䎉䏏䔓䘏䙒䛙䢕䣱䣴䦗䦽䧁䬄䱬䳳伵侐俆偦冔勖勗卹叙吁呴喣嘘噓垿墟壻姁婿媭嬃幁序徐怴恤慉戌揟敍敘旭旴昫晇暊朂栩楈槒欨欰欻歔殈汿沀洫湑溆漵潊烅烼煦獝珝珬疞盢盨盱瞁瞲稰稸窢糈絮続緒緖縃繻續绪续聓聟胥芧蒣蓄蓿蕦藇藚虗虚虛蝑裇訏許訹詡諝譃许诩谞賉鄦酗醑銊鑐需須頊须顼驉鬚魆魖魣鱮","xing":"㐩㓑㓝㙚㝭㣜㨘㷣㼛㼬䁄䂔䃏䓷䕟䗌䛭䣆䤯䰢䳙侀倖兴刑哘型垶姓娙婞嬹幸形性悻惺擤星曐杏洐涬滎煋猩瑆皨睲硎箵篂緈腥臖興荇荥莕蛵行裄觪觲謃邢郉醒鈃鉶銒鋞钘铏陉陘饧騂骍鮏鯹鿿","xiong":"㐫㚾䧺兄兇凶匂匈哅夐忷恟敻汹洶焸焽熊胷胸芎訩詗詾讻诇賯雄","liu":"㐬㙀㧕㶯㽌㽞䄂䉧䗜䚧䝀䬟䰘䱖䱞䶉六刘劉嚠塯媹嬼嵧廇懰旈旒柳栁桞桺榴橊橮沠流浏溜澑瀏熘熮珋琉瑠瑬璢畂畄留畱疁瘤癅硫磂磟綹绺罶羀翏蒥蓅藰蟉裗蹓遛鋶鎏鎦鏐鐂锍镏镠雡霤飀飂飅飗餾馏駠駵騮驑骝鬸鰡鶹鷚鹠鹨麍","lin":"㐭㔂㖁㝝㨆㷠䉮䕲䗲䚏䚬䢯䫐䫰䮼临亃僯冧凛凜厸吝啉壣崊嶙廩廪恡悋懍懔拎撛斴晽暽林橉檁檩淋潾澟瀶焛燐獜琳璘甐疄痳癛癝瞵碄磷箖粦粼繗翷膦臨菻蔺藺賃赁蹸躏躙躪轔轥辚遴邻鄰鏻閵隣霖驎鱗鳞麐麟","xiang":"㐮㗽㟄㟟䊑䐟䔗䖮䜶䢽䦳䬕䴂乡享亯佭像勨厢向响啌嚮塂姠嶑巷庠廂忀想晑曏栙楿橡欀湘珦瓖瓨相祥稥箱絴緗缃缿翔膷芗萫葙薌蚃蟓蠁衖襄襐詳详象跭郷鄉鄊鄕銄銗鐌鑲镶響項项飨餉饗饟饷香驤骧鮝鯗鱌鱜鱶鲞麘","yong":"㐯㙲㜉㝘㞲㟾㦷㴄㴩㶲㷏㻾㽫䗤䗸䞻䧡佣俑傛傭勇勈咏喁嗈噰埇塎墉壅嫞嵱庸廱彮怺恿悀惥愑愹慂慵拥揘擁柡栐槦永泳涌湧滽澭灉牅用甬痈癕癰砽硧禜臃苚蛹詠踊踴邕郺鄘醟鏞镛雍雝顒颙饔鯒鰫鱅鲬鳙鷛","xin":"㐰㔤㚯㛙㛛㜦㣺㭄㭢㾙䅽䒖䚱䛨䜗䜣伈伩信俽噺囟妡嬜孞廞心忄忻惞新昕杺枔欣歆炘焮盺脪舋芯薪衅襑訢訫軐辛邤釁鈊鋅鐔鑫锌阠顖馨馫馸","zhen":"㐱㓄㖘㘰㣀㪛㮳㯢㱽㲀㴨㼉䀕䂦䂧䃌䈯䊶䏖䑐䝩䟴䠴䨯䪴䪾䫬䲴䳲侦侲偵圳塦嫃寊屒帧帪弫抮挋振揕搸敶斟昣朕枕栕栚桢桭楨榛樼殝浈潧澵獉珍珎瑧甄甽畛疹眕眞真眹砧碪祯禎禛稹箴籈紖紾絼縥纼缜聄胗臻萙葴蒖蓁薽袗裖診誫诊貞賑贞赈軫轃轸遉酖酙針鉁鋴錱鍼鎭鎮针镇阵陣震靕駗鬒鱵鴆鸩黰","dai":"㐲㞭㯂㶡㻖䈆䒫䚞䚟䲦代侢傣叇呆呔垈埭岱帒带帯帶廗待怠懛戴曃柋歹殆瀻獃玳瑇甙簤紿緿绐艜蚮袋襶貸贷蹛軑軚軩轪迨逮霴靆骀鮘鴏黛黱","pan":"㐴㢖㽃䃲䆺䰉䰔冸判叛媻幋拚搫攀槃沜泮洀溿潘瀊炍爿牉畔畨盘盤盼眅磐磻縏聁萠蒰蟠袢襻詊跘蹒蹣鋬鎜鑻鞶頖鵥","ru":"㐵㦺㨎㹘㾒䄾䋈䞕䰰乳侞儒入嗕嚅如媷嬬孺嶿帤扖擩曘杁桇汝洳渪溽濡燸筎縟缛肗茹蒘蓐蕠薷蝡蠕袽褥襦辱邚鄏醹銣铷顬颥鱬鳰鴑鴽","ma":"㐷㑻㜫㦄㨸㾺䗫䣕䣖䧞䯦䳸亇傌吗嗎嘛嘜妈媽嫲嬤孖杩榪溤犘犸獁玛瑪痲睰码碼礣祃禡罵蔴蚂螞蟆蟇遤鎷閁馬駡马骂鬕鰢鷌麻","qian":"㐸㗔㜞㟻㦮㦿㧄㨜㩃㩮㩷㪠㯠㸫㹂䀒䁮䇂䇜䈤䈴䉦䊴䑶䕭䖍䙴䞿䥅䪈䭤䵖䵛乾仟仱伣佥俔倩偂傔僉儙兛凵刋前千嗛圱圲堑塹墘壍奷婜媊嬱孯岍岒嵌嵰忴悓悭愆慊慳扦扲拑拪掔掮揵搴撁攐攑攓杄棈椠榩槏槧橬檶櫏欠欦歉歬汘汧浅淺潛潜濳灊牵牽瓩皘竏签箝箞篏篟簽籖籤粁綪縴繾缱羬肷脥膁臤芊芡茜茾蒨蔳蕁虔蚈蜸褰諐謙譴谦谴谸軡輤迁遣遷釺鈆鈐鉗鉛銭錢鎆鏲鑓钎钤钱钳铅阡雃靬韆顅騚騝騫骞鬜鬝鰜鰬鵮鹐黔黚","nei":"㐻㨅㼏䲎內内娞氝脮腇錗餒馁鮾鯘","cheng":"㐼㓌㛵㞼㲂㼩䁎䄇䆑䆵䇸䕝䗀䚘䞓䟓䟫䧕䫆䮪丞乗乘侱偁僜呈城埕堘塍塖娍宬峸庱徎悜惩憆憕懲成承挰掁摚撐撑晟朾枨柽棖棦椉橕橙檉檙泟洆浾湞溗澂澄瀓爯牚珵珹琤畻睈瞠碀秤称程稱穪窚竀筬絾緽罉脀脭荿蛏蟶裎誠诚赪赬逞郕酲鋮鏳鏿鐣铖阷靗頳饓騁騬骋鯎","feng":"㐽㒥㛔㜂㠦㡝㦀㵯䀱䏎䒠䙜䟪䩼丰仹俸偑僼冯凤凨凬凮唪堸夆奉妦寷封峯峰崶捀摓枫桻楓檒沣沨浲湗溄漨灃烽焨煈犎猦琒甮疯瘋盽砜碸篈綘縫缝艂葑蘴蜂蠭覂諷讽豐賵赗逢鄷酆鋒鎽鏠锋闏霻靊風飌风馮鳯鳳鴌麷","zhuo":"㑁㒂㓸㣿㧳㧻㭬㹿㺟䂐䅵䆯䐁䓬䕴䟾䦃䪼䫎䮓䮕䶂丵倬劅卓叕啄啅圴妰娺彴拙捉撯擆擢斀斫斱斲斵晫桌梲棁棳椓槕櫡汋浊浞涿濁濯灂灼炪烵犳琸硺禚穛穱窡窧篧籗籱罬茁蠗蠿諁諑謶诼酌鋜鐯鐲镯鵫鷟","fang":"㑂㕫㤃㧍㯐䄱䢍䲱仿倣匚坊埅堏妨房放方旊昉昘枋汸淓牥瓬眆紡纺肪舫芳蚄訪访趽邡鈁錺钫防髣魴鰟鲂鴋鶭","ao":"㑃㕭㘬㘭㜜㜩㟼㠂㠗㤇㥿㩠㿰䐿䜒䥝䦋䫜䫨䮯䯠䴈䵅傲凹厫嗷嗸坳垇墺奡奥奧媪媼嫯岙岰嶅嶴廒慠懊扷抝拗摮擙敖柪梎滶澳熬爊獒獓璈磝翱翶翺聱芺蔜薁螯袄襖謷謸軪遨鏊鏖镺隞隩驁骜鰲鳌鷔鼇鿫","zuo":"㑅㘀㘴㝾㤰㭮㵶㸲䋏䎰䔘䝫䞢䞰䟶䶹佐作侳做咗唑嘬坐岝岞左座怍捽昨椊琢祚秨稓筰糳繓胙莋葃葄蓙袏酢鈼阼飵","zhou":"㑇㑳㛩㤘㥮㨄㫶㼙㾭䈙䋓䎇䎻䑼䓟䖞䛆䧓䩜䶇伷侜僽冑周呪咒咮喌噣妯婤宙州帚徟掫昼晝晭洲淍炿烐珘甃疛皱皺盩睭矪碡箒籀籒籕粙粥紂縐纣绉肘胄舟荮菷葤詋詶謅譸诌诪賙赒軸輈輖轴辀週郮酎銂霌駎駲騆驟骤鯞鵃鸼","dong":"㑈㓊㖦㚵㢥㨂㼯䂢䍶䞒䰤䵔东侗倲働冬冻凍动動咚垌埬墥姛娻嬞岽峒崠崬徚恫懂戙挏昸東栋棟氡氭洞涷湩硐笗箽絧胨胴腖苳菄董蕫蝀諌迵霘駧鮗鯟鶇鶫鸫鼕鿴","su":"㑉㑛㓘㔄㕖㜚㝛㢝㨞㪩㬘㯈㲞㴋㴑㴼䃤䅇䌚䎘䏋䑿䔎䛾䥔䲆俗傃僳嗉囌塐塑夙嫊宿愫愬憟梀榡樎樕橚櫯殐泝洬涑溯溸潚潥玊珟璛甦碿稣穌窣簌粛粟素縤肃肅膆苏莤蔌藗蘇蘓觫訴謖诉谡趚蹜速遡遬酥鋉餗驌骕鯂鱐鷫鹔","qiong":"㑋㒌㧭㮪㷀㼇䅃䆳䊄䓖䛪䠻儝卭宆惸憌桏橩焪焭煢熍琼璚瓊瓗睘瞏穷穹窮竆笻筇舼茕藑藭蛩蛬赹跫邛銎","kuang":"㑌㾠䊯䒰䖱䯑䵃儣况劻匡匩卝哐圹壙夼岲忹恇懬懭抂旷昿曠框況洭爌狂狅眖眶矌矿砿硄礦穬筐筺絋絖纊纩誆誑诓诳貺贶軖軠軦軭邝邼鄺鉱鋛鑛鵟黋","lei":"㑍㒍㒦㔣㙼㲕㴃㵢㵽㶟㹎㼍㿔䉂䉪䍣䐯䒹䛶䢮䣂䣦䨓䮑䴎傫儡儽勒厽嘞垒塁壘壨嫘擂攂樏檑櫐櫑欙泪洡涙淚灅瓃畾癗矋磊磥礌礧礨禷类累絫縲纇纍纝缧罍羸耒肋腂蔂蕌蕾藟蘱蘲蘽虆蠝誄讄诔轠酹銇錑鐳鑘鑸镭雷靁頛頪類颣鱩鸓鼺","nao":"㑎㛴㞪㺁䃩䛝䜀䜧䴃匘呶垴堖夒嫐孬峱嶩巎怓恼悩惱憹挠撓淖猱獶獿瑙硇碙碯脑脳腦臑蛲蟯詉譊鐃铙閙闹鬧","zhu":"㑏㔉㝉㤖㦵㧣㫂㵭㶆㹥㺛㾻㿾䃴䇠䇡䇬䌵䍆䎷䐗䐢䕽䘄䘚䘢䝒䝬䟉䠱䡤䣷䥮䪒䬡䭖䮱䰞丶主伫佇住侏劚助劯嘱囑坾墸壴孎宔嵀拄斸曯朱杼柱柷株槠樦橥櫧櫫欘殶泏注洙渚潴濐瀦灟炢炷烛煑煮燭爥猪珠疰瘃眝瞩矚砫硃祝祩秼窋竚竹竺笁笜筑筯箸築篫簗紵紸絑纻罜羜翥舳苎茱茿莇著蛀蛛蝫蠋蠩蠾袾註詝誅諸诛诸豬貯贮跓跦躅軴迬逐邾鉒銖鋳鑄钃铢铸陼霔馵駐駯驻鮢鯺鱁鴸麆麈鼄","shu":"㑐㒔㛸㜐㡏㣽㫹㯮㵂㶖㷂㸡㻿㼡㽰㾁䃞䉀䑕䘤䜹䝂䝪䞖䠼䢞䢤䨹䩱䱙䴰书侸倏倐儵叔咰塾墅姝婌孰尌尗属屬庶庻怷恕戍抒捒掓摅攄数數暏暑曙書朮术束杸枢树梳樞樹橾殊殳毹毺沭淑漱潄潻澍濖瀭焂熟瑹璹疎疏癙秫竖竪糬紓絉綀纾署腧舒荗菽蒁蔬薥薯藷虪蜀蠴術裋襡襩豎贖赎跾踈軗輸输述鄃鉥錰鏣陎隃鮛鱪鱰鵨鶐鸀黍鼠鼡","shen":"㑗㕥㚞㚨㜪㮱㰂㰮㵕㾕䅸䆦䯂䰠什伸侁侺兟呻哂堔妽姺娠婶嬸审宷審屾峷弞愼慎扟敒昚曋曑柛棽椹榊氠沈涁深渖渗滲瀋燊珅甚甡甧申瘆瘮眒眘瞫矤矧砷神祳穼籶籸紳绅罙罧肾胂脤腎莘葠蓡蔘薓蜃蜄裑覾訠訷詵諗讅诜谂谉身邥鋠頣駪魫鯓鯵鰰鰺鲹鵢","jie":"㑘㓗㔚㘶㛃㝏㞯㠹㦢㨗㨩㫸㮞㮮㸅㼪㾏㿍䀷䀹䂝䂶䃈䅥䇒䌖䕙䕸䗻䛺䣠䥛䦈䯰䰺䱄䲙䲸丯介借倢偼傑刦刧刼劫劼卩卪吤喈喼嗟堦堺姐婕媎媘媫嫅孑尐屆届岊岕崨嵥嶻巀幯庎徣悈戒截拮捷接掲掶揭擑擮昅杢杰桀桔桝椄楐楬楶榤檞櫭毑洁湝滐潔煯犗玠琾界畍疌疖疥痎癤皆睫砎碣礍秸稭竭節結絜结羯脻节芥莭菨蓵蚧蛶蜐蝍蝔蠘蠞蠽街衱衸袺褯解觧訐詰誡誱謯讦诘诫踕迼鉣鍻鎅阶階鞂鞊颉飷骱魝魪鮚鲒鶛","die":"㑙㥈㦅㦶㩸㩹㫼㬪㲲㲳㷸䞇䠟䪓䫕䳀䴑叠哋喋垤堞峌嵽幉恎惵戜挕揲昳曡楪殜氎爹牃牒瓞畳疂疉疊眣眰碟絰绖耊耋胅臷艓苵蜨蝶褋褺詄諜谍趃跌蹀迭镻鰈鲽","long":"㑝㙙㚅㛞㝫㟖㡣㢅㦕㰍㳥㴳䃧䆍䏊䙪䡁䥢䪊䮾儱咙哢嚨垄垅壟壠屸嶐巃巄徿拢攏昽曨朧栊梇槞櫳泷湰滝漋瀧爖珑瓏癃眬矓砻礱礲窿竉竜笼篢篭籠聋聾胧茏蕯蘢蠪蠬襱豅贚躘鏧鑨陇隆隴霳靇驡鸗龍龒龓龙","ying":"㑞㡕㢍㨕㲟㵬㶈㹚㹵㼆㿘䀴䁐䁝䃷䊔䑉䓨䕦䙬䚆䣐䤝䤰䦫䧹䨍䪯䬬䭊䭗䭘䴍䵴偀僌啨営嘤噟嚶塋婴媖媵嫈嬰嬴孆孾巊应廮影応愥應摬撄攍攖映暎朠桜梬楹樱櫻櫿浧渶溁溋滢潁潆濙濚濴瀅瀛瀠瀯瀴灐灜煐熒營珱瑛瑩璎瓔甇甖瘿癭盁盈矨硬碤礯穎籝籯緓縈纓绬缨罂罃罌膡膺英茔荧莹莺萤营萦萾蓥藀蘡蛍蝇蝧蝿螢蠅蠳褮覮謍譍譻賏贏赢軈迎郢鍈鎣鐛鑍锳霙鞕韺頴颍颕颖鱦鴬鶑鶧鶯鷪鷹鸎鸚鹦鹰","beng":"㑟㔙㷯䋽䑫䙀䨜䨻䩬䭰䳞伻傰嘣埄埲塴奟崩嵭揼泵琣琫甏甭痭祊絣綳繃绷菶蹦迸逬鏰镚閍鞛","lan":"㑣㘓㛦㜮㞩㦨㧛㨫㩜㰖㱫㳕䃹䆾䌫䍀䑌䦨䪍䰐儖兰厱嚂囒囕壈婪嬾孄孏岚嵐幱惏懒懢懶拦揽擥攔攬斓斕栏榄欄欖欗浨滥漤澜濫瀾灆灠灡烂燗燣燷爁爛爤爦璼瓓礷篮籃籣糷繿纜缆罱葻蓝藍蘭褴襕襤襴襽覧覽览譋讕谰躝醂鑭钄镧闌阑韊顲","miao":"㑤㦝䁧䖢喵妙媌嫹庙庿廟描杪淼渺玅眇瞄秒竗篎緢緲缈苗藐邈鱙鶓鹋","li":"㑦㒧㒿㓯㔏㕸㗚㘑㛤㟳㠟㠣㡂㤡㤦㦒㧰㬏㮚㯤㰀㰚㱹㴝㸚㹈㺡㻎㻺㼖㽁㽝㾐㾖㿛㿨䃯䄜䅄䅻䇐䉫䊍䊪䋥䍠䍥䍦䍽䓞䔁䔆䔉䔣䔧䕻䖥䖽䖿䗍䘈䙰䚕䟏䟐䡃䣓䣫䤙䤚䥶䧉䬅䬆䮋䮥䰛䰜䱘䲞䴡䴻䵓䵩䶘丽例俐俚俪傈儮儷兣凓刕利剓剺劙力励勵历厉厘厤厯厲吏呖哩唎唳喱嚟嚦囄囇坜塛壢娌娳婯嫠孋孷屴岦峢峲巁廲悡悧悷慄戾搮攊攦攭斄暦曆曞朸李杝枥栃栎栗栛梨梩梸棃棙樆檪櫔櫟櫪欐欚歴歷沥沴浬涖溧漓澧濿瀝灕爄爏犁犂犡狸猁珕理琍瑮璃瓅瓈瓑瓥疠疬痢癘癧皪盠盭睝砅砺砾磿礪礫礰礼禮禲离秝穲立竰笠筣篥篱籬粒粝粴糎糲綟縭纚缡罹脷艃苈苙茘荔荲莅莉菞蒚蒞蓠蔾藜藶蘺蚸蛎蛠蜊蜧蝷蟍蟸蠇蠡蠣蠫裏裡褵觻詈謧讈豊貍赲跞躒轢轣轹逦邌邐郦酈醨醴里鉝鋫鋰錅鎘鏫鑗锂隶隷隸離雳靂靋驪骊鬁鯉鯏鯬鱧鱱鱳鱺鲡鲤鳢鳨鴗鵹鷅鸝鹂麗麜黎黧","ji":"㑧㒫㔕㗊㗱㘍㙨㙫㚡㚻㛷㞃㞆㞛㞦㠍㠎㠱㡭㡮㤂㥍㥛㦘㦸㧀㨈㫷㭲㮨㮷㰟㲅㲺㳵㴉㴔㴕㸄㹄㻑㻷㽺㾊㾵䀈䁒䁶䂑䇫䋟䍤䐀䐕䐚䓽䕤䗁䗗䚐䛋䛴䜞䝸䞘䟇䟌䠏䢋䢳䣢䤒䦇䨖䩯䮺䰏䲯䳭䶓䶩丌丮乩亟亼亽伋伎佶偈偮僟兾冀几击刉刏剂剞剤劑勣卙即卽及叝叽吉咭哜唧喞嗘嘰嚌圾坖垍基堲塈塉墼妀妓姞姫姬嫉季寂寄屐岌峜嵆嵇嵴嶯己幾庴廭彐彑彶徛忌忣急悸惎愱懻戟戢技挤掎揤撃撠擊擠敧旡既旣暨暩曁朞机极枅梞棘楫極槉槣樭機橶檕檝檵櫅殛毄汲泲洎济済湒漃漈潗激濈濟瀱焏犄犱狤玑璣畸畿疾痵瘠癠癪皀皍矶磯祭禝禨积稘稩稷稽穄穊積穖穧笄笈筓箕箿簊籍紀紒級継緝績繋繼级纪继绩缉罽羁羇羈耤耭肌脊膌臮艥芨芰茍茤荠葪蒺蓟蔇蕀蕺薊薺藉蘎蘮蘻虀虮螏蟣裚襀襋覉覊覬觊觙觭計記誋諅譏譤计讥记谻賫賷赍趌跡跻跽踖蹐蹟躋躤躸輯轚辑迹郆鄿銈銡錤鍓鏶鐖鑇鑙际際隮集雞雦雧霁霵霽鞿韲飢饑饥驥骥髻鬾魕魢鯚鰶鰿鱀鱭鱾鲚鲫鳮鵋鶏鶺鷄鷑鸄鸡鹡麂齌齎齏齑","yu":"㑨㒁㒜㔱㙑㚜㚥㝢㝼㠘㠨㡰㣃㤢㤤㥔㥚㥥㦛㦽㧒㪀㬂㬰㰲㲾㳛㶛㷒㺄㺞㺮㻀㼌㼶㽣䁌䁩䂊䂛䃋䄏䄨䆰䈅䉛䋖䋭䍂䍞䏸䐳䔡䖇䗨䘘䘱䘻䛕䜡䜽䞝䢓䢖䢩䣁䣿䤋䥏䨒䨞䩒䩽䫻䬔䮇䮙䰻䱷䲣䴁䵥与乻予于亐伃伛余俁俞俣俼偊傴儥兪匬唹喅喐喩喻噊噳圄圉域堉堣堬妤妪娛娯娱媀嫗嬩宇寓寙屿峪崳嵎嵛嶎嶼庽庾彧御忬悆惐愈愉愚慾懙戫扜扵挧揄敔斔斞於旕旟昱杅桙棛棜棫楀楡楰榆櫲欎欝欤欲歈歟歶毓浴淢淤淯渔渝湡滪漁潏澚澞澦灪焴煜燏燠爩牏狱狳獄玉玗玙琙瑀瑜璵畭瘀瘉瘐癒盂盓睮矞砡硢硲礇礖礜祤禦禹禺秗稢稶穥穻窬窳竽箊篽籅籞籲紆緎繘纡罭羭羽聿肀育腴臾舁舆與艅艈芋芌茟茰萭萮萸蒮蓣蓹蕍蕷蘌蘛虞虶蜟蜮蝓螸衧袬裕褕覦觎誉語諛諭謣譽语谀谕豫貐踰軉輍輿轝込迂迃逳逾遇遹邘郁鄅酑醧鈺銉鋊鋙錥鍝鐭钰閾阈陓隅雓雨雩霱預頨预飫餘饇饫馀馭騟驈驭骬髃鬰鬱鬻魊魚鮽鯲鰅鱊鱼鳿鴥鴧鴪鵒鷠鷸鸆鸒鹆鹬麌齬龉龥","luo":"㑩㒩㓢㞅㦬㩡㪾㰁㱻㴖㼈㽋㿚䀩䇔䈷䉓䊨䌱䌴䎊䯁倮儸剆啰囉峈摞攞曪椤欏泺洛洜漯濼犖猡玀珞瘰癳硦笿箩籮絡纙络罖罗羅脶腡臝荦萝落蓏蘿螺蠃裸覙覶覼躶逻邏鏍鑼锣镙雒頱饠駱騾驘骆骡鮥鴼鵅鸁","chai":"㑪㳗㼮㾹䐤䓱䘍䜺侪儕喍囆拆柴犲瘥祡芆茝虿蠆袃訍豺釵钗齜","hun":"㑮㖧㥵㨡㮯䅙䅱䊐䎜䚠䛰䡣䧰䫟䮝䰟䴷俒倱圂堚婚忶惛慁掍昏昬梡棔殙浑涽混渾溷焝珲琿睧睯碈繉荤葷觨諢诨轋閽阍餛馄魂鼲","hui":"㑰㑹㜇㞀㞧㤬㥣㧑㨤㨹㩓㩨㫎㬩㱱㷄㷇㷐㹆㻅㾯䂕䃣䅏䌇䏨䕇䖶䛛䛼䜋䜐䝅䤧䧥䩈䫭会佪僡儶匯卉咴哕喙嘒噅噕噦嚖囘回囬圚婎媈嬒孈寭屶屷幑廻廽彗彙彚徻徽恚恛恢恵悔惠慧憓懳拻挥揮撝晖晦暉暳會楎槥橞檅檓櫘殨毀毁毇汇泋洃洄浍湏滙潓澮濊瀈灰灳烠烣烩煇燬燴獩璤璯痐瘣睳瞺硊禈秽穢篲絵繢繪绘缋翙翚翬翽芔茴荟蔧蕙薈薉藱蘳虺蚘蛔蛕蜖蟪袆褘詯詼誨諱譓譭譿讳诙诲豗賄贿輝辉迴逥鏸鐬闠阓隓隳靧頮顪颒餯鮰鰴麾","rao":"㑱㹛娆嬈扰擾桡橈繞绕荛蕘襓遶隢饒饶","han":"㑵㒈㖤㘎㘕㘚㟏㟔㢨㤷㨔㪋㮀㲦㵄㶰㸁㺖㺝㼨䈄䍐䍑䎏䎯䏷䓍䓿䕿䗙䗣䘶䛞䣻䤴䥁䧲䨡䫲䮧䶃丆佄傼兯函凾厈含咁哻唅喊圅垾娢嫨寒屽岾崡嵅悍憨憾扞捍撖撼旱晗晘暵梒歛汉汗浛浫涆涵漢澏瀚焊焓熯爳猂琀甝皔睅筨罕翰肣莟菡蔊蘫虷蚶蛿蜬蜭螒譀谽豃邗邯酣釬銲鋎鋡閈闬雗韓韩頇頷顄顸颔馠馯駻鬫魽鶾鼾鿰","xi":"㑶㓾㔒㕃㕧㗩㗭㘊㙾㚀㚛㛓㛫㛭㜎㜯㠄㣟㤸㦦㦻㩗㪧㬛㭡㮩㯕㰥㰿㱆㱤㲸㴧㶉㸍㺣㽯㾷㿇㿽䀌䁯䂀䈪䊠䏩䏮䐅䐖䐼䒁䒊䓇䖒䖷䙵䚫䛊䛥䜁䢄䧍䨳䫣䬣䭒䮎䲪䳶䵱䶋习係俙傒僖兮凞匸卌卥厀吸呬咥唏唽喜喺嘻噏嚱囍墍壐夕奚媳嬆嬉屃屖屣屭嵠嶍嶲巇希席徆徙徯忚忥怬怸恄恓息悉悕惁惜慀憘憙戏戱戲扱扸昔晞晰晳暿曦析枲桸椞椺榽槢樨橀橲檄欯欷歖氥汐洗浠淅渓溪滊漇漝潝潟澙烯焁焈焟焬煕熂熄熈熙熹熺熻燨爔牺犀犔犠犧狶玺琋璽瘜皙盻睎瞦矖矽硒磎磶礂禊禧稀稧穸窸粞糦系細綌緆縘縰繥繫细绤羲習翕翖肸肹膝舃舄舾莃菥葈葸蒠蒵蓆蓰蕮薂虩蜥螅螇蟋蟢蠵衋袭襲西覀覡覤觋觹觽觿諰謑謵譆谿豀豨豯貕赥赩趇趘蹝躧邜郋郗郤鄎酅醯釐釳釸鈢鉨鉩錫鎴鏭鑴铣锡闟阋隙隟隰隵雟霫霼飁餏餼饩饻騱騽驨鬩鯑鰼鱚鳛鵗鸂黖鼷","tai":"㑷㒗㘆㙵㣍㥭㬃㷘㸀䈚䑓䣭儓冭台囼坮太夳嬯孡忲态態抬擡旲枱檯汰泰溙炱炲燤箈籉粏肽胎臺舦苔菭薹跆邰酞鈦钛颱駘鮐鲐","yao":"㑸㑾㔽㙘㝔㞁㟱㢓㨱㫏㫐㴭㵸㹓㿑㿢䁏䁘䂚䆗䆙䆞䋂䌁䌊䌛䔄䖴䙅䚺䚻䛂䠛䢣䬙䯚䳩䴠䶧䶸仸倄偠傜吆咬喓嗂垚堯夭妖姚婹媱宎尧尭岆峣崾嶢嶤幺徭愮抭揺搖摇摿暚曜杳枖柼楆榚榣殀溔滧烑熎燿爻狕猺獟珧瑤瑶眑矅磘祅穾窅窈窑窔窯窰筄繇纅耀肴腰舀艞苭药葯葽蓔薬藥蘨袎要覞訞詏謠謡讑谣軺轺遙遥邀邎銚鎐鑰钥闄靿顤颻飖餆餚騕鰩鳐鴁鴢鷂鷕鹞鼼齩","jun":"㑺㒞㕙㖥㚬㝦㴫㻒㽙䇹䐃䕑䜭䝍俊儁军君呁均埈姰寯峻懏捃攈攟晙桾棞汮浚濬焌燇珺畯皲皸皹碅竣箘箟莙菌葰蚐蜠袀覠軍郡鈞銁銞鍕钧陖餕馂駿骏鮶鲪鵔鵕鵘麇麏麕","lue":"㑼㔀㗉㨼䂮䌎䛚䤣圙掠擽略畧稤鋝鋢锊","tang":"㑽㒉㓥㙶㜍㭻㲥㼒㼺㿩䅯䉎䌅䕋䞶䟖䠀䣘䧜伖倘偒傏傥儻劏唐啺嘡坣埫堂塘帑戃搪摥曭棠榶樘橖汤淌湯溏漟烫煻燙爣瑭矘磄禟篖糃糖糛羰耥膅膛蓎薚蝪螗螳赯趟踼蹚躺鄌醣鎕鎲鏜鐋钂铴镋镗闛隚鞺餳餹饄鶶鼞","zhao":"㑿㕚㡽㷖㷹䃍䈃䈇䍜䍮䑲䝖䞴佋兆召啁垗妱巶找招旐昭曌枛棹櫂沼炤照燳爪爫狣瑵皽盄瞾窼笊罀罩羄肁肇肈詔诏赵趙釗鉊鍣钊駋鮡","zhai":"㒀㡯㩟䍉䐱䔝债債夈宅寨捚摘斋斎榸檡瘵砦窄粂鉙齋","er":"㒃㖇㚷㛅㢽㧫䋙䋩䌺䎟䎠䎶䏪䣵䮘二侕儿児兒刵厼咡唲尒尓尔峏弍弐栭栮樲毦洏洱爾珥粫而耳聏胹荋薾衈袻誀貮貳贰趰輀轜迩邇鉺铒陑隭餌饵駬髵鮞鲕鴯鸸","ran":"㒄㚩㜣㲯㸐㾆㿵䎃䒣䔳䕼䖄䣸䤡䫇䳿冄冉呥嘫姌媣染橪然燃珃繎肰苒蒅蚦蚺衻袇袡髥髯","qi":"㒅㖢㞓㞚㟓㟚㟢㠌㣬㥓㩻㩽㫓㬤㯃㯦㰗㱦䀙䁈䁉䄎䄢䄫䅤䅲䉻䋯䌌䎢䏅䏌䏠䏿䐡䑴䒗䒻䓅䓫䔇䔾䗩䙄䚉䚍䞚䟄䟚䡋䡔䢀䣛䥓䧵䩓䫏䫔䭫䭬䭶䭼䰇䰴䱈䲬䳢䶒䶞七乞亓亝企俟倛僛其凄剘启呮咠唘唭啓啔啟嘁噐器圻埼夡奇契妻娸婍屺岂岐岓崎嵜帺弃忔忯悽愭慼慽憇憩懠戚捿掑摖攲斉斊旂旗晵暣期杞柒栔栖桤桼棄棊棋棨棲榿槭檱櫀欫欹欺歧气気氣汔汽沏泣洓淇淒湆湇漆濝炁猉玂玘琦琪璂甈畦疧盀盵矵砌碁碕碛碶磜磧磩祁祇祈祺禥竒簯簱籏粸紪綥綦綨綺緀緕纃绮缼罊耆肵脐臍艩芑芞芪萁萋萕葺蕲藄蘄蚑蚔蚚蛣蛴蜝蜞螧蟿蠐褀褄訖諆諬諿讫豈起跂踑蹊軝迄迉邔郪釮錡鏚锜闙霋頎颀騎騏騹骐骑鬐鬿魌鯕鰭鲯鳍鵸鶀鶈麒麡鼜齊齐","chi":"㒆㓼㔑㘜㙜㞴㞿㡿㢁㢋㢮㥡㮛㰞㱀㶴㷰㺈㽚䀸䇪䊼䑛䙙䜄䜉䜵䜻䞾䟷䠠䤲䧝䪧䮈䮻䰡䳵䶔䶵侈侙傺勅勑卶叱叺吃呎哧啻喫嗤噄垑墀妛媸尺岻弛彨彲彳恜恥慗憏懘抶持摛攡敕斥杘欼歭歯池湁漦灻炽烾熾瓻痓痴痸瘈瘛癡眵瞝硳竾笞筂箎篪粚絺翄翅翤翨耻肔胣胵腟茌荎蚇蚩蚳螭袲袳裭褫訵誺謘豉貾赤赿趍趩跮踟迟遅遟遫遲鉓鉹銐雴飭饎饬馳驰魑鴟鵄鶒鷘鸱麶黐齒齝齿","se":"㒊㥶㱇㻭䉢䔼䨛啬嗇懎擌栜歮歰涩渋澀澁濇濏瀒琗瑟璱瘷穑穡穯繬色譅轖銫鏼铯閪雭飋","si":"㒋㕽㚶㟃㠼㣈㭒㴲㸻㹑㺇㺨㽄䇁䇃䎣䏤䔮䡳䦙䫢䲉丝亖似佀価俬儩兕凘厮厶司咝嗣嘶噝四姒娰媤孠寺巳廝思恖撕斯杫柶楒榹死汜泀泗泤洍涘澌瀃燍牭磃祀禗禠禩私竢笥籭糹絲緦纟缌罳耜肂肆蕬蕼虒蛳蜤螄蟖蟴覗貄釲鈶鈻鉰銯鋖鐁锶颸飔飤飼饲駟騦驷鷥鸶鼶","sa":"㒎㚫㪪㽂䊛䙣䬃仨卅挱挲摋撒櫒泧洒潵灑脎萨薩虄訯躠鈒钑隡靸颯飒馺","kui":"㒑㕟㙓㙺㚍㨒䕚䕫䖯䙆䙌䙡䟸䠑䤆䧶䫥䯓䯣䰎䳫亏傀刲匮喟喹嘳夔奎媿嬇尯岿巋巙悝愦愧憒戣揆晆暌楏楑樻櫆欳溃潰煃犪盔睽瞆窥窺篑簣籄聧聩聭聵腃葵蒉蕢藈蘬蘷虁虧蝰謉跬蹞躨逵鄈鍨鍷鐀鑎闚頄頍頯顝餽饋馈馗騤骙魁","pu":"㒒㬥㯷㲫㹒㺪䈬䈻䑑䔕䗱䧤䮒䲕䴆仆僕匍噗圃圑圤墣巬巭扑撲擈攴攵普暜曝朴樸檏氆浦溥潽濮瀑炇烳獛璞瞨穙纀脯舖舗莆菐菩葡蒱蒲諩譜谱贌蹼酺鋪鏷鐠铺镤镨陠鯆","ta":"㒓㗳㛥㣛㣵㧺㭼㯓㯚㳠㹺㺚㿹䂿䈋䈳䌈䍇䍝䎓䑜䑽䓠䜚䳴䵬䶀䶁他侤咜嚃嚺塌塔墖她它崉拓挞搨撻榙榻橽毾涾溻澾濌牠狧獭獺祂禢褟誻譶趿踏蹋蹹躢遝遢錔铊闒闥闧闼阘鞜鞳鮙鰨鳎鿎","yang":"㒕㔦㟅㦹㨾㬕㺊㿮䁑䄃䍩䑆䒋䖹䬗䬺䭐䱀䵮仰佒佯傟养劷咉坱垟央姎岟崵崸徉怏恙慃懩扬抰揚攁敭旸昜暘杨柍样楊楧様樣殃氜氧氱泱洋漾瀁炀炴烊煬玚珜疡痒瘍癢眏眻礢禓秧紻羊羏羕羪胦蛘蝆詇諹軮輰鉠鍚鐊钖阦阳陽雵霷鞅颺飏養駚鰑鴦鴹鸉鸯","ou":"㒖㼴䉱䌂䌔䙔䥲偶吘呕嘔塸怄慪櫙欧歐殴毆沤漚熰瓯甌筽耦腢膒蕅藕藲謳讴鏂鴎鷗鸥齵","mian":"㒙㝃㝰㤁㨺㮌㰃㴐㻰䀎䃇䏃䛉䤄䩄䫵䰓丏偭免冕勉勔喕娩婂媔嬵宀愐杣棉檰櫋汅沔渑湎澠眄眠矈矊矏糆絻綿緜緬绵缅腼臱芇葂蝒面靣鮸麪麫麵麺黽","diao":"㒛㓮㚋㢯㪕㹦䂏䂽䄪䉆䔙䘟䳂伄凋刁刟叼吊奝屌弔弴彫扚掉殦汈琱瘹瞗碉窎窵竨簓蓧藋虭蛁訋調调貂釣鈟銱鋽鑃钓铞铫雕雿魡鮉鯛鲷鳭鵰鼦","mie":"㒝㩢䁾䈼䌩䘊䩏乜吀咩哶孭幭懱搣櫗滅灭烕篾蔑薎蠛衊覕鑖鱴鴓","niao":"㒟㜵㞙㠡㭤㳮䃵䙚䦊䮍嫋嬝嬲尿樢脲茑蔦袅裊褭鳥鸟","you":"㒡㓜㕗㕱㗀㘥㚭㛜㤑㫍㮋㰶㱊㳊㳺㴗㶭㹨㺠㽕㾞䀁䅎䆜䍃䑻䒴䖻䚃䛻䞥䢊䢟䥳䬀䱂䳑丣亴优佑侑偤優卣又友右呦哊唀嚘囿姷孧宥尤峟峳幼幽庮忧怣怮悠憂懮攸斿有柚栯梄楢槱櫌櫾沋油泑浟游湵滺瀀牖牗牰犹狖猶猷由疣祐禉秞糿纋羐羑耰聈肬脜苃莜莠莸蒏蕕蚰蚴蜏蝣訧誘诱貁輏輶迶逌逰遊邮郵鄾酉酭釉鈾銪铀铕駀魷鮋鱿鲉麀黝鼬","che":"㒤㔭㤴㥉㨋㬚㳧㵔㾝㿭䁤䋲䒆䚢䛸䜠䞣䧪䰩伡俥偖勶唓坼屮彻徹扯掣撤撦澈烢爡瞮砗硨硩聅莗蛼車车迠頙","quan":"㒰㒽㟫䀬䄐䅚䊎䌯䑏䟒䠰佺全券劝勧勸啳圈圏埢奍姾婘孉峑巏弮恮悛惓拳搼权棬椦楾権權汱泉洤湶烇牶牷犈犬犭瑔畎痊硂筌絟綣縓绻荃葲虇蜷蠸觠詮诠跧踡輇辁醛銓鐉铨闎韏顴颧駩騡鬈鰁鳈齤","cai":"㒲㥒䌽䐆䞗䟀䠕䣋䰂䴭倸偲啋埰婇寀彩才採材棌毝猜睬綵縩纔菜蔡裁財财跴踩采","liang":"㒳㔝㹁㾗䀶䁁䓣䝶䠃䣼䩫䭪両两亮俍兩凉哴唡啢喨墚悢掚晾梁椋樑涼湸煷粮粱糧綡緉脼良蜽裲諒谅踉輌輛輬辆辌量鍄魉魎鿄鿌","gu":"㒴㚉㧽㯏㼋㽽㾶䀇䀜䀦䀰䉉䍛䐨䐻䓢䜼䮩䵻䶜估傦僱凅古呱咕唂唃啒嘏固堌夃姑嫴孤尳崓崮愲扢故柧梏棝榖榾橭毂汩沽泒淈濲瀔牯牿痼皷皼盬瞽祻稒穀笟箍箛篐糓縎罛罟羖股脵臌苽菇菰蓇薣蛄蛊蛌蠱觚詁诂谷軱軲轂轱辜逧酤鈲鈷錮钴锢雇顧顾餶馉骨鮕鯝鲴鴣鶻鸪鹄鹘鼓鼔","mao":"㒵㒻㚹㝟㡌㧇㧌㪞㫯㮘㲠㴘㺺㿞䀤䅦䋃䓮䡚䫉䭷乮兞冃冇冐冒卯堥夘媢峁帽愗懋戼旄昴暓枆柕楙毛毷氂泖渵牦犛猫瑁皃眊瞀矛笷罞耄芼茂茅茆萺蓩蝐蝥蟊袤覒貌貓貿贸軞鄚鄮酕鉚錨铆锚髦髳鶜","gua":"㒷㧓㶽䈑䏦䒷䫚䯄䯏冎刮剐剮劀卦叧啩坬寡挂掛栝歄煱瓜絓緺罣罫胍褂詿诖趏踻銽颪颳騧鴰鸹","sui":"㒸㞸㥞㴚㵦㻟㻪㻽䅗䉌䍁䔹䜔䠔䡵䢫䥙䧌䪎䭉䯝亗倠哸埣夊嬘岁嵗旞檖歲歳浽滖澻濉瀡煫熣燧璲瓍眭睟睢砕碎祟禭穂穗穟綏繀繐繸绥膸芕荽荾虽襚誶譢谇賥遀遂邃鐆鐩隋随隧隨雖鞖韢髄髓","man":"㒼㗈㙢㛧㡢㬅㵘䅼䊡䐽䒥䕕䛲䜱䝡䝢䟂䡬䯶䰋僈墁姏嫚屘幔悗慢慲摱曼槾樠満满滿漫澷熳獌睌瞒瞞矕縵缦蔄蔓蘰蛮螨蟎蠻襔謾谩鄤鏋鏝镘鞔顢颟饅馒鬗鬘鰻鳗","shi":"㒾㔺㕜㖷㱁㳏㵓㸷㹝㹬㹷䁺䂖䂠䄷䈕䊓䌤䌳䏉䏡䒨䖨䗐䙾䛈䟗䤭䤱䦹䩃䭄䲽䴓䶡世丗乨乭亊事仕佦使侍兘冟势勢匙十卋叓史呞呩嗜噬埘塒士失奭始姼媞嬕实実室宩寔實尸屍屎峕崼嵵市师師式弑弒徥忕恀恃戺拭拾揓施时旹是昰時枾柹柿栻榁榯氏浉湜湤湿溡溮溼澨濕炻烒煶狮獅瑡眂眎眡睗矢石示礻祏竍笶筮篒簭籂絁舐舓莳葹蒒蒔蓍虱蚀蝕蝨螫褷襫襹視视觢試詩誓諟諡謚識识试诗谥豕貰贳軾轼辻适逝遈適遾邿酾釈释釋釶鈰鉂鉃鉇鉈鉐鉽銴鍦铈食飠飾餙餝饣饰駛驶鮖鯴鰘鰣鰤鲥鲺鳲鳾鶳鸤鼫鼭","wang":"㓁㲿㳹㴏䋄䋞䒽䤑䰣亡亾仼兦妄尢尣尩尪尫彺往徃徍忘惘旺暀望朢枉棢汪瀇王盳網网罒罔莣菵蚟蛧蝄誷輞辋迋魍龬","kou":"㓂㰯䁱䍍䳹冦剾劶口叩宼寇彄扣抠摳敂滱眍瞉瞘窛筘簆芤蔲蔻釦鷇","du":"㓃㞘㱩㸿㾄䀾䈞䓯䙱䟻䢱䦠䩲䪅䫳䮷䲧凟剢匵厾嘟堵妒妬嬻帾度杜椟櫝殬殰毒涜渎渡瀆牍牘犊犢独獨琽瓄皾督睹秺笃篤肚芏荰蝳螙蠧蠹裻覩読讀讟读豄賭贕赌醏錖鍍鑟镀闍阇靯韇韣韥騳髑黩黷","ting":"㓅㹶㼗䅍䋼䗴䦐䯕䱓䵺亭侹停厅厛听圢娗婷嵉庁庭廰廳廷挺桯梃楟榳汀涏渟烃烴烶珽町甼筳綎耓聤聴聼聽脡艇艼莛葶蜓蝏誔諪邒铤閮霆鞓頲颋鼮","bing":"㓈㨀䔊䗒䴵丙並仌仒併倂偋傡兵冫冰垪寎并幷庰怲抦掤摒昞昺柄栤棅氷炳病眪禀秉稟窉竝苪蛃誁邴鈵鉼鋲陃靐鞆鞞餅餠饼鮩","huo":"㓉㖪㗲㘞㦎㦜㦯㨯㩇㯉㸌㺢䁨䂄䄀䄆䄑䉟䐸䣶䦝䨥䬉䰥䱛伙佸俰剨劐吙咟嚄嚯嚿夥奯惑或捇掝攉旤曤楇檴沎活湱漷濩瀖火獲癨眓矆矐祸禍秮秳穫耠耯臛艧获蒦藿蠖謋豁貨货邩鈥鍃鑊钬锪镬閄霍靃騞","gong":"㓋㓚㔶㕬㤨㧬㫒㭟㯯㺬㼦䂬䂵䇨䍔䐵䔈䡗䢼䰸䱋䲲䳍供公共功匑匔厷塨宫宮工巩幊廾弓恭愩慐拱拲攻杛栱汞熕珙碽糼羾肱莻蚣觥觵貢贡躬躳輁鞏髸龏龔龚","qin":"㓎㕋㘦㝲㞬㢙㤈㩒㪁㮗㾛㾣䃢䈜䔷䜷䦦䰼亲侵勤吢吣唚嗪噙坅埁媇嫀寑寝寢寴嵚嶔庈慬懃懄抋捦揿搇撳擒斳昑梫檎欽沁溱澿瀙珡琴琹瘽禽秦笉綅耹芩芹菣菦菳藽蚙螓螼蠄衾親誛赾鈙鈫鋟钦锓雂靲顉駸骎鬵鮼鳹鵭","jiong":"㓏㢠㤯㯋㷗㷡䌹䢛侰僒冂冋冏囧坰埛扃泂浻澃炅炯烱煚煛熲燛窘絅綗蘏蘔褧迥逈颎駉駫","lu":"㓐㔧㔪㖨㛎㛬㜙㟤㠠㠥㢚㢳㦇㪐㪖㪭㫽㭔㭚㯝㯟㯭㱺㲶㻲㼾㾔㿖䃙䌒䍡䎑䎼䐂䔞䕡䘵䚄䟿䡎䡜䥨䩮䮉䰕䱚䲐䴪侓侣侶僇儢剹勎勠勴卢卤吕呂噜嚕嚧圥坴垆垏塶塷壚娽寽屡屢履峍嵂庐廘廬彔录律慮戮挔捋捛掳摝撸擄擼攎旅曥枦栌梠椂榈樐樚橹櫓櫖櫚櫨氀氇氌氯泸淕淥渌滤滷漉潞澛濾瀂瀘炉焒熝爈爐獹率玈琭璐璷瓐甪盝盧睩矑硉硵碌磠祣祿禄稆稑穋穞穭箓箻簏簬簵簶籙籚粶絽綠緑縷繂纑绿缕罏胪膂膐膔膟膢臚舮舻艣艪艫芦菉葎蓾蔍蕗藘蘆虂虏虑虜螰蠦褛褸觮謢賂赂趢路踛蹗輅轆轤轳辂辘逯郘醁鈩鋁錄録錴鏀鏕鏴鐪鑢鑥鑪铝镥閭闾陆陸露顱颅馿騄騼驢驴髗魯魲鯥鱸鲁鲈鵦鵱鷜鷺鸕鸬鹭鹵鹿麓黸","nan":"㓓㫱㬮㽖䈒䊖䔜䛁䶲侽南喃囡娚婻戁抩揇暔枏柟楠湳煵男畘腩莮萳蝻諵赧遖难難","bi":"㓖㘠㘩㙄㠲㡀㡙㢰㢶㢸㧙㪏㪤㮿㯇㱸㳼㻫㻶㿫䀣䁹䃾䄶䉾䊧䋔䎵䏢䏶䕗䖩䘡䚜䟆䟤䠋䣥䧗䨆䩛䪐䫁䫾䬛䮠䮡䯗䵄佊佖俾偪匕吡咇哔啚嗶坒堛壁夶奰妣妼婢嬖嬶屄币幣幤庇庳廦弊弻弼彃彼必怭怶愊愎敝斃朼枈柀柲梐楅榌比毕毖毙毴沘湢滗滭潷濞煏熚狴獘獙珌璧畀畁畢疕疪痹痺皕睤碧禆秕笓笔筆筚箄箅箆篦篳粃粊綼縪繴罼聛腷臂舭芘苾荜荸萆萞蓖蓽蔽薜蜌螕袐裨襅襞襣觱詖诐豍貏貱賁贔赑跸蹕躃躄逼避邲鄙鄨鄪鉍鎞鏎鐴铋閇閉閟闭陛鞸韠飶饆馝駜驆髀髲魓鮅鰏鲾鵖鷝鷩鼊鼻","qia":"㓞㓣㓤㡊㤉䁍䂒䨐䯊䶝冾圶峠帢恰愘拤掐殎洽硈葜袷跒酠鞐髂","pi":"㓟㨢㨽㮰㯅㱟㳪㵨㼰㿙䏘䑀䑄䚰䚹䠘䡟䤏䤨䫌䫠䯱䰦䲹䴙䴽丕仳伓伾僻劈匹啤噼噽嚊嚭圮坯埤壀媲嫓屁岯崥庀悂憵批披抷揊擗旇朇枇毗毘毞淠潎澼炋焷狉狓琵甓疈疋疲痞癖皮睥砒磇礔礕秛秠稫篺紕纰罴羆翍耚肶脴脾腗膍苉蚍蚽蚾蜱螷蠯諀譬豼豾貔辟邳郫釽鈚鈹鉟銔銢錃錍铍闢阰陂陴霹駓髬魮魾鮍鲏鴄鵧鷿鸊鼙","dian":"㓠㝪㞟㶘㸃㼭䍄䓦佃傎典厧嚸坫垫墊壂奌奠婝婰嵮巅巓巔店惦扂掂攧敁敟椣槇槙橂橝殿淀滇澱点猠玷琔电甸瘨癜癫癲碘簟蒧蕇蜔跕踮蹎钿阽電靛顚顛颠驔點齻","fu":"㓡㕊㕮㙏㚆㚕㜑㟊㠅㤔㤱㩤㪄㫙㬼㭪㲗㳇㷆㽬㾈䂤䃿䄮䋨䋹䌗䌿䍖䎔䑧䒄䒇䓏䓵䔰䕎䗄䘀䘠䝾䞜䞞䞯䞸䟔䟮䠵䡍䦣䨗䨱䩉䫍䫝䭮䭸䭻䮛䱐䳕䴸䵾乀乶付伏伕佛俌俘俛俯偩傅冨冹凫刜副匐呋呒咈咐哹嘸坿垘垺复夫妇妋姇娐婦媍嬔孚孵富尃岪峊巿幅幞府弗弣彿復怤怫懯扶抚拂拊捬撨撫敷斧旉服枎柎柫栿桴棴椨椱榑氟泭洑浮涪滏澓炥烰焤父玞玸琈甫甶畉畐痡癁盙砆砩祓祔福禣秿稃稪竎符笰筟箙簠粰糐紨紱紼絥綍綒緮縛绂绋缚罘罦翇肤胕腐腑腹膚艀艴芙芣苻茀茯荂荴莩菔萯葍蕧虙蚥蚨蚹蛗蜅蜉蝜蝠蝮衭袝袱複褔襆襥覄覆訃詂諨讣豧負賦賻负赋赙赴趺跗踾輔輹輻辅辐邞郙郛鄜酜釜釡鈇鉘鉜鍑鍢阜阝附陚韍韨頫颫馥駙驸髴鬴鮄鮒鮲鰒鲋鳆鳧鳬鳺鴔鵩鶝麩麬麱麸黻黼","bai":"㓦㔥㗑㠔㿟䒔䙓䢙䪹䳆佰庍拜拝挀捭掰摆擺敗柏栢猈瓸白百稗竡粨粺絔薭襬贁败韛","gan":"㓧㤌㶥㽏㿻䃭䇞䊻䤗䯎䲺䵟乹亁仠倝凎凲坩尲尴尶尷干幹忓感擀攼敢旰杆柑桿榦橄檊汵泔淦漧澉灨玕甘疳皯盰矸秆稈竿笴筸簳粓紺绀肝芉苷衦詌贑贛赣赶趕迀酐骭魐鰔鱤鳡鳱","ci":"㓨㘂㘹㞖㢀㤵㩞䂣䈘䓧䗹䛐䧳䨏䭣䯸䰍䲿䳄䳐伺佌佽偨刺刾呲垐嬨庛慈朿柌栨次此泚濨玼珁瓷甆疵皉磁礠祠糍絘縒茈茦茨莿薋蛓螆蠀詞词賜赐趀跐辝辞辤辭雌飺餈骴髊鮆鴜鶿鷀鹚齹","xuan":"㓩㔯㔵㘣㝁㦥㧋㧦㩊㯀㳙㳬㹡㻹㾌䀏䁔䁢䃠䆭䍗䍻䗠䚙䚭䝮䠣䧎䩙䩰䮄䲂䲻䳦儇吅咺喧塇媗嫙宣弲怰悬愃愋懁懸揎旋昍昡晅暄暶梋楥楦檈泫渲漩炫烜煊玄玹琁琄瑄璇璿痃癣癬眩眴睻矎碹禤箮絢縇縼繏绚翧翾萱萲蓒蔙蕿藼蘐蜁蝖蠉衒袨諠諼譞讂谖贙軒轩选選鉉鋗鍹鏇铉镟鞙顈颴駽鰚","lang":"㓪㙟㝗㟍㢃㫰㮾㱢㾿䆡䍚䕞䡙䯖䱶勆唥啷埌塱嫏崀廊斏朖朗朤桹榔樃欴浪烺狼琅瑯硠稂筤艆莨蒗蓈蓢蜋螂誏躴郎郒郞鋃鎯锒閬阆駺鿶鿾","she":"㓭㴇㵃䀅䄕䜓䞌䠶䤮䬷佘厍厙奢射弽慑慴懾捨摂摄摵攝檨欇歙涉涻渉滠灄猞畬畲社舌舍舎蔎虵蛇蛥蠂設设賒賖赊赦輋韘騇麝","hua":"㓰㕦㕲㕷㚌㟆㠏㦊㭉㳸䀨䇈䋀䔢䛡䱻䴳䶤划劃化华哗嘩埖夻姡婲婳嫿嬅崋搳摦撶杹枠桦椛槬樺滑澅猾画畫畵砉硴磆糀繣舙花芲華蒊蕐蘤螖觟話誮諙諣譁譮话釪釫鋘錵鏵铧驊骅鷨黊","tou":"㓱㖣㢏㪗㳆㼥䕱䚵䞬䟝䱏䵉亠偷偸头妵婾媮投敨紏綉緰蘣透鋀鍮頭飳骰黈","pian":"㓲㛹㸤㼐㾫䏒䮁偏囨媥楄楩片犏篇翩胼腁覑諚諞谝貵賆跰蹁鍂駢騈騗騙骈骗骿魸鶣","di":"㓳㢩㣙㪆㫝㭽㰅㹍㼵䀿䂡䃅䊮䍕䏄䏑䐎䑭䑯䗖䢑䣌䧑䨀䨤䩘䩚䯼䴞䵠䶍仾低俤偙僀厎呧唙啇啲嘀嚁坔坘坻埊埞堤墑墬奃娣媂嫡嶳帝底廸弟弤彽怟慸抵拞掋摕敌敵旳杕枤柢梊梑棣樀氐涤渧滌滴焍牴狄玓珶甋眱睇砥碲磾祶禘笛第篴籴糴締缔羝翟聜腣苖茋荻菂菧蒂蔋蔐蔕藡蝃螮袛覿觌觝詆諦诋谛豴趆踶蹢軧迪递逓遞遰邸釱鉪鍉鏑镝阺隄靮鞮頔馰骶髢鬄鯳鸐","ruan":"㓴㮕㼱㽭䎡䓴䙇䞂䪭偄堧壖媆撋朊瑌瓀碝礝緛耎軟輭软阮","e":"㓵㔩㖾㗁㟧㠋㣂㦍㧖㩵㮙㷈㼂䄉䆓䋪䑥䑪䕏䖸䛖䝈䞩䣞䩹䫷䱮䳗䳘䳬俄偔僫匎卾厄吪呃呝咢咹噁噩囮垩堊堨堮妸妿姶娥娿婀屙屵岋峉峨峩崿廅恶悪惡愕戹扼搤搹擜枙櫮歞歺涐湂珴琧痾皒睋砈砐砨硆磀礘腭苊莪萼蕚蚅蛾蝁覨訛詻誐諤譌讍讹谔豟軛軶轭迗遌遏遻鄂鈋鈪鋨鍔鑩锇锷閼阨阸頋頞頟額顎颚额餓餩饿騀魤魥鰐鰪鱷鳄鵈鵝鵞鶚鹅鹗齃齶","qie":"㓶㗫㚗㛍㛗㤲㥦㹤㼤㾀㾜䟙䤿䦧且切匧厒妾怯悏惬愜挈朅洯淁穕窃竊笡箧篋籡緁聺苆藒蛪踥郄鍥鐑锲鯜","rui":"㓹㢻㪫㲊䂱䄲䅑䇤䌼䓲䬐叡壡婑枘桵橤汭瑞甤睿緌繠芮蕊蕋蕤蘂蘃蚋蜹銳鋭锐","jian":"㓺㔋㔓㡨㣤㦰㨴㨵㭴㯺㰄㳨㵎㶕䄯䅐䇟䉍䌑䌠䓸䔐䘋䚊䛓䟅䟰䤔䥜䧖䬻䭈䭠䮿䯡䵡䵤䶠䶢䶬件俭俴倹健僭儉兼冿减剑剣剪剱劍劎劒劔劗囏囝坚堅堿墹奸姦姧寋尖幵建弿彅徤惤戋戔戩戬拣挸捡揀揃搛撿擶旔暕枧柬栫梘检検椷椾楗榗樫橺檢櫼歼殱殲毽洊涧渐減湔湕溅漸澗濺瀐瀳瀸瀽煎熞熸牋牮犍猏玪珔瑊瑐监監睑睷瞷瞼硷碊碱磵礀礆礛笕笺筧简箋箭篯簡籛糋絸緘縑繝繭缄缣翦肩腱臶舰艦艰艱茧荐菅菺葌葥蒹蔪蕑蕳薦藆虃螹蠒袸裥襇襉襺見覵覸见詃諓諫謇謭譼譾谏谫豜豣賎賤贱趝趼践踐踺蹇轞釼鉴鋻鍳鍵鏩鐗鐧鐱鑑鑒鑬鑯鑳锏键間间鞬鞯韀韉餞餰饯馢鬋鰎鰹鲣鳒鳽鵳鶼鹣鹸鹻鹼麉","chong":"㓽㤝㧤㮔㳘㹐䂌䆔䆹䌬䖝䘪䝑䡴䳯充冲嘃宠寵崇崈徸忡憃憧揰摏沖浺漴爞珫緟罿翀舂艟茺虫蝩蟲衝褈蹖銃铳隀","deng":"㔁㲪䒭䔲䙞䠬䮴䳾凳噔墱嬁嶝戥朩櫈灯燈璒登瞪磴竳等簦艠覴豋蹬邓鄧鐙镫隥","jue":"㔃㔢㟲㤜㩱㭈㭾㰐㲄㵐㷾㸕㹟㻕䀗䁷䇶䏐䏣䐘䖼䘿䙠䝌䞵䞷䠇䡈䣤䦆䦼亅倔傕决刔劂勪匷厥噘嚼孒孓屩屫崛嶥弡彏憠憰戄抉挗捔掘撅撧攫斍桷橛橜欔欮殌氒決泬灍焳熦爑爝爴爵獗玃玦玨珏瑴疦瘚矍矡砄絕絶绝臄芵蕝蕨虳蚗蟨蟩覐覚覺觉觖觼訣譎诀谲貜赽趉趹蹶蹷蹻躩逫鈌鐍鐝钁镢駃鴂鴃鶌鷢龣","xiao":"㔅㕺㗛㚠㚣㤊㩋㪣㬵㮁㲖㵿㹲㺒䉰䊥䌃䎄䒕䒝䕧䟁䥵䨭䬘䴛侾俲傚効呺咲哓哮啸嘋嘐嘨嘯嘵嚣嚻囂婋孝宯宵小崤庨彇恷憢揱效敩斅斆晓暁曉枭枵校梟櫹歊歗殽毊洨消涍淆潇瀟灱灲焇熽猇獢痚痟皛皢硝硣穘窙笑筊筱筿箫篠簘簫綃绡翛肖膮萧萷蕭藃虈虓蟂蟏蟰蠨訤詨誟誵謏踃逍郩銷销霄驍骁髇髐魈鴞鴵鷍鸮","zan":"㔆㜺㟛㣅㳫䍼䐶䬤䭕儧儹兂咱噆寁揝撍攅攒攢昝暂暫桚濽灒瓉瓒瓚禶簪簮糌襸讃讚賛贊赞趱趲蹔鄼酂酇錾鏨鐕鐟饡","zhan":"㔊㜊㞡㟞㠭㣶㮵㺘㻵䁪䁴䆄䋎䎒䗃䘺䟋䡀䦓䩅䩆䩇䪌䱠䱳䱼䶨佔偡占噡嫸展崭嶃嶄嶘惉战戦戰搌斩斬旃旜枬栈栴桟棧榐橏毡氈氊沾湛琖盏盞瞻站粘綻绽菚薝蘸虥虦蛅覱詀詹譧譫讝谵趈輚輾轏辗邅醆閚霑颭飐飦饘驏驙魙鱣鳣鸇鹯黵龪","zou":"㔌㔿㵵㻓䠫奏揍棷棸楱箃緅菆諏诹走赱邹郰鄒鄹陬騶驺鯐鯫鲰黀齱齺龰","chua":"㔍䊬䫄䵵歘","fei":"㔗㥱㩌㫵㵒㹃䆏䈈䉬䑔䒈䕁䕠䚨䛍䠊䤵䨽䨾䩁䰁俷剕匪厞吠啡奜妃婓婔屝废廃廢悱扉斐昲暃曊朏杮棐榧櫠沸淝渄濷狒猆疿痱癈篚緋绯翡肥肺胇胐腓芾菲萉蕜蜚蜰蟦裶誹诽費费鐨镄陫霏靅非靟飛飝飞餥馡騑騛鯡鲱鼣","chu":"㔘㕏㕑㗙㙇㛀㡡㤕㾥䅳䇍䊰䎌䎝䐍䖏䙘䜴䝙䟞䟣䠂䠧䢺䦌亍俶傗储儊儲処出刍初厨嘼埱处媰岀幮廚怵憷拀搐摴敊斶杵椘楚楮榋樗橱橻檚櫉櫥欪歜滀滁濋犓珿琡璴畜矗础礎竌竐篨絀绌耡臅芻蒢蒭蓫蕏藸處蜍蟵褚触觸諔豖豠貙趎踀蹰躇躕鄐鉏鋤锄閦除雏雛鶵黜齣齭齼","ba":"㔜㞎㭭㶚㸭㺴㿬䃻䆉䇑䎬䎱䟦䩗䩻䮂䰾䳊䶕丷仈八叐叭吧哵坝坺垻墢壩夿妭岜峇巴巼弝扒把抜拔捌朳柭欛灞炦爸犮玐疤癹矲笆粑紦罢罷羓耙胈芭茇菝蚆覇詙豝跁跋軷釛釟鈀钯霸靶颰魃魞鮊鲃鲅鼥鿱","kuai":"㔞㙕㟴㧟㱮䈛䓒䭝䯤侩儈凷哙噲圦块塊墤巜廥快擓旝狯獪筷糩脍膾蒯郐鄶鱠鲙","xia":"㔠㗇㘡㙈㙤㰨㰰㰺㽠䖎䖖䘥䛅䠍䪗䫗丅下乤侠俠傄匣叚吓呷嚇圷夏夓峡峽懗敮暇柙梺炠烚煆狎狭狹珨瑕疜疨睱瞎硖硤碬磍祫筪縀縖罅翈舝舺蕸虲虾蝦谺赮轄辖遐鍜鎋鎼鏬閕閜陜陿霞颬騢魻鰕鶷黠","bie":"㔡㢼㿜䇷䋢䌘䏟䘷䠥䭱䳤別别彆徶憋瘪癟癿莂虌蛂蟞襒蹩鱉鳖鼈龞","bei":"㔨㗗㛝㣁㤳㫲㰆㶔㷶㸢㸬㸽㻗㽡㾱䋳䔒䟺䡶䥯䩀䰽俻倍偝偹備僃北卑呗唄备孛悖悲惫愂憊揹昁杯桮梖棓椑焙牬犕狈狽珼琲盃碑碚禙糒背苝蓓藣蛽被褙誖貝贝軰輩辈邶郥鄁鉳鋇鐾钡鞁鞴骳鵯鹎","heng":"㔰㶇䬖䬝䯒亨哼啈堼姮恆恒悙桁横橫涥烆珩胻脝蘅衡鑅鴴鵆鸻","gui":"㔳㧪㨳㪈㰪㲹㸵䁛䃽䅅䈐䌆䍯䐴䝿䞈䞨䠩䣀䤥䲅䳏亀佹刽刿劊劌匦匭匱厬圭垝妫姽媯嫢嬀宄嶡巂帰庋庪归恑摫撌攰攱昋晷朹柜桂桧椝椢槶槻槼檜櫃櫷歸湀猤珪瑰璝瓌癐癸皈瞡瞶硅祪禬窐筀簂簋胿膭茥蓕蛫螝蟡袿襘規规觤詭诡貴贵跪軌轨邽郌閨闺陒鞼騩鬶鬹鬼鮭鱖鱥鲑鳜龜龟","lou":"㔷㟺㡞㥪㪹㲎㺏䁖䄛䅹䝏䣚䫫䮫䱾偻僂剅喽嘍塿娄婁屚嵝嶁廔慺搂摟楼樓溇漊漏熡甊瘘瘺瘻瞜篓簍耧耬艛蒌蔞蝼螻謱軁遱鏤镂陋鞻髅髏","ti":"㔸㖒㗣㡗㣢㬱㯩䅠䌡䎮䏲䔶䖙䙗䚣䛱䢰䨑䪆䬫䬾䯜䱱䴘䶏䶑体倜偍剃剔厗啼嗁嚏嚔屉屜崹徲悌悐惕惖惿戻挮掦提揥擿替朑梯楴歒殢洟涕漽瑅瓋碮禵稊笹籊綈緹绨缇罤苐荑蕛薙蝭裼褅褆謕趧趯踢蹄蹏躰軆逖逷遆醍銻鍗锑題题騠骵體髰鬀鮧鮷鯷鳀鴺鵜鶗鶙鷈鷉鷤鹈","le":"㔹㖀㦡乐了仂叻忇扐楽樂氻泐玏砳竻簕艻阞韷餎饹鰳鳓","sun":"㔼㦏䁚䐣孙孫损損搎榫槂狲猻笋筍箰簨荪蓀蕵薞鎨隼飧飱鶽","xian":"㔾㘅㘋㛾㡉㡾㢺㦑㦓㧥㪇㫫㬎㬗㭠㭹㮭㯗㰊㰹㲔㳄㳭㵪㶍㷿㸝㺌㺤㽉㾾㿅㿌䁂䂅䃱䃸䄳䆎䉯䉳䊱䏹䐄䕔䗾䘆䙹䚚䜢䝨䢾䤼䥪䦘䦥䧋䧟䧮䨘䨷䩂䯭䯹䱤䲗䵇䵌䶟仙仚伭佡僊僩僲僴先冼县咞咸哯唌啣嘕垷壏奾妶姭娊娨娴娹婱嫌嫺嫻嬐孅宪尟尠屳岘峴崄嶮幰廯弦忺憪憲憸挦掀搟撊撏攇攕显晛暹杴枮橌櫶毨氙涀涎湺澖瀗灦烍燹狝猃献獫獮獻玁现珗現甉痫癇癎県睍瞯礥祆禒秈稴筅箲籼粯糮絃絤綫線縣繊纎纖纤线缐羡羨胘腺臔臽舷苋苮莧莶薟藓藖蘚蚬蚿蛝蜆衔衘褼襳誢誸諴譣豏賢贒贤赻跣跹蹮躚輱酰醎銑銛銜鋧錎鍁鍌鑦铦锨閑閒闲限陥险陷険險霰韅韯韱顕顯餡馅馦鮮鱻鲜鶱鷳鷴鷼鹇鹹麙麲鼸","que":"㕁㩁㰌㱋㱿㲉㴶㹱㾡䇎䍳䦬䧿䲵却卻埆塙墧崅悫愨慤搉榷炔燩琷瘸皵硞确碏確碻礐礭缺蒛趞闋闕阕阙雀鵲鹊","zhi":"㕄㗌㗧㘉㙷㛿㜱㜼㝂㡳㡶㣥㥀㨁㨖㩼㫑㮹㯄㲍㲛㴛㴯㸟㽻㿃䄺䅩䆈䇛䇧䉅䉜䎺䏯䐈䐭䑇䓋䓌䓜䓡䕌䘭䚦䚳䛗䝰䝷䞃䞠䟈䟡䡹䣽䤠䥍䦯䧴䩢䬹䭁䱃䱥䲀䳅䵂䵹之乿侄俧倁値值偫傂儨凪制劕劧卮厔只吱咫嗭址坁坧垁埴執墆墌夂妷姪娡嬂寘峙崻巵帋帙帜幟庢庤廌彘徏徔徝徵志忮怾恉慹憄懥懫戠执扺扻抧挃指挚掷搘搱摭摯擲擳支旘旨晊智枝枳柣栀栉桎梔梽植椥楖榰樴櫍櫛止殖汁汥汦沚治泜洔洷淔淽滍滞滯漐潌瀄炙熫犆狾猘瓆瓡畤疐疷疻痔痣直知砋礩祉祑祗祬禃禔秓秖秩秪秲秷稙稚稺穉窒筫紙紩絷綕緻縶織纸织置翐聀职職肢胑胝脂膣膱至致臸芖芝芷藢蘵蛭蜘螲蟙衹衼袟袠製襧覟觗觯觶訨誌豑豒豸貭質贄质贽趾跖跱踬踯蹠躑躓軄軹軽輊轵轾迣郅酯釞鉄銍鋕鑕铚锧阤阯陟隲隻雉馶馽駤騭騺驇骘鯯鳷鴙鴲鷙鸷黹鼅鿵","jia":"㕅㚙㪴㮖㹢㿓䀫䂟䑝䕒䕛䛟䩡䴥乫价伽佳假傢價加唊嘉圿埉夹夾婽嫁家岬幏徦忦恝戛戞扴抸拁斚斝架枷梜椵榎榢槚檟毠泇浃浹犌猳玾珈甲痂瘕稼笳糘耞胛腵茄荚莢葭蛱蛺袈裌豭貑賈贾跏跲迦郏郟鉀鉫鉿鋏鎵钾铗镓頬頰颊餄駕驾鴶鵊麚鿼","hu":"㕆㗅㦆㦌㧮㧾㨭㪶㫚㯛㳷㷤㸦㺀㺉㽇㾰䁫䇘䈸䉿䊀䊺䍓䎁䓤䕶䗂䚛䞱䠒䧼䨚䨼䩐䩴䪝䬍䭅䭌䭍䰧䴣䴯乎乕乥乯互俿冱冴匢匫呼唬唿喖嗀嘑嘝嚛囫垀壶壷壺婟媩嫭嫮寣岵帍幠弖弧忽怘怙恗惚戯戶户戸戽扈抇护搰摢斛昈昒曶枑楛楜槲槴歑汻沍沪泘浒淴湖滬滸滹瀫烀焀煳熩狐猢琥瑚瓠瓳祜笏箶簄粐糊絗綔縠胡膴芐苸萀葫蔛蔰虍虎虖虝蝴螜衚觳謼護軤轷鄠醐錿鍙鍸雐雽韄頀頶餬鬍魱鯱鰗鱯鳠鳸鵠鶘鶦鸌鹕鹱","la":"㕇㡴㻋㻝䂰䃳䏀䓥䗶䱨䱫䶛剌啦喇嚹垃拉揦揧搚攋旯柆楋溂爉瓎瘌砬磖翋腊臈臘菈藞蜡蝋蝲蠟辢辣邋鑞镴鞡鬎鯻","ke":"㕉㕎㝓㞹㤩㪙㪼㵣㸯䆟䈖䌀䐦䙐䶗克刻勀勊匼可嗑坷堁壳娔客尅岢嵑嵙嶱恪愙揢搕敤柯棵榼樖殼氪渇渴溘炣牁犐珂疴瞌砢碦磕礊礚科稞窠緙缂翗胢艐苛萪薖蝌課课趷軻轲醘鈳钶锞顆颏颗騍骒髁","ai":"㕌㗒㘷㝶㢊㤅㦈㱯㶼㾢㿄䀳䅬䑂䔽䝽䠹䨠䶣伌僾凒叆哀哎唉啀嗌嗳嘊噯埃塧壒娭娾嫒嬡愛懓懝挨捱敱敳昹暧曖欸毐溰溾濭爱瑷璦癌皑皚皧瞹矮砹硋碍礙艾蔼薆藹譪譺躷銰鎄鑀锿閡隘霭靄靉餲馤騃鱫鴱","wei":"㕒㖐㙎㙔㙗㛱㞇㞑㟪㠕㣦㣲㥜㦣㨊㬙㭏㮃㱬㷉䃬䇻䈧䉠䊊䋿䍴䍷䑊䔺䗽䘙䙟䙿䜅䜜䝐䞔䡺䥩䦱䧦䪋䪘䫋䬑䬿䭳䮹䲁䴧䵋䵳为亹伟伪位偉偎偽僞儰卫危厃叞味唯喂喡喴囗围圍圩墛壝委威娓媁媙媦寪尉尾屗峗峞崣嵔嵬嶶巍帏帷幃廆徫微惟愄愇慰懀捤揋揻撱斖暐未桅梶椲椳楲欈沩洈洧浘涠渨渭湋溈溦潍潙潿濰濻瀢炜為烓煀煒煟煨熭燰爲犚犩猥猬玮琟瑋璏畏痏痿癓硙碨磈磑維緭緯縅纬维罻胃腲艉芛苇苿荱菋萎葦葨葳蒍蓶蔚蔿薇薳藯蘶蜲蜼蝛蝟螱衛衞褽覣覹詴諉謂讆讏诿谓踓躗躛軎轊违逶違鄬醀鍏鍡鏏闈闱隇隈隗霨霺韋韑韙韡韦韪頠颹餧餵饖骩骪骫魏鮇鮠鮪鰃鰄鲔鳂鳚","huan":"㕕㡲㣪㪱㬇㬊㵹㶎㹕㹖㼫㿪䀓䆠䈠䍺䒛䝠䠉䥧䦡䭴䯘䴉䴋䴟唤喚喛嚾圜奂奐嬛宦寏寰峘嵈幻患愌懽换換擐攌桓梙槵欢歓歡洹浣涣渙漶澣澴烉焕煥犿狟獾环瑍環瓛痪瘓睆糫絙綄緩繯缓缳羦肒荁萈萑藧讙豢豲貆貛轘逭郇酄鉮鍰鐶锾镮闤阛雈驩鬟鯇鯶鰀鲩鴅鵍鹮","shua":"㕞刷唰耍誜","shuang":"㕠㦼䉶䌮䔪䗮䝄䫪双塽孀孇慡樉欆漺灀爽礵縔艭鏯雙霜騻驦骦鷞鸘鹴","he":"㕡㗿㥺㪃㪉㬞㭱㮝㮫㰤㵑㷎㹇㿣㿥䃒䅂䏜䒩䕣䚂䞦䢔䫘䮤䳽䶅䶎何佫劾合呵咊和哬啝喝嗃嗬垎壑姀寉峆惒抲敆曷柇核楁欱毼河涸渮澕焃煂熆熇燺爀狢癋皬盇盉盍盒碋礉禾秴穒篕籺粭紇纥翮翯荷菏萂蚵螛蠚袔褐覈訶訸詥謞诃貈賀贺赫郃鉌鑉闔阂阖隺靍靎靏鞨頜颌饸魺鲄鶡鶮鶴鸖鹖鹤麧齕龁龢","gai":"㕢㧉㮣㱾䀭䏗䐩䪱䬵丐乢侅匃匄垓姟峐忋戤摡改晐杚概槩槪溉漑瓂畡盖祴絠絯荄葢蓋該该豥賅賌赅郂鈣钙阣陔隑","yan":"㕣㖶㗴㘖㘙㚧㛪㝚㢂㢛㤿㦔㫃㫟㬫㭺㮒㰽㳂㶄㷔㷳㷼㸶㺂㿕㿼䀋䀽䁙䂩䂴䄋䅧䇾䉷䊙䌪䍾䎦䑍䓂䖗䗎䗡䗺䛳䜩䞁䞛䢥䢭䣍䤷䦲䨄䫡䲓䳛䳡䳺䴏䶫䶮严乵俨偃偐偣傿儼兖兗剦匽厌厣厭厳厴咽唁啱喭噞嚥嚴堰塩墕壛壧夵奄妍妟姲姸娫娮嫣嬊嬮嬿孍宴岩崦嵃嵒嵓嶖巌巖巗巘巚延弇彥彦恹愝懕懨戭扊抁掞掩揅揜敥昖晏暥曕曣曮棪椻椼楌樮檐檿櫩欕沇沿淊淹渰渷湮溎滟演漹灎灔灧灩炎烟烻焉焑焔焰焱煙熖燄燕爓牪狿猒珚琂琰甗盐眼研砚硏硯硽碞礹筵篶簷綖縯罨胭腌臙艳艶艷芫莚菸萒葕蔅虤蜒蝘衍裺褗覎觃觾言訁訮詽諺讌讞讠谚谳豓豔贋贗赝躽軅遃郔郾鄢酀酓酽醃醶醼釅閆閹閻闫阉阎阏隁隒雁顏顔顩颜餍饜騐験騴驗驠验鬳魇魘鰋鳫鴈鴳鶠鷃鷰鹽麣黡黤黫黬黭黶鼴鼹齞齴龑","fan":"㕨㛯㠶㤆㴀㶗㸋㺕㼝㽹䀀䀟䉊䉒䊩䋣䋦䌓䐪䒦䕰䛀䡊䣲䪛䪤䫶䭵䮳仮凡凢凣勫匥反噃墦奿婏嬎嬏帆幡忛憣払旙旛杋柉梵棥樊橎氾汎泛渢滼瀪瀿烦煩燔犯璠畈番盕矾礬笲笵範籓籵緐繁繙羳翻膰舤舧范薠藩蘩蠜襎訉販贩蹯軓軬轓返釩鐇鐢钒颿飜飯飰饭鱕鷭","pang":"㕩㥬㫄䅭䏺䒍䠙䨦乓厐嗙嫎庞彷徬旁沗滂炐耪肨胖胮膖舽螃覫逄雱霶鳑龎龐","ne":"㕯䅞䎪䭆呢抐疒眲訥讷","xue":"㕰㖸㗾㞽㰒㶅㻡㿱䆝䆷䋉䎀䒸䛎䤕䦑䨮䫼䬂䭥䱑乴削吷噱坹壆学學岤峃嶨斈桖樰泶澩瀥燢狘疶穴膤艝茓蒆薛血袕觷謔谑趐踅轌辥辪雤雪靴鞾鱈鳕鷽鸴","chen":"㕴㥲㧱㫳㴴㽸䀼䆣䐜䑣䒞䜟䞋䟢䠳䢅䢈䢻䣅䤟䫈䫖儭嗔嚫塵墋夦宸尘忱愖抻捵揨敐晨曟梣榇樄櫬沉煁琛疢瘎瞋硶碜磣綝縝臣茞莀莐蔯薼螴衬襯訦諃諶謓讖谌谶賝贂趁趂趻踸軙辰迧郴醦鈂鍖陈陳霃鷐麎齓齔龀","guo":"㕵㗻㳀㳡㶁㿆䂸䆐䙨䬎䴹呙咼啯嘓囯囶囻国圀國埚堝墎崞帼幗彉彍惈慖果椁槨淉漍濄猓瘑粿綶聒聝腘膕菓蔮虢蜾蝈蟈裹褁輠过過郭鈛錁鍋鐹锅餜馃馘","n":"㕶","fa":"㕹㘺㛲䂲䇅䣹乏伐佱傠发垡姂彂栰橃沷法浌灋珐琺疺発發瞂砝笩筏罚罰罸茷蕟藅醱鍅閥阀髪髮","pou":"㕻㧵㰴䬌䯽䳝剖咅哣娝婄抔抙捊掊犃箁裒錇","hou":"㖃㗋㤧㫗㬋㮢㸸㺅䂉䗔䙈䞀䞧䪷䫛䳧侯候厚后吼喉垕堠帿後洉犼猴瘊睺矦篌糇翭翵葔豞逅郈鄇鍭餱骺鮜鯸鱟鲎鲘齁","qu":"㖆㘗㜹㠊㣄㧁㫢㭕㯫㰦㲘㸖㻃䁦䂂䆽䈌䋧䒧䒼䓚䓛䖦䝣䞤䟊䠐䢗䧢䵶䶚伹佉佢刞劬匤区區厺去取呿唟坥娶屈岖岨岴嶇忂憈戵抾敺斪曲朐欋氍浀淭渠灈璖璩癯瞿磲祛竘竬筁籧粬紶絇翑耝胊胠臞菃葋蕖蘧蛆蛐蝺螶蟝蠷蠼衐衢袪覰覷覻觑詓詘誳诎趋趣趨躣躯軀軥迲鑺镼閴闃阒阹駆駈驅驱髷魼鰸鱋鴝鸜鸲麮麯麴麹黢鼁鼩齲龋","xun":"㖊㜄㡄㢲㨚㰬㵌㽦䋸䖲䗼䘩䙉䛜䞊䠝䭀䵫伨侚偱勋勛勲勳卂噀噚嚑坃埙塤壎壦奞寻尋峋巡巺巽廵徇循恂愻揗攳旬曛杊栒桪樳殉殾毥汛洵浔潠潯灥焄熏燅燖燻爋狥獯珣璕畃矄稄紃纁臐荀荨蔒蕈薫薰蘍蟳訊訓訙詢训讯询賐迅迿逊遜鄩醺鑂顨馴駨驯鱏鱘鲟","nie":"㖏㖕㖖㘝㘨㘿㙞㚔㜸㡪㩶㮆㴪㸎䂼䄒䇣䌜䌰䡾䯀䯅䯵䳖啮喦嗫噛嚙囁囓圼孼孽嵲嶭巕帇惗捏揑摰敜枿槷櫱涅湼痆篞籋糱糵聂聶臬臲苶菍蘖蠥讘踂踗踙蹑躡錜鎳鑈鑷钀镊镍闑陧隉顳颞齧","hong":"㖓㗢㢬㬴㶹䀧䃔䆖䆪䉺䎕䞑䡌䡏䧆䨎䩑䪦䫹䫺䲨仜叿吰吽呍哄唝嗊嚝垬妅娂宏宖弘彋揈撔晎汯泓洪浤渱渹潂澋澒灴烘焢玒玜硔硡竑竤粠紅紘紭綋红纮翃翝耾苰荭葒葓蕻薨虹訇訌讧谹谼谾軣輷轟轰鈜鉷銾鋐鍧閎閧闀闂闳霐霟鞃鬨魟鴻鸿黉黌","tun":"㖔㧷㩔㬿㹠㼊吞呑啍噋坉屯忳旽暾朜氽涒焞畽臀臋芚豘豚軘霕飩饨魨鲀黗","wai":"㖞㗏䠿䴜䶐喎外夞崴歪竵顡","shou":"㖟㝊㥅㧃䛵䭭兽収受售垨壽夀守寿手扌授收涭狩獣獸痩瘦綬绶膄艏鏉首龵","ye":"㖡㗼㙒㡋㥷㩎㪑㱉㱌㸣䁆䈎䊦䎨䓉䢡䤳䤶䥟䥡䥺䧨䭇䭎䭟䱒䲜业也亪亱倻僷冶叶吔啘嘢噎嚈埜墷壄夜嶪嶫抴捓捙掖揶擛擨擪擫晔暍曄曅曗曳曵枼枽椰業歋殗洂液漜潱澲烨燁爗爷爺璍皣瞱瞸礏耶腋葉蠮謁谒邺鄓鄴野釾鋣鍱鎁鎑鐷铘靥靨頁页餣饁馌驜鵺鸈","ju":"㖩㘌㘲㜘㞐㞫㠪㡹㥌㨿㩀㩴㪺㬬㮂㹼㽤䀠䃊䄔䅓䅕䈮䋰䎤䏱䕮䗇䛯䜯䝻䡞䢸䢹䣰䤎䪕䪶䰬䱟䱡䳔䴗䵕䶙举乬侷俱倨倶僪具冣凥剧劇勮匊句咀啹埧埾壉姖娵婅婮寠局居屦屨岠崌巈巨巪弆怇怐怚惧愳懅懼抅拒拘拠挙挶据掬據擧昛梮椇椈椐榉榘橘檋櫸欅歫毩毱沮泃泦洰涺淗湨澽炬烥焗爠犋犑狊狙琚疽痀眗矩砠秬窭窶筥簴粔粷罝耟聚聥腒舉艍苣苴莒菊蒟蘜虡蚷蜛袓裾襷詎諊讵豦貗趄趜跔跙距跼踘踞踽蹫躆躹輂遽邭郹醵鉅鋦鋸鐻钜锔锯閰陱雎鞠鞫颶飓駏駒駶驧驹鮈鮔鴡鵙鵴鶋鶪鼰鼳齟龃","ling":"㖫㡵㥄㦭㪮㬡㯪㱥㲆㸳㻏㾉䄥䈊䉁䉖䉹䌢䍅䔖䕘䖅䙥䚖䠲䡼䡿䧙䨩䯍䰱䴇䴒䴫令伶凌刢另呤囹坽夌姈婈孁岭岺嶺彾掕昤朎柃棂櫺欞泠淩澪瀮灵炩燯爧狑玲琌瓴皊砱祾秢竛笭紷綾绫羚翎聆舲苓菱蓤蔆蕶蘦蛉衑袊裬詅跉軨酃醽鈴錂铃閝阾陵零霊霗霛霝靈領领駖魿鯪鲮鴒鸰鹷麢齡齢龄龗","lun":"㖮㷍䈁䑳仑伦侖倫囵圇埨婨崘崙惀抡掄棆沦淪溣碖磮稐綸纶耣腀菕蜦論论踚輪轮錀陯鯩","ge":"㖵㗆㠷㤎㦴㭘㵧㷴䈓䐙䔅䗘䘁䛿䧄䨣䪂䪺䫦个仡佮個割匌各呄咯哥哿嗝嗰圪塥彁愅戈戓戨挌搁搿擱敋格槅櫊歌滆滒牫牱犵獦疙硌箇肐胳膈臵舸茖葛虼蛒袼裓觡諽謌輵轕鉻鎶铬镉閣閤阁隔革鞈鞷韐韚騔骼鬲鮯鴐鴚鴿鸽鿔","pen":"㖹呠喯喷噴歕湓瓫盆翸葐","chun":"㖺㝄㝇㵮㸪㿤䏛䐏䓐䔚䞐䞺䡅䣨䣩䥎䦮䫃䮞䲠偆唇堾媋惷旾春暙杶椿槆橁櫄浱淳湻滣漘犉瑃睶箺純纯脣莼萅萶蒓蓴蝽蠢賰輴醇醕錞陙鯙鰆鶉鶞鹑","niu":"㖻㺲䂇䋴䏔䒜妞忸扭汼炄牛牜狃紐纽莥鈕钮靵","duo":"㖼㙍㙐㛆㛊㣞㥩㻔㻧䅜䐾䑨䒳䙃䙤䠤䤪䤻䩔䫂䯬䲊亸凙刴剁剟剫咄哆哚喥嚉嚲垛垜埵堕墮墯多夛夺奪奲尮崜嶞惰憜挅挆掇敓敚敠敪朵朶柮桗椯毲畓痥綞缍舵裰趓跢跥跺踱躱躲軃鈬鐸铎陊陏飿饳鮵鵽","ze":"㖽㟙㣱㳁㳻㺓䇥䕉䕪䯔䰹䶦仄伬则則唶啧嘖夨嫧崱帻幘庂択择捑擇昃昗樍歵汄沢泎泽溭澤皟瞔矠礋笮箦簀舴蔶蠌襗諎謮責賾责赜迮鸅齚齰","sheng":"㗂㮐㱡㼳㾪䁞䚇䞉䪿䱆䲼䴤偗剩剰勝升呏圣墭声嵊憴斘昇晠曻枡栍榺橳殅泩渻湦焺牲狌珄琞生甥盛省眚竔笙縄繩绳聖聲胜苼蕂譝貹賸鉎鍟阩陞陹鵿鼪","wen":"㗃㝧㡈㬈㼔䎹䎽䐇䘇䰚刎匁吻呚呡問塭妏彣忟抆揾搵文昷桽榅榲殟汶渂温溫炆玟珳瑥璺瘒瘟稳穏穩紊紋纹聞肳脗芠莬蕰蚉蚊螡蟁豱輼轀辒鎾閺閿闅闦问闻阌雯鞰顐饂馼駇魰鰛鰮鳁鳼鴍鼤","ku":"㗄㠸㩿㪂㱠㵠䂗䇢䉐䔯䧊䯇䵈俈刳哭喾嚳圐堀崫库庫廤扝枯桍焅狜瘔矻秙窟絝绔苦袴裤褲趶跍郀酷骷鮬","zhui":"㗓㚝㩾㮅㾽䄌䨨䶆坠墜娷惴桘椎沝甀畷硾礈笍綴縋缀缒膇諈贅赘轛追醊錐錣鑆锥隹餟騅骓鵻","gou":"㗕㝅㝤㡚㨌㺃㽛䃓䑦䝭䬲佝冓勾坸垢够夠姤媾岣彀搆撀构枸構沟溝煹狗玽笱篝簼緱缑耇耈耉芶苟茩蚼袧褠覯觏訽詬诟豿購购遘鈎鉤钩雊鞲韝","bo":"㗘㝿㞈㟑㩧㩭㪍㬍㬧㴾㶿㹀㼎㼟㼣䂍䃗䊿䌟䍸䑈䗚䙏䝛䞳䟛䢌䢪䥬䪇䪬䬪䭦䭯䮀䯋䰊䳁䵗䶈亳仢伯侼僠僰剝剥勃博卜哱啵嚗孹嶓帗帛愽懪拨挬搏撥播擘檗欂波浡淿渤溊煿牔犦犻狛猼玻瓝瓟癶癷盋砵碆礡礴秡箔箥簙簸糪紴缽肑胉脖膊舶艊苩菠萡葧蔔蕃蘗袚袯袰袹襏襮譒豰跛踣蹳郣鈸鉑鉢鋍鎛鑮钵钹铂镈餑餺饽馎馛馞駁駮驋驳髆髉鮁鱍鲌鵓鹁","xiu":"㗜㱗㱙㳜㵻㹋㾋䏫䐰䗛䡭休俢修咻嗅岫峀庥朽樇溴滫潃烋烌珛琇璓秀糔綇繍繡绣羞脙脩臹苬螑袖褎褏貅銝銹鎀鏅鏥鏽锈飍饈馐髤髹鮴鱃鵂鸺齅","cu":"㗤䃚䙯䛤䟟䠞䢐䣯䥄䥘促噈媨徂憱殂猝瘄瘯簇粗縬脨蔟觕誎趗踧蹙蹴蹵醋顣麁麄麤鼀","kuo":"㗥㾧䟯䦢䯺廓懖扩拡括挄擴桰濶筈萿葀蛞闊阔霩鞟鞹韕頢髺鬠","lao":"㗦㞠㟉㟹㧯㨓㺐䃕䇭䕩䜎䝁䝤䲏䳓䵏佬僗劳労勞咾哰唠嗠嘮姥嫪崂嶗恅憥憦捞撈朥栳橯浶涝澇烙牢狫珯痨癆硓磱窂簩粩老耂耢耮荖蛯蟧躼軂轑酪醪銠鐒铑铹顟髝鮱鿲","zha":"㗬㡸㦋㪥㱜㳐㴙㷢㾴䃎䄍䆛䋾䐒䕢䖳䛽䥷䮜䮢䱹䵙䶥乍偧劄厏吒咤哳喳奓宱扎抯拃挓揸搩搾摣札柞柤査栅楂榨樝渣溠灹炸煠牐甴痄皶皻眨砟箚耫苲蚱蚻觰詐譇譗诈踷醡鍘铡閘闸霅鮓鮺鲊鲝齄齇","cong":"㗰㜡㞱㥖㼻䈡䉘䐋䐫䓗䕺䗓䡯䢨䳷丛从匆叢囪囱婃孮従徖從忩怱悤悰慒憁暰枞棇樅樬樷欉淙漎漗潀潨灇焧熜爜琮瑽璁瞛篵緫繱聡聦聪聰苁茐葱蓯蔥藂蟌誴謥賨賩鍯鏦騘驄骢","po":"㗶㛘㧊㨇㩯䄸䇚䍨䎅䞟䣪䣮䥽䨰䪖䪙䯙叵嘙坡婆尀岥岶敀昢桲櫇泊泼洦溌潑烞珀皤破砶笸粕蒪蔢謈迫鄱酦醗釙鉕鏺钋钷頗颇駊魄","sai":"㗷㘔㩙䈢䚡䰄僿嗮嘥噻塞愢揌毢毸簺腮賽赛顋鰓鳃","leng":"㘄䉄䬋䮚倰冷堎塄崚愣棱楞睖碐稜薐踜輘","rong":"㘇㝐㣑㭜㲓㲝㲨㺎㼸䇀䇯䈶䘬䠜䡆䡥䢇䤊䩸傇冗坈媶嫆嬫宂容峵嵘嵤嶸巆戎搈搑曧栄榕榮榵毧氄溶瀜烿熔爃狨瑢穁穃絨縙绒羢肜茙茸荣蓉蝾融螎蠑褣軵鎔镕駥髶","pao":"㘐㚿㯡㯱㲏䩝䫽䶌刨匏咆垉奅庖抛拋泡炮炰爮狍疱皰砲礟礮脬萢袍褜跑軳鞄麃麅麭","kan":"㘛㙳䀍䖔䘓䳚侃偘冚刊勘坎埳堪塪墈崁嵁惂戡栞槛檻欿歁看瞰矙砍磡竷莰衎輡轗闞阚顑龕龛","weng":"㘢㜲㮬㹙㺋䈵䐥䩺䱵勜嗡塕奣嵡攚暡滃瓮甕瞈罋翁聬蓊蕹螉鎓鶲鹟齆","wan":"㘤㜶㝴㸘㽜㿸䅋䑱䖤䗕䘎䘼䛃䛷䝹䩊䯈䯛䳃万丸倇刓剜卍卐唍埦塆壪婉婠完宛岏帵弯彎忨惋抏挽捖捥晚晥晩晼杤梚椀汍湾潫澫灣烷玩琓琬畹皖盌睕瞣碗笂紈綩綰纨绾翫脕脘腕芄菀萖萬薍蜿蟃豌貦贃贎踠輐輓鋄鋔錽鎫頑顽","hao":"㘪㙱㚪㝀㞻㠙㩝㬔㬶䒵䚽䝞䝥䧚䧫䪽䯫傐儫号哠嗥嘷噑嚆嚎壕好恏悎昊昦晧暤暭曍椃毜毫浩淏滈澔濠灏灝獆獋獔皓皜皞皡皥秏竓籇耗聕茠蒿薃薅薧號蚝蠔諕譹豪貉郝鄗鎬顥颢鰝","jing":"㘫㢣㣏㬌䔔䜘䝼䪫䴖䵞丼井京亰俓倞傹儆兢净凈刭剄坓坕坙境妌婙婛婧宑巠幜弪弳径徑惊憬憼敬旌旍景晶暻曔桱梷橸汫汬泾浄涇淨瀞燝猄獍璄璟璥痉痙睛秔稉穽竞竟竧竫競竸粳精経經经聙肼胫脛腈茎荆荊莖菁葏蟼誩警踁迳逕鏡镜阱靓靖静靚靜頚頸颈驚鯨鲸鵛鶁鶄麖麠鼱","tan":"㘱㛶㨏㫜㲜㲭㳩㴂㵅㷋㽎㽑䃪䆱䉡䊤䏙䐺䑙䕊䗊䜖䞡䦔倓傝僋叹嗿嘆坍坛坦埮墰墵壇壜婒忐怹惔憛憳憻探摊擹攤昙暺曇榃檀歎毯湠滩潭灘炭燂璮痑痰瘫癱碳磹罈罎舑舕菼藫袒襢覃談譚譠谈谭貚貪賧贪郯醈醓醰鉭錟钽锬顃餤","bu":"㘵㙛㚴㨐㳍㻉㾟䀯䊇䋠䍌䏽䑰䒀䝵䪁䪔䬏䴺不佈勏卟吥咘哺喸埔埗埠峬布庯廍怖悑抪捕捗晡柨步歨歩瓿篰簿荹蔀补補誧踄轐逋部郶醭鈈鈽钚钸餔餢鳪鵏鸔鿻","zang":"㘸㮜匨塟奘弉牂羘脏臓臟臧葬蔵賍賘贓贜赃銺駔驵髒","mei":"㙁㭑㺳䀛䆀䉋䊈䍙䓺䜸䤂䰨䰪䵢凂呅坆堳塺妹娒媄媒媚媺嬍寐嵄嵋徾抺挴攗旀昧枚栂梅楣楳槑毎每沒没沬浼渼湄湈煝煤燘猸玫珻瑂痗眉眛睂睸矀祙禖穈篃美脄脢腜苺莓葿蘪蝞袂跊躾郿酶鋂鎂鎇镁镅霉韎鬽魅鶥鹛黣黴","dui":"㙂㟋㠚㨃㬣㳔䂙䇏䜃䨴䨺䬈䭔䯟兊兌兑垖堆塠对対對嵟怼憝憞懟濧瀩痽碓磓祋綐薱襨譈譵鐓鐜队陮隊頧鴭","bang":"㙃㨍㭋㮄㿶䂜䎧䖫䧛䩷䰷傍垹塝帮幇幚幫捠搒梆棒榜浜牓玤磅稖綁縍绑膀艕蒡蚌蜯謗谤邦邫鎊镑鞤髈","bao":"㙅㙸㫧㲒㵡㻄㿺䈏䎂䤖䥤䨌䨔䪨䭋䳈䳰䴐佨保儤勹勽包堡堢報媬嫑孢宝宲寚寳寶忁怉报抱暴曓枹煲爆珤窇笣緥胞苞菢葆蕔薄藵虣蚫袌褒褓襃豹賲趵鉋鑤铇闁雹靌靤飹飽饱駂骲髱鮑鲍鳵鴇鸨齙龅","chang":"㙊㦂㫤䅛䗅䗉䠆䩨䮖䯴䱽䲝仧仩伥倀倡偿僘償兏厂厰唱嘗嚐场場塲娼嫦尝常廠徜怅悵惝敞昌昶晿暢椙氅淐焻猖琩瑒瑺瓺甞畅畼肠腸膓苌菖萇蟐裮誯鋹鋿錩鏛锠镸閶阊韔鬯鯧鱨鲳鲿鼚","zong":"㙡㚇㢔㣭㨑㯶㷓㹅䁓䈦䍟䑸䗥䙕䝋䰌倊倧偬傯堫宗嵏嵕嵸总惣惾愡捴揔搃摠昮朡棕椶潈熧燪猔猣疭瘲碂磫稯粽糉糭綜緃総緵縂縦縱總纵综翪腙葼蓗蝬豵踨踪蹤錝鍐鏓鑁騌騣骔鬃鬉鬷鯮鯼","zhang":"㙣㽴䛫丈仉仗傽墇嫜嶂帐帳幛幥张張彰慞扙掌暲杖樟涨涱漲漳獐璋痮瘬瘴瞕礃章粀粻胀脹蔁蟑賬账遧鄣鏱長长障餦騿鱆麞","gun":"㙥㨰㯻䃂䎾䜇䵪丨惃棍滚滾璭睔睴磙緄绲蓘蔉衮袞謴輥辊鮌鯀鲧","liao":"㙩㝋㡻㵳㶫䄦䉼䎆䑠䒿䜍䜮䢧䨅䩍僚叾嘹嫽寥寮尞尥尦屪嵺嶚嶛廖廫憀憭撂撩敹料暸曢橑漻潦炓燎爎爒獠璙疗療瞭窷竂簝繚缭聊膋膫蓼藔蟟豂賿蹘蹽辽遼鄝釕鐐钌镣镽飉髎鷯鹩","da":"㙮㜓㟷㩉㾑㿯㿴䃮䌋䐛䪚䵣亣剳匒呾咑哒嗒噠垯墶大妲怛打搭撘汏沓溚炟燵畗畣瘩眔笚笪答繨羍耷荅荙薘蟽褡詚跶躂达迏迖迚逹達鎉鎝鐽靼鞑韃龖龘","chan":"㙴㙻㚲㢆㢟㤐㦃㬄㯆㰫㶣㸥㹌㹽㺗㺥䀡䂁䊲䐮䑎䜛䠨䡲䣑䤘䤫䥀䧯䩶䪜䫮䱿䴼䵐丳产僝儃儳冁刬剗剷劖啴嘽嚵囅壥婵嬋孱嵼巉幝幨廛忏懴懺掺搀摌摲攙斺旵梴棎欃毚浐湹滻潹潺澶瀍瀺灛煘燀獑產産硟磛禅禪簅緾繟纏纒缠羼艬蒇蕆蝉蟬蟾裧襜覘觇誗諂譂讇讒谄谗躔辴辿鄽酁鉆鋋鋓鏟鑱铲镡镵閳闡阐韂顫颤饞馋骣","meng":"㙹㜴㝱㠓㩚䀄䁅䇇䉚䏵䑃䑅䒐䓝䗈䙦䙩䟥䠢䤓䥂䥰䰒䲛䴌䴿䵆儚冡勐夢夣孟幪懜懞懵掹擝曚朦梦橗檬氋溕濛猛獴瓾甍甿盟瞢矇矒礞艋艨莔萌蒙蕄蘉虻蜢蝱蠓鄳鄸錳锰霥霿靀顭饛鯍鯭鸏鹲鼆","qiao":"㚁㚽㝯㡑㢗㤍㴥䀉䂪䂭䃝䆻䇌䎗䩌䫞䯨䱁䲾䵲乔侨俏僑僺劁喬嘺墝墽嫶峭嵪巧帩幧悄愀憔撬撽敲桥槗樵橇橋殻毃燆犞癄瞧硗硚磽礄窍竅繑缲翘翹荍荞菬蕎藮誚譙诮谯趫趬跷踍蹺躈郻鄡鄥釥鍫鍬鐈鐰锹陗鞒鞘鞩鞽韒頝顦骹髚髜","nang":"㚂㶞䁸乪儾嚢囊囔擃攮曩欜灢蠰譨饢馕鬞齉","yun":"㚃㚺㛣㜏㞌㟦㩈䆬䇖䉙䚋䞫䢵䤞䨶䩵䪳䲰云伝傊允勻匀喗囩夽奫妘孕恽惲愠愪慍抎抣昀晕暈枟橒殒殞氲氳沄涢溳澐煴熅熉熨狁畇眃磒秐筠筼篔紜緷緼縕縜繧纭缊耘耺腪芸荺蒀蒕蒷蕓蕴薀藴蘊蝹褞賱贇赟运運郓郧鄆鄖酝醖醞鈗鋆阭陨隕雲霣韗韞韫韵韻頵餫馧馻齫齳","kai":"㚊㪡䁗䒓䡷䤤凯凱剀剴勓嘅垲塏奒嵦开忾恺愒愷愾慨揩暟楷欬炌炏烗蒈輆鍇鎎鎧鐦铠锎锴開闓闿颽","gao":"㚏㚖㤒㵆㾸䆁䓘勂吿告夰峼搞暠杲槀槁槔槹橰檺櫜滜皋皐睾祮祰禞稁稾稿筶篙糕縞缟羔羙膏臯菒藁藳誥诰郜鋯锆镐韟餻高髙鷎鷱鼛","tao":"㚐㣠㫦㹗䀞䄻䈱䑬䚯䛌䛬䤾䬞䵚匋咷啕夲套嫍幍弢慆掏搯桃梼槄檮洮涛淘滔濤焘瑫祹絛綯縚縧绦绹萄蜪裪討詜謟讨轁迯逃醄鋾錭陶鞀鞉鞱韜韬飸饀饕駣騊鼗","shan":"㚒㡎㣌㣣㨛㪎㪨㰑㴸㶒㺑䀐䄠䘰䚲䠾䡪䥇䦂䦅䱇䱉䴮傓僐删刪剡剼善嘇圸埏墠墡姍姗嬗山嶦幓彡扇挻搧擅敾晱杉柵椫樿檆歚汕潬潸澘灗炶煔煽熌狦珊疝痁睒磰笘縿繕缮羴羶脠膳膻舢芟苫蟮蟺衫覢訕謆譱讪贍赡赸跚軕邖鄯釤銏鐥钐閃閊闪陕陝饍騸骟鯅鱓鱔鳝鿃","lai":"㚓㥎㸊䂾䄤䅘䋱䓶䚅䠭䧒䲚來俫倈唻婡崃崍庲徕徠来梾棶櫴涞淶濑瀨瀬猍琜癞癩睐睞筙箂籁籟莱萊藾襰賚賴赉赖逨郲錸铼頼顂騋鯠鵣鶆麳","ban":"㚘㪵䃑䈲䉽䬳伴办半坂坢姅岅怑扮扳拌搬攽斑斒昄板柈湴版班瓣瓪瘢癍秚粄絆绊舨般蝂螁螌褩辦辬鈑鉡钣闆阪靽頒颁魬鳻","kong":"㚚㤟㲁㸜䅝倥埪孔崆恐悾控涳硿空箜躻錓鞚鵼","chuo":"㚟㪬㲋䋘䓎嚽娕娖婥惙戳擉歠涰磭綽繛绰腏趠踔輟辍辵辶逴酫鑡齪龊","nu":"㚢㵖䖡䘐䚼䶊伮傉努女奴孥弩怒恧搙朒沑砮笯籹胬衂衄釹钕駑驽","pei":"㚰㟝㤄㧩㯁㳈㾦䊃䣙䫊伂佩俖呸培姵嶏帔怌斾旆柸毰沛浿珮肧胚蓜衃裴裵賠赔轡辔配醅锫阫陪霈馷駍","peng":"㛁㠮㥊㧸㱶㼞䄘䍬䡫䥋䦕䰃䴶倗剻匉嘭堋塳弸彭怦恲憉抨挷捧掽朋梈棚椖椪槰樥淎淜漰澎烹熢皏砰硑硼碰磞稝竼篣篷纄膨芃莑蓬蘕蟚蟛踫軯輣錋鑝閛韸韼騯髼鬅鬔鵬鹏","sou":"㛐㟬䈭䈹䉤䏂䐹䑹䗏䤹䩳䬒䮟䱸傁凁叜叟嗖嗽嗾廀廋捜搜摉摗擞擻櫢溲獀瘶瞍籔艘蒐蓃薮藪螋鄋醙鎪锼颼颾飕餿馊騪","can":"㛑㜗㣓㥇㦧㨻㱚㻮㽩㿊䅟䉔䏼䗝䗞䘉䙁䛹䝳䟃䣟䱗䳻傪儏参參叄叅喰嬠惨惭慘慙慚憯摻朁残殘湌澯灿燦爘璨穇篸粲薒蚕蝅蠶蠺謲飡餐驂骖黪黲","dou":"㛒㞳㢄㨮㪷䄈䇺䕆䛠䬦乧兜兠吺唗唞抖斗斣枓梪橷毭浢痘窦竇篼脰荳蔸蚪豆逗郖都酘鈄钭閗闘阧陡餖饾鬥鬦鬪鬬鬭","suo":"㛖㪽㮦䂹䅴䈗䐝䓾䔋䖛䞆䞽䣔䯯䵀乺傞唆唢嗍嗦嗩娑惢所摍暛桫梭溑溹琐琑瑣璅睃簑簔索縮缩羧莏蓑蜶褨趖逤鎈鎍鎖鎻鏁锁髿鮻","tong":"㛚㠉㠽㣚㤏㪌㸗㼧㼿䂈䆚䮵䳋䴀䶱仝佟僮勭同哃嗵囲峂峝庝彤恸慟憅捅晍曈朣桐桶樋橦氃浵潼炵烔燑犝狪獞痌痛眮瞳砼秱穜童筒筩粡統綂统膧茼蓪蚒衕詷赨通酮鉖鉵銅铜餇鮦鲖","qiang":"㛨㩖㳾㾤䤌䵁丬呛唴嗆嗴墏墙墻嫱嬙嶈廧強强戕戗戧抢搶斨枪椌槍樯檣溬漒炝熗牄牆猐獇玱瑲篬繈繦羌羗羟羥羫羻腔艢蔃蔷薔蘠蜣襁謒跄蹌蹡錆鎗鏘鏹锖锵镪","sao":"㛮㥰㲧㿋䕅埽嫂慅扫掃掻搔氉溞瘙矂繅缫臊螦騒騷骚髞鰠鱢鳋","an":"㛺㜝㞄㟁㫨㱘㸩㽢䀂䅁䅖䜙䢿䬓䮗䯥侒俺儑唵啽垵埯堓婩媕安岸峖庵按揞晻暗案桉氨洝犴玵痷盦盫罯胺腤荌菴萻葊蓭誝諳谙豻貋銨錌铵闇隌雸鞌鞍韽馣鮟鵪鶕鹌黯鿷","cha":"㛼㢉㢒㣾㤞㪯㫅㮑䁟䅊䒲䓭䕓䟕䡨䤩䶪侘偛叉嗏垞奼姹察岔嵖差扠挿插揷搽杈查槎檫汊猹疀碴秅紁肞臿艖茬茶衩詧詫诧蹅銟鍤鑔锸镲靫餷馇","lian":"㜃㜕㜻㝺㟀㡘㢘㥕㦁㪘㪝㯬㰈㰸㱨㶌㶑㺦㼑㼓䁠䃛䆂䌞䏈䙺䥥䨬䭑亷僆劆匲匳嗹噒堜奁奩媡嫾嬚帘廉怜恋慩憐戀摙敛斂梿楝槤櫣殓殮浰涟湅溓漣潋澰濂濓瀲炼煉熑燫琏瑓璉磏簾籢籨練縺纞练羷翴联聨聫聮聯脸臁臉莲萰蓮蔹薕蘝蘞螊蠊裢裣褳襝覝謰蹥连連鄻錬鍊鎌鏈鐮链镰鬑鰊鰱鲢","mi":"㜆㜷㝥㟜㠧㣆㥝㨠㫘㳴㳽㴵㵋㵥㸏㸓䁇䈿䉲䊳䋛䌏䌐䌕䍘䕳䕷䖑䛑䛧䣾䤉䤍䥸䭧䮭䱊䴢侎冖冞冪咪嘧塓孊宓宻密峚幂幎幦弥弭彌戂擟攠敉榓樒櫁汨沕沵泌洣淧渳滵漞濔濗瀰灖熐爢猕獼瓕眫眯瞇祕祢禰秘簚米粎糜糸縻羃羋脒芈葞蒾蔝蔤藌蘼蜜袮覓覔覛觅詸謎謐谜谧迷醚醾醿釄銤镾靡鸍麊麋麛鼏鿹","mu":"㜈㟂㣎㧅㾇䀲䊾䑵䥈䱯亩仫凩募坶墓墲姆峔幕幙慔慕拇暮木朰楘母毣毪氁沐炑牡牧牳狇畆畒畝畞畮目睦砪穆縸胟艒苜莯蚞踇鉧鉬钼雮霂鞪","nou":"㜌㝹㳶䅶䘫䨲䰭啂槈檽獳羺耨譳鎒鐞","cao":"㜖㯥䄚䎭䏆䐬䒃䒑嘈嶆愺懆撡操曹曺槽漕糙肏艚艸艹草蓸螬褿襙鄵鏪騲","nen":"㜛㯎㶧嫩嫰恁","cui":"㜠㝮㯔㯜㱖㳃㵏㷪䃀䄟䆊䊫䙑䧽乼伜倅催凗啐啛墔崔嶉忰悴慛摧榱槯毳淬漼濢焠獕璀疩瘁皠磪竁粋粹紣綷縗缞翆翠脃脆脺膬膵臎萃襊趡鏙顇","nian":"㜤㞋㮟㲽䄭䄹䚓䧔䬯卄哖唸埝姩年廿念拈捻撚撵攆涊淰焾碾秊秥簐艌蔫跈蹍蹨躎輦辇鮎鯰鲇鲶鵇黏","mai":"㜥㦟䁲䘑䚑䜕䥑䨪䨫䮮买佅劢勱卖唛嘪埋売脈脉荬蕒薶衇買賣迈邁霡霢霾鷶麥麦鿏鿺","yue":"㜧㜰㬦㰛㹊䆕䆢䋐䋤䖃䟑䟠䠯䡇䢁䢲䤦䥃䶳刖妜嬳岄岳嶽彟彠恱悅悦戉抈捳曰曱月樾瀹爚玥矱礿禴箹篗籆籥籰粤粵約约蘥蚎蚏越跀跃躍軏鈅鉞钺閱閲阅鸑鸙黦龠","nai":"㜨㮈㮏㲡㴎㾍䍲䘅䯮乃佴倷奈奶妳嬭孻廼摨柰氖渿熋疓耏耐腉艿萘螚褦迺釢錼鼐","huai":"㜳㠢䃶咶坏壊壞徊怀懐懷槐櫰淮瀤耲蘹蘾褢褱踝","zi":"㜽㞨㠿㧗㧘㰣㰷㱴㺭㽧㾅㿳䅆䅔䆅䎩䐉䔂䖪䘣䣎䦻䰵乲仔倳兹剚吇呰咨啙嗞姉姊姕姿子字孜孳孶崰嵫恣杍栥梓椔榟橴淄渍湽滋滓漬澬牸玆璾眥眦矷禌秄秭秶稵笫籽粢紎紫緇缁耔胏胔胾自芓茊茡茲荢葘蓻虸觜訾訿諮谘貲資赀资赼趑趦輜輺辎鄑釨鈭錙鍿鎡锱镃頾頿髭鯔鰦鲻鶅鼒齍龇","hai":"㜾㤥㧡㨟㰧㰩㱼㺔㾂䇋䠽䯐䱺亥咍咳嗐嗨嚡塰妎孩害氦海烸胲还還酼醢頦餀饚駭駴骇骸","luan":"㝈㡩㱍䖂䜌乱亂卵圝圞奱娈孌孪孿峦巒挛攣曫栾欒滦灓灤癴癵羉脔臠虊釠銮鑾鵉鸞鸾龻","jiu":"㝌㠇㡱㩆㲃㸨㺩㺵䅢䆒䆶䊆䊘䛮䡂䬨䰗䳎丩久乆九乣倃僦勼匓匛匶厩咎啾奺就廄廏廐慦捄揂揪揫摎救旧朻杦柩柾桕樛欍殧氿汣灸牞玖疚究糺糾紤纠臼舅舊舏萛赳酒镹阄韭韮鬏鬮鯦鳩鷲鸠鹫麔齨","ding":"㝎㣔㫀㴿䦺丁仃叮啶奵定嵿帄忊椗濎玎疔盯矴碇碠磸耵聢腚萣薡虰蝊訂订酊釘鋌錠鐤钉锭靪頂顁顶飣饤鼎鼑","mang":"㝑㟌㟐㟿㡛㤶㬒㻊䁳䅒䈍䒎䓼䖟䵨厖吂哤壾娏尨庬忙恾杗杧氓汒浝漭牤牻狵痝盲硥硭笀芒茫茻莽莾蛖蟒蠎邙釯鋩铓駹","ning":"㝕㣷㲰㿦䆨䔭䗿䭢佞侫倿儜凝咛嚀嬣宁寍寕寗寜寧拧擰柠橣檸泞澝濘狞獰甯矃聍聹苧薴鑏鬡鸋","ya":"㝞㧎㰳㳌㾎㿿䃁䄰䅉䆘䝟䢝䦪䪵䰲丫乛亚亜亞伢俹劜厊压厑厓呀哑唖啞圔圠圧垭埡堐壓娅婭孲岈崕崖庌庘押挜掗揠枒桠椏氩氬涯漄牙犽猚猰玡琊瑘痖瘂睚砑稏窫笌聐芽蕥蚜衙襾訝讶軋轧迓錏鐚铔雅鴉鴨鵶鸦鸭齖齾","ming":"㝠㟰㫥䄙䆩䊅䒌䫤䳟佲冥凕名命姳嫇慏掵明暝朙椧榠洺溟猽眀眳瞑茗蓂螟覭詺鄍酩銘铭鳴鸣","zui":"㝡㠑㭰㰎䘒䘹䮔厜嗺嘴噿嶊嶵晬最朘栬槜樶檇檌璻祽稡穝絊纗罪蕞蟕辠酔酻醉鋷錊","kang":"㝩㢜㱂㼹䆲䗧䡉亢伉匟囥嫝嵻康忼慷扛抗摃槺漮炕犺砊穅粇糠躿邟鈧鏮钪閌闶鱇","de":"㝵㤫㥁㯖䙷䙸嘚地得徳德恴悳惪棏淂的脦鍀锝","bian":"㝸㣐㦚㭓㲢㳎㳒㴜㵷㺹䁵䉸䒪䛒䟍䡢䪻便匾卞变変峅弁徧忭惼扁抃揙昪汳汴炞煸牑猵獱玣甂砭碥稨窆笾箯籩糄編緶缏编艑苄萹藊蝙褊覍變貶贬辡辧辨辩辫辮辯边辺遍邉邊釆鍽閞鞭鯾鯿鳊鴘","jin":"㝻㦗㧆㨷㬐㬜㯲㯸㱈㴆㶦㶳㹏㻱䀆䃡䆮䈥䈽䋮䌍䌝䑤䒺䗯䘳䝲䤐䤺䥆䫴䭙䶖仅今伒侭僅僸儘兓凚劤劲勁卺厪唫噤嚍埐堇堻墐壗妗嫤嬧寖尽嶜巹巾廑惍搢斤晉晋枃槿歏殣津浕浸溍漌濅濜烬煡燼珒琎琻瑨瑾璡璶盡矜矝砛祲禁筋紟紧緊縉缙荕荩菫蓳藎衿襟覲觐觔謹谨賮贐赆近进進金釒釿錦钅锦靳饉馑鹶黅齽","chui":"㝽㷃䍋䞼倕吹圌垂埀捶搥棰槌炊箠腄菙錘鎚锤陲顀龡","tui":"㞂㞜㢈㢑㥆㱣㷟㾼㿉㿗䀃䅪侻俀僓娧尵弚推煺穨腿蓷藬蘈蛻蜕褪蹆蹪退隤頹頺頽颓駾骽魋","za":"㞉㦫䕹䞙䨿䪞偺匝咂咋喒囋囐帀拶杂沞沯砸磼紥紮臜臢襍迊鉔雑雜雥韴魳","zhe":"㞏㡇㢎㪿㭙㭯㯙㯰㸙㸞䂞䇽䊞䎲䏳䐑䐲䓆䗪䜆䝃䝕䠦䩾䮰䵭乽厇哲啠啫喆嗻嚞埑嫬悊折摺晢晣柘樜歽浙淛潪着矺砓磔禇籷粍者蔗虴蛰蜇蟄蟅袩褶襵詟謫謺讁讋谪赭輒輙轍辄辙这這遮銸鍺锗馲鮿鷓鹧","song":"㞞㣝㧐㨦㩳㮸䉥䛦䜬䢠䯳䯷倯傱凇娀宋崧嵩嵷庺忪怂悚愯慫憽松枀枩柗梥楤檧淞濍硹竦耸聳菘蜙訟誦讼诵送鍶鎹頌颂餸駷鬆","cen":"㞥㟥䅾䤁䨙䲋岑嵾涔笒","min":"㞶㟩㟭㥸㨉㬆䁕䂥䃉䋋䝧䟨䡑䡻䪸䲄僶冺刡勄垊姄岷崏忞怋悯惽愍慜憫抿捪敃敏敯旻旼暋民泯湣潣珉琘琝瑉痻皿盿砇笢笽簢緍緡缗罠苠蠠鈱錉鍲閔閩闵闽鰵鳘鴖黾","huang":"㞷㠵㡃㤺㨪㬻㾮㿠䀮䁜䄓䅣䅿䊗䊣䌙䍿䐠䑟䞹䪄䮲䳨偟兤凰喤堭塃墴奛媓宺崲巟幌徨怳恍惶愰慌晃晄曂朚楻榥櫎湟滉潢炾煌熀熿獚瑝璜癀皇皝皩磺穔篁篊簧縨肓艎荒葟蝗蟥衁詤諻謊谎趪遑鍠鎤鐄锽隍韹餭騜鰉鱑鳇鷬黃黄","zu":"㞺㰵㵀䔃䖕䚝䯿䱣俎傶卆卒哫唨崒崪族爼珇祖租箤組组菹葅蒩詛诅足踤踿鎺鏃镞阻靻","ni":"㞾㠜㥾㦐㩘㪒㲻㵫㹸䁥䕥䘌䘦䘽䛏䝚䦵䵑䵒伱伲你倪儗儞匿坭埿堄妮婗嫟嬺孴尼屔屰怩惄愵抳拟擬旎昵晲暱柅棿檷氼泥淣溺狔猊眤睨秜籾縌聣聻胒腝腻膩臡苨薿蚭蜺觬誽貎跜輗迡逆郳鈮铌隬霓馜鯢鲵麑齯鿭","cuo":"㟇㭫㽨㿷䂳䑘䠡䣜䰈䱜䴾剉剒厝夎嵯嵳挫措搓撮斮棤瑳痤睉矬磋脞莝莡蒫蓌蔖虘蹉躦逪遳醝銼錯锉错鹺鹾","tuo":"㟎㸰㸱㼠㾃䍫䓕䜏䡐䪑䭾䰿䴱乇仛佗侂咃唾圫坨堶妥媠嫷岮庹彵托扡拕拖挩捝杔柁柝椭楕槖橐橢毤毻汑沰沱沲涶狏砣砤碢箨籜紽脫脱莌萚蘀袉袥託讬跅跎迱酡陀陁飥饦馱駄駝駞騨驒驝驮驼鬌魠鮀鰖鴕鵎鸵鼉鼍鼧鿳鿸","qun":"㟒㪊㿏䭽囷夋宭峮帬羣群裙裠逡","bin":"㟗㯽㻞䐔䚔䧬䨈傧儐宾彬摈擯斌梹椕槟檳殡殯氞汃滨濒濱濵瀕玢瑸璸砏繽缤膑臏虨豩豳賓賔邠鑌镔霦顮髌髕髩鬂鬓鬢","tiao":"㟘㬸㸠䒒䖺䟭䠷䩦䯾䱔佻嬥宨岧岹庣恌挑斢旫晀朓条條樤眺祒祧窕窱笤粜糶絩聎脁芀萔蓚蓨蜩螩覜誂趒跳迢鋚鎥鞗髫鯈鰷鲦齠龆","gang":"㟠㟵㧏㭎㼚㽘䚗䴚冈冮刚剛堈堽岗岡崗戅戆掆杠棡槓港焵焹牨犅疘矼筻綱纲缸罁罓罡肛釭鋼鎠钢鿍","duan":"㟨㫁㱭䠪偳剬塅媏断斷椴段毈煅瑖短碫端簖籪緞缎耑腶葮褍躖鍛鍴锻","tu":"㟮㭸㻌㻠㻬㻯䅷䖘䛢䞮䠈䣄䣝䤅䩣䳜兎兔凃凸吐唋図图圕圖圗土圡堍堗塗宊屠峹嵞嶀庩廜徒怢悇捈捸揬梌汢涂涋湥潳痜瘏禿秃稌突筡腯荼莵菟葖蒤跿迌途酴釷鈯鋵鍎钍馟駼鵌鵚鵵鶟鷋鷵鼵","yuan":"㟶㠾㤪㥐㥳㭇㹉㾓䅈䏍䖠䛄䛇䡝䥉䦾䨊䩩䬇䬧䬼䱲䲮䳒䳣傆元円冤剈原厡厵员員噮囦园圆圎園圓垣垸塬夗妧妴媛媴嫄嬽寃怨悁惌愿掾援杬棩榞榬橼櫞沅淵渁渆渊渕湲源溒灁爰猨猿獂瑗盶眢禐笎箢緣縁缘羱肙苑茒葾蒝蒬薗蚖蜎蜵蝝蝯螈衏袁裫裷褑褤謜貟贠轅辕远逺遠邍邧酛鈨鋺鎱院願駌騵魭鳶鴛鵷鶢鶰鸢鸳鹓黿鼋鼘鼝","biao":"㟽㠒㧼㯹㶾䁃䁭䅺䔸䙳䞄䮽俵儦墂婊幖彪摽杓标標檦淲滮瀌灬熛爂猋瘭磦穮脿膘臕藨表裱褾諘謤贆錶鏢鑣镖镳颩颮颷飆飇飈飊飑飙飚驃驫骉骠髟鰾鳔","dao":"㠀㨶㿒䆃䊭䌦䧂倒刀刂到叨噵壔导導岛島嶋嶌嶹忉悼捣捯搗擣朷椡槝檤氘燾瓙盗盜祷禂禱稲稻箌纛翢翿舠艔菿衜衟蹈軇道釖陦隝隯魛鱽","run":"㠈䏰䦞橍润潤瞤膶閏閠闰","jiao":"㠐㤭㩰㬭㭂㰾㲬㳅㶀㽱㽲䀊䂃䌭䍊䘨䚩䢒䥞䴔䶰䶷交佼侥僥僬儌剿劋叫呌嘂嘄嘦噍噭姣娇嬌嬓孂峤峧嶕嶠嶣徺徼恔憍憿挍挢捁搅摷撟撹攪敎教敫敽敿斠晈暞曒椒櫵浇湫湬滘漖潐澆灚烄焦煍燋燞狡獥珓璬皎皦皭矫矯礁穚窌窖笅簥絞繳纐绞缴胶脚腳膠膲臫艽芁茭茮蕉藠虠蛟蟜蟭角訆譑譥賋趭跤踋較轇轎轿较郊酵醮釂鉸鐎铰隦餃饺驕骄鮫鱎鲛鵁鵤鷦鷮鹪","wo":"㠛㦱㧴㱧㹻䀑䁊䂺䠎䮸䰀仴倭偓卧唩婐媉幄我挝捰捾握撾擭斡枂楃沃涡涴涹渥渦濣焥猧瓁瞃硪窝窩肟腛臒臥莴萵蜗蝸踒雘齷龌","cuan":"㠝㸑巑撺攛櫕欑殩汆熶爨穳窜竄篡簒蹿躥鋑鑹镩","ren":"㠴㣼㶵㸾䀔䇮䋕䌾䏕䛘䭃人亻仁仞仭任刃刄壬妊姙屻岃忈忍忎扨朲杒栠栣梕棯牣祍秂秹稔紉紝絍綛纫纴肕腍芢荏荵葚衽袵訒認认讱躵軔轫鈓銋靭靱韌韧飪餁饪魜鵀","sha":"㠺㰱㰼㲚㵤㸺䈉䝊䤬䬊乷倽傻儍刹剎厦唦唼啑啥喢嗄帹廈杀桬榝樧歃殺毮沙煞猀痧砂硰箑粆紗繌纱翜翣莎萐蔱裟鎩铩閯霎魦鯊鯋鲨","zhun":"㡒准凖埻宒準稕窀綧肫衠訰諄谆迍","kun":"㡓㩲㫻㱎䐊䖵䠅䪲困坤堃堒壸壼婫尡崐崑悃捆昆晜梱涃潉焜熴猑琨瑻睏硱祵稇稛綑菎蜫裈裍裩褌貇醌錕锟閫閸阃騉髠髡髨鯤鲲鵾鶤鹍","chuang":"㡖㼽䃥䄝䆫䎫䚒䭚傸凔刅创刱剏剙創噇幢床怆愴摐摤牀牎牕疮瘡磢窓窗窻闖闯","zao":"㡟㯾㷮䖣䗢䜊䥣䲃傮凿唕唣喿噪慥早枣栆梍棗澡灶煰燥璪皁皂竃竈簉糟繰艁薻藻蚤譟趮蹧躁造遭醩鑿","zheng":"㡠㡧㬹㱏㽀䂻䆸䇰䈣䋊䋫䍵䡕䥌䥭䦛䦶䱢争佂凧埩塣姃媜峥崝崢幀征徰徴怔愸抍拯挣掙掟揁撜政整晸正氶炡烝爭狰猙症癥眐睁睜筝箏篜糽聇蒸証諍證证诤踭郑鄭鉦錚钲铮鬇鯖鴊鿇","pin":"㡦㰋㺍䎙品嚬姘娦嫔嬪拼榀汖牝玭琕矉礗穦聘薲蠙貧贫頻顰频颦馪驞","ben":"㡷㤓㨧㮥㮺䬱倴坋坌奔奙捹撪本栟桳楍泍渀犇獖畚笨翉苯贲輽逩錛锛","jiang":"㢡㯍㹔䁰䉃䋌䒂䗵䜫䞪䥒傋僵勥匞匠壃夅奖奨奬姜将將嵹弜弶彊摪摾桨槳橿櫤殭江洚浆滰漿犟獎畕畺疅疆礓糡糨絳繮绛缰翞耩膙茳葁蒋蔣薑螀螿袶講謽讲豇酱醤醬降韁顜鱂鳉","juan":"㢧㢾㪻㯞㷷䄅䅌䌸䖭䚈䡓䣺䳪倦劵勌勬卷呟埍奆姢娟巻帣慻捐捲桊涓淃焆狷獧瓹眷睊睠絭絹縳绢罥羂脧臇菤蔨蠲裐鄄錈鎸鐫锩镌隽雋飬餋鵑鹃","ceng":"㣒㬝䁬䉕噌层層嶒曽曾竲蹭驓","zhong":"㣫㲴㹣䇗䈺䝦䱰中仲伀众偅冢刣喠堹塚塜妐妕媑尰幒彸忠柊歱汷泈炂煄狆瘇盅眾祌种種筗籦終终肿腫舯茽蔠蚛螤螽衆衳衶衷諥踵蹱重鈡銿鍾鐘钟锺鴤鼨","fen":"㤋㥹㬟㱵㷊㸮㿎䩿䴅份偾僨兝兺分吩哛坟墳奋奮妢岎帉幩弅忿愤憤昐朆朌枌梤棻棼橨氛汾濆瀵炃焚燌燓瞓秎竕粉粪糞紛纷羒羵翂肦膹芬蒶蕡蚠蚡衯訜豮豶躮轒酚鈖鐼隫雰餴饙馚馩魵鱝鲼黂黺鼖鼢","hang":"㤚㰠䀪䂫䘕䟘䣈䦭䲳垳夯斻杭沆笐筕絎绗航苀蚢貥迒頏颃魧","nin":"㤛䋻䚾囜您拰脌","lie":"㤠㧜㬯㭞㭩㯿㲱㸹㼲㽟䁽䅀䉭䋑䜲䝓䟩䟹䪉䴕儠冽列劣劽咧哷埒埓姴峛巤挒挘捩擸栵毟洌浖烈烮煭犣猎猟獵睙聗脟茢蛚裂趔躐迾颲鬛鬣鮤鱲鴷","guang":"㤮㫛侊俇僙光咣垙姯广広廣撗桄欟洸灮炗炚炛烡犷獷珖胱臦臩茪輄逛銧黆","san":"㤾㧲㪔㪚䈀䉈䊉䫅䫩三仐伞俕傘厁叁壭帴弎散橵毵毶毿犙糁糂糝糣糤繖鏒鏾閐饊馓鬖","te":"㥂㧹忑忒慝特蟘貣鋱铽","men":"㥃㦖㱪㵍䊟䫒们們呇悶懑懣扪捫暪椚焖燜玧璊菛虋鍆钔門閅门闷","shun":"㥧䀢䀵䑞䴄吮橓瞚瞬舜蕣順顺鬊","shui":"㥨㽷䬽䭨䳠帨水氵氺涗涚睡祱稅税脽裞誰閖","ce":"㥽㨲㩍䇲䈟䊂䔴侧側冊册厕厠墄廁恻惻憡拺敇测測畟笧策筞筴箣簎粣荝萗萴蓛","guai":"㧔㾩䂯䂷䊽乖叏夬怪恠拐掴摑枴柺箉","wa":"㧚㼘䍪䎳䚴䠚䨟䯉䵷佤劸咓哇嗗嗢娃娲媧屲挖搲攨洼溛漥瓦瓲畖砙穵窊窪聉腽膃蛙袜襪邷韈韤鼃","keng":"㧶㰢䃘䡩䡰劥吭坑妔挳摼牼硁硜硻誙銵鍞鏗铿阬","na":"㨥㵊䇱䈫䎎䏧䖓䖧䛔䟜䪏䫱乸吶呐哪嗱妠娜拏拿挐捺笝納纳肭蒳衲袦豽貀軜那鈉鎿钠镎雫靹魶","shai":"㩄㬠㴓䵘晒曬筛篩簁簛繺釃閷","den":"㩐扥扽","tuan":"㩛䊜䜝䝎䵊䵎䵯剸团団團彖慱抟摶槫檲湍湪漙煓猯疃篿糰褖貒鏄鷒鷻","qing":"㩩㯳㵾㷫䋜䔛䞍䡖䨝䯧䲔倾傾儬凊剠勍卿圊埥夝寈庆庼廎情慶掅擎擏晴暒棾樈檠檾櫦殑殸氢氫氰淸清漀濪甠硘碃磬箐綮罄苘葝蜻請謦请輕轻郬鑋靑青靘頃顷鲭黥","geng":"㪅㹴㹹㾘䋁䌄䎴䢚䱍䱎䱭䱴刯哽埂堩峺庚挭暅更梗椩浭焿畊絚綆緪縆绠羮羹耕耿莄菮賡赓郠骾鯁鲠鶊鹒","chuai":"㪓㪜䦟䦤䦷䴝啜揣搋膗膪踹","shao":"㪢㲈㸛䈰䈾䏴䒚䔠䙼䬰劭勺卲哨娋少弰捎旓柖梢潲烧焼燒玿睄稍筲紹綤绍艄芍苕莦蕱蛸袑輎邵韶颵髾鮹","gen":"㫔㮓䫀亘亙哏揯搄根艮茛跟","nuan":"㬉奻暖渜煖煗餪","piao":"㬓㵱㹾㼼䏇䕯䴩僄剽勡嘌嫖彯徱慓旚殍漂犥瓢皫瞟票篻縹缥翲蔈薸螵醥闝顠飃飄飘魒","reng":"㭁㺱䄧䚮仍扔礽芿辸陾","mou":"㭌䋷䍒䏬䗋䥐䱕侔劺哞恈某洠牟眸瞴繆缪蛑謀谋踎鉾鍪鴾麰","pai":"㭛㵺䖰䱝俳哌廹徘拍排棑派渒湃牌犤猅簰簲蒎輫鎃","ang":"㭿㼜䀚䇦䒢䩕䭹䭺卬岇昂昻枊盎肮醠骯","guan":"㮡㴦䎚䏓䗆䗰䘾䙛䙮䚪䝺䤽䦎䩪䪀䲘丱倌关冠官悹悺惯慣掼摜棺樌毌泴涫潅灌爟琯瓘痯瘝癏盥矔礶祼窤筦管罆罐舘莞蒄覌観觀观貫贯躀輨遦錧鏆鑵関闗關雚館馆鰥鱞鱹鳏鳤鸛鹳","shuo":"㮶䀥䁻哾妁搠朔槊欶烁爍獡矟硕碩箾蒴說説说鎙鑠铄","hen":"㯊䓳佷很恨拫狠痕詪鞎","chuan":"㯌㱛㼷䁣串传傳僢剶喘巛川暷椽歂氚汌猭玔瑏穿篅舛舡舩船荈賗踳輲遄釧钏鶨","kuan":"㯘䕀䥗䲌宽寛寬欵款歀窽窾臗鑧髋髖","hei":"㱄嘿潶黑黒","zai":"㱰䏁䣬䮨䵧傤儎再哉在宰崽扗栽洅渽溨災灾烖甾睵縡菑賳載载酨","mo":"㱳㶬㷬㷵㹮䁼䁿䃺䏞䒬䘃䩋䬴䭩䮬䯢䱅䳮䴲劘劰唜嗼嚤嚩嚰圽塻墨妺嫫嫼嬷寞尛帓帞庅怽懡抹摩摸摹擵昩暯末枺模橅歾歿殁沫湐漠瀎爅獏瘼皌眜眽眿瞐瞙砞磨礳秣粖糢絈纆耱膜茉莈莫蓦藦蘑蛨蟔謨謩谟貃貊貘銆鏌镆陌靺饃饝馍驀髍魔魩魹麽麿默黙","neng":"㲌㴰䏻能","shuai":"㲤䢦卛帅帥摔甩蟀衰","ping":"㵗㺸㻂䀻䈂䍈䓑䛣䶄乒俜凭凴呯坪塀娉屏屛岼帡帲幈平慿憑枰檘泙洴涄焩玶瓶甁甹砯竮箳簈缾聠胓艵苹荓萍蓱蘋蚲蛢評评軿輧郱頩鮃鲆","cang":"㵴㶓䅮䢢仓仺伧倉傖嵢欌沧滄濸獊舱艙苍蒼藏螥賶鑶鶬鸧","chao":"㶤㷅䎐䏚䜈䫸䫿䰫仦仯勦吵嘲巐巢巣弨怊抄晁朝樔欩漅潮炒焣焯煼牊眧窲罺耖觘訬謿超轈鄛鈔钞麨鼂鼌","nong":"㶶㺜䢉䵜侬儂农哝噥弄挊挵檂欁浓濃燶癑禯秾穠繷脓膿蕽襛農辳醲齈","kao":"㸆䎋䐧䯌䯪丂尻拷攷栲洘烤犒考銬铐靠髛鮳鯌鲓","zuan":"㸇䂎䌣䡽䤸䰖攥籫繤纂纉纘缵躜鑚鑽钻","ken":"㸧啃垦墾恳懇掯肎肯肻裉褃豤錹齦","zen":"㻸囎怎譖譛谮","dang":"㼕㽆䑗䣊䣣䦒儅党凼噹圵垱壋婸宕嵣当愓挡擋攩档檔欓氹潒澢灙珰璗璫瓽當盪瞊砀碭礑筜簜簹艡荡菪蕩蘯蟷裆襠譡讜谠趤逿鐺铛闣雼黨","rou":"㽥䐓䧷䰆厹媃宍揉柔楺渘煣瑈瓇禸粈糅肉腬葇蝚蹂輮鍒鞣韖騥鰇鶔","zeng":"㽪䎖䙢䰝増增憎橧熷璔甑矰磳繒缯罾譄贈赠鄫鋥锃鱛","dun":"䃦䔻䤜䪃伅吨噸囤墩墪庉惇撉撴敦楯橔沌潡炖燉犜獤盹盾砘碷礅蜳趸踲蹲蹾躉逇遁遯鈍钝镦頓顿驐","ca":"䃰䌨䵽嚓囃擦攃礤礸遪","en":"䅰䬶䭓䭡奀峎恩摁煾蒽","rang":"䉴䑋儴勷嚷壌壤懹攘瀼爙獽瓤禳穣穰纕蘘譲讓让躟鬤","zhuan":"䉵䏝䡱䧘专僎叀啭囀堟塼嫥孨専專撰灷瑑瑼甎砖磗磚竱篆篹籑腞膞蒃蟤襈諯譔賺赚転轉转鄟顓颛饌馔鱄","cun":"䍎䞭侟刌吋存寸忖拵村澊皴竴籿膥踆邨","ruo":"䐞偌叒婼嵶弱捼楉渃焫爇箬篛若蒻鄀鰙鰯鶸","teng":"䒅䕨䠮䲍䲢儯幐滕漛熥疼痋籐籘縢腾膯藤虅螣誊謄邆霯駦騰驣鰧鼟","seng":"䒏僧鬙","ri":"䒤囸日釰鈤馹驲","pa":"䔤䯲啪妑帊帕怕掱杷潖爬琶皅筢舥葩袙趴","zun":"䔿僔噂墫壿尊嶟捘撙樽繜罇譐遵銌鐏鱒鳟鶎鷷","niang":"䖆娘嬢孃酿醸釀","nue":"䖈䖋䨋疟瘧硸虐","ka":"䘔佧卡咔咖喀垰擖胩衉裃鉲","sang":"䘮䡦䫙丧喪嗓搡桑桒槡磉褬鎟顙颡","suan":"䝜匴狻痠祘笇筭算蒜酸","pie":"䥕丿嫳撆撇暼氕瞥苤鐅","tie":"䥫䩞䴴䵿僣呫帖怗聑萜蛈貼贴銕鐡鐵铁飻餮驖鴩","shuan":"䧠拴栓涮腨閂闩","shang":"䵰䵼丄上伤傷商垧墒尙尚恦慯扄晌殇殤滳漡熵緔绱蔏螪裳觞觴謪賞贘赏鑜鞝鬺","diu":"丟丢銩铥","me":"么嚒嚜濹癦麼","fo":"仏坲梻","lia":"俩倆","cou":"凑湊腠輳辏","kei":"剋","a":"吖啊錒锕阿","fou":"否妚殕紑缶缹缻裦雬鴀","m":"呣","ha":"哈奤蛤铪","yo":"哟唷喲","o":"哦喔噢","ng":"嗯","dia":"嗲","ga":"嘎嘠噶尕尜尬旮玍釓錷钆魀","hm":"噷","lo":"囖","zhuang":"壮壯壵妆妝娤庄庒戇撞桩梉樁湷焋状狀粧糚荘莊装裝","re":"惹热熱","zei":"戝蠈賊贼鯽鰂鱡鲗","zhua":"抓檛簻膼髽","zhuai":"拽跩","rua":"挼","sen":"森椮槮襂","gei":"給给","fiao":"覅","ei":"誒诶","miu":"謬谬","shei":"谁","eng":"鞥","nun":"黁"};
+const batchSoundMap = new Map();
+for (const [sound,chars] of Object.entries(batchSoundGroups)) for(const ch of chars) batchSoundMap.set(ch,sound);
+// 人名常見多音字補充：只作候選推薦，不自動選人。
+const batchExtraReadings={曾:['zeng','ceng'],區:['ou','qu'],解:['xie','jie'],單:['shan','dan','chan'],仇:['qiu','chou'],查:['zha','cha'],樂:['yue','le'],任:['ren'],重:['chong','zhong'],行:['xing','hang'],長:['chang','zhang'],柏:['bai','bo'],沈:['shen','chen'],翟:['zhai','di'],覃:['qin','tan'],尉:['wei','yu'],朴:['piao','pu'],繆:['miao','mu','mou'],宿:['su','xiu'],都:['du','dou'],紀:['ji'],繁:['fan','po'],種:['chong','zhong']};
+function batchSounds(n){return Array.from(batchVariantKey(n),ch=>new Set([batchSoundMap.get(ch)||ch,...(batchExtraReadings[ch]||[])]));}
+function batchSoundScore(a,b){const av=Array.from(batchVariantKey(a)),bv=Array.from(batchVariantKey(b));if(av.length!==bv.length||av.length<2||av.length>8)return Infinity;const x=batchSounds(a),y=batchSounds(b);let changed=0,alt=0;for(let i=0;i<x.length;i++){if(av[i]===bv[i])continue;changed++;if(![...x[i]].some(v=>y[i].has(v)))return Infinity;if(batchSoundMap.get(av[i])!==batchSoundMap.get(bv[i]))alt++;}return changed?12+alt*2+Math.max(0,changed-1):Infinity;}
+function batchReason(q,v){if(batchVariantKey(q)===batchVariantKey(v))return '名字有相似字形';if(batchVariantKey(v).includes(batchVariantKey(q)))return '名字包含這些字';if(Number.isFinite(batchSoundScore(q,v)))return '名字讀音很像';return batchDistance(batchVariantKey(q),batchVariantKey(v))===1?'名字很相似':'可能是這位';}
+
+const batchCandidateCache = new WeakMap();
+function batchCandidates(n,source){
+ const q=batchNameKey(n); if(!q||q.length>40)return [];
+ let cache=batchCandidateCache.get(source);if(!cache){cache=new Map();batchCandidateCache.set(source,cache);}
+ if(cache.has(q))return cache.get(q).slice();
+ const result=batchCandidatesUncached(q,source);
+ if(cache.size>=512)cache.delete(cache.keys().next().value);
+ cache.set(q,result);return result.slice();
+}
+function batchCandidatesUncached(n,source){
+ const q=batchNameKey(n);if(!q||q.length>40)return [];
+ const qv=batchVariantKey(q);
+ return source.map(p=>{const v=batchNameKey(p.name);if(!v)return null;
+ const vv=batchVariantKey(v),partial=vv.includes(qv),same=qv[0]===vv[0];let score=Infinity;
+ if(qv===vv)score=0;
+ else if(partial)score=10+Math.abs(v.length-q.length)+(vv.startsWith(qv)?0:4);
+ else if(q.length>=2){const d=batchDistance(qv,vv);if(d===1)score=20+(same?0:3);else if(q.length>=3&&same&&d===2)score=35;}
+ score=Math.min(score,batchSoundScore(q,v));
+ return Number.isFinite(score)?{p,score}:null;
+ }).filter(Boolean).sort((a,b)=>a.score-b.score||String(a.p.name).localeCompare(String(b.p.name),'zh-Hant')).slice(0,6).map(x=>x.p);
+}
+function batchLookup(raw, source, fields, format, choices=new Map()) {
+ const names=batchNamesList(raw), unique=[...new Set(names)], lines=[], issues=[], pending=[], skipped=[], merged=[]; let matched=0;const used=new Set();
+ const index=new Map(); source.forEach(p=>{const n=batchNameKey(p.name);if(!index.has(n))index.set(n,[]);index.get(n).push(p);});
+ unique.forEach(n=>{
+ const matches=index.get(batchNameKey(n))||[];let p;
+ if(choices.has(n)){p=choices.get(n);if(p===null){skipped.push(n);return;}if(!source.includes(p)){pending.push({n,candidates:matches.length?matches:batchCandidates(n,source)});return;}}
+ else if(matches.length===1)p=matches[0];else {pending.push({n,candidates:matches.length?matches:batchCandidates(n,source),same:matches.length>1});return;}
+ if(used.has(p)){merged.push(n+' → '+p.name);return;}used.add(p);matched++;const name=String(p.name||'').trim();const values=fields.map(f=>String(batchFields[f](p)||'').replace(/[\r\n\t]+/g,' '));
+ const missing=fields.filter((f,i)=>!values[i]);if(missing.length)issues.push(name+'：還沒有填 '+missing.join('、'));
+ lines.push(format==='detail'?[name,...fields.map((f,i)=>f+'：'+(values[i]||'未填'))].join('\n'):[name,...values.map((v,i)=>fields.length>1?fields[i]+'：'+(v||'未填'):(v||'（未填）'))].join('　'));
+ });return {lines,issues,pending,skipped,merged,matched,total:unique.length,duplicates:names.length-unique.length};
+}
+const batchChoices=new Map();
+let batchLines=[],batchEpoch=0;
+function clearBatchImages(){batchEpoch++;const el=$('batchImages');el.replaceChildren();el.classList.add('hidden');$('batchImage').disabled=!batchLines.length;}
+function resetBatchResult(keepChoices=false){if(!keepChoices)batchChoices.clear();$('batchReview').replaceChildren();batchLines=[];clearBatchImages();$('batchResult').classList.add('hidden');$('batchShareArea').hidden=true;$('batchOutput').value='';$('batchIssues').textContent='';$('batchStatus').textContent='';$('batchCopy').disabled=true;}
+function batchShareText(){const title=$('batchTitle').value.trim();return (title?title+'\n':'')+$('batchOutput').value;}
+function wrapBatchText(ctx,text,width){const out=[];for(const line of text.split('\n')){let row='';for(const ch of line){if(row&&ctx.measureText(row+ch).width>width){out.push(row);row='';}row+=ch;}out.push(row);}return out;}
+async function buildBatchImages(){
+ if(!token||loading||!batchLines.length)return;
+ clearBatchImages();const epoch=batchEpoch, lines=batchLines.slice(), title=$('batchTitle').value.trim()||'人員名單';$('batchImage').disabled=true;
+ const mascot=new Image();mascot.src=IMG.ok;try{await mascot.decode();}catch(e){}
+ if(epoch!==batchEpoch||!token||loading)return;
+ const W=840,pad=48,lineH=40, measure=document.createElement('canvas').getContext('2d');measure.font='600 29px sans-serif';
+ const groups=lines.map(line=>wrapBatchText(measure,line,W-pad*2-40));const pages=[];let page=[],height=0;
+ for(const g of groups){const h=g.length*lineH+24;if(page.length&&height+h>1500){pages.push(page);page=[];height=0;}page.push(g);height+=h;}if(page.length)pages.push(page);
+ const host=$('batchImages');host.classList.remove('hidden');
+ for(let i=0;i<pages.length;i++){
+ if(epoch!==batchEpoch||!token||loading)return;
+ const c=document.createElement('canvas');c.width=W;c.height=190+pages[i].reduce((a,g)=>a+g.length*lineH+24,0)+68;const x=c.getContext('2d');
+ x.fillStyle='#FCFAF2';x.fillRect(0,0,W,c.height);x.fillStyle='#10BFC8';x.fillRect(0,0,W,155);x.fillStyle='#183447';x.font='bold 25px sans-serif';x.fillText('誰誰誰 · 小誰的名單',pad,45);x.font='bold 38px sans-serif';x.fillText(title,pad,100, W-210);x.font='22px sans-serif';x.fillText('共 '+lines.length+' 人　'+(i+1)+' / '+pages.length,pad,135);if(mascot.naturalWidth)x.drawImage(mascot,W-145,20,115,115);
+ let y=180;for(const g of pages[i]){const h=g.length*lineH+24;x.fillStyle='#FFFFFF';x.beginPath();if(x.roundRect){x.roundRect(pad,y,W-2*pad,h-5,14);}else{x.rect(pad,y,W-2*pad,h-5);}x.fill();x.fillStyle='#183447';x.font='600 29px sans-serif';g.forEach((t,j)=>x.fillText(t,pad+20,y+37+j*lineH));y+=h;}
+ x.fillStyle='#526B73';x.font='20px sans-serif';x.fillText('小誰提醒：只供有權查看的群組使用，請勿轉傳',pad,c.height-25);
+ const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(epoch!==batchEpoch||!token||loading)return;if(!blob)throw Error('圖片產生失敗');
+ const url=c.toDataURL('image/png'), preview=document.createElement('img'), pageBox=document.createElement('div');pageBox.className='batch-page';preview.src=url;preview.alt='名單圖片 '+(i+1);pageBox.append(preview);host.append(pageBox);
+ const btn=document.createElement('button');btn.type='button';btn.textContent='分享／儲存圖片 '+(i+1)+' / '+pages.length;btn.onclick=async()=>{if(epoch!==batchEpoch||!token||loading)return;const file=new File([blob],'誰誰誰_名單_'+(i+1)+'.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return;}}catch(e){if(e.name==='AbortError')return;}if(epoch!==batchEpoch||!token||loading)return;const a=document.createElement('a');a.href=url;a.download=file.name;a.click();};pageBox.append(btn);
+ }
+ if(epoch===batchEpoch){$('batchImage').disabled=false;toast('圖片做好囉！可以分享或儲存','ok');}
+}
+function clearBatch(){ $('batchNames').value=''; $('batchTitle').value=''; updateBatchCount(); resetBatchResult(); }
+$('batchToggle').addEventListener('click',function(){const open=$('batchPanel').classList.toggle('hidden')===false;this.setAttribute('aria-expanded',String(open));if(open) $('batchPanel').scrollIntoView({block:'nearest'});});
+$('batchNames').addEventListener('input',()=>{updateBatchCount();const remaining=new Set(batchNamesList($('batchNames').value));for(const n of batchChoices.keys())if(!remaining.has(n))batchChoices.delete(n);resetBatchResult(true);});
+$('batchClear').addEventListener('click',clearBatch);
+ document.querySelectorAll('[name=batchField]').forEach(el=>el.addEventListener('change',refreshBatchOptions));
+ $('batchFormat').addEventListener('change',refreshBatchOptions);
+ ['batchAll','batchNone'].forEach(id=>$(id).addEventListener('click',()=>{document.querySelectorAll('[name=batchField]').forEach(el=>el.checked=id==='batchAll');refreshBatchOptions();}));
+function refreshBatchOptions(){if(!$('batchResult').classList.contains('hidden'))runBatchReview();}
+function runBatchReview(){
+ if(!token||loading||!people.length){resetBatchResult();toast('等資料載入完成後再找找喔');return;}
+ const fields=[...document.querySelectorAll('[name=batchField]:checked')].map(el=>el.value),format=$('batchFormat').value;
+ const r=batchLookup($('batchNames').value,people,fields,format,batchChoices);
+ if(!r.total){resetBatchResult();toast('先貼上要找的名字喔');return;}
+ batchLines=r.pending.length?[]:r.lines;clearBatchImages();$('batchResult').classList.remove('hidden');$('batchOutput').value=batchLines.join(format==='detail'?'\n\n':'\n');
+ $('batchStatus').textContent='共 '+r.total+' 筆・找到 '+r.matched+' 位・待確認 '+r.pending.length+' 筆'+(r.skipped.length?'・略過 '+r.skipped.length+' 筆':'')+(r.duplicates?'・跳過重複 '+r.duplicates+' 筆':'')+(r.merged.length?'・合併同一人 '+r.merged.length+' 筆':'');
+ $('batchIssues').textContent=[...r.issues,...r.skipped.map(n=>n+'：已略過'),...r.merged.map(n=>n+'：同一位，已合併'),...(r.pending.length?['先確認下面的名字，就可以分享囉！']:[])].join('\n');$('batchCopy').disabled=!batchLines.length;$('batchShareArea').hidden=!batchLines.length;
+ const host=$('batchReview');host.replaceChildren();
+ if(batchChoices.size){const history=document.createElement('details');history.className='batch-review batch-history';const label=document.createElement('summary');label.textContent='已確認的名字（'+batchChoices.size+'）・可重選';history.append(label);
+ for(const [n,p] of batchChoices){const btn=document.createElement('button');btn.type='button';btn.textContent=n+' → '+(p?p.name:'先略過');const sub=document.createElement('small');sub.textContent=(p?[p.rank,p.unit?unitLabel(p.unit):'',p.yearClass].filter(Boolean).join(' · ')+'　':'')+'點這裡重新選';btn.append(sub);btn.onclick=()=>{if(!token||loading)return;batchChoices.delete(n);runBatchReview();};history.append(btn);}host.append(history);}
+
+ for(const item of r.pending){const card=document.createElement('div');card.className='batch-review';const head=document.createElement('b');head.textContent=item.n+(item.same?'：有同名的人，是哪一位呢？':item.candidates.length?'：是不是要找這位？':'：小誰沒找到相似名字');card.append(head);
+ for(const p of item.candidates){const btn=document.createElement('button');btn.type='button';btn.textContent=p.name;const sub=document.createElement('small');sub.textContent=[p.rank,p.unit?unitLabel(p.unit):'',p.yearClass].filter(Boolean).join(' · ');if(!item.same){const q=batchNameKey(item.n),v=batchNameKey(p.name);sub.textContent+=(sub.textContent?' · ':'')+batchReason(q,v);}btn.append(sub);btn.onclick=()=>{if(!token||loading||!people.includes(p))return;batchChoices.set(item.n,p);runBatchReview();};card.append(btn);}
+ const manual=document.createElement('details');const summary=document.createElement('summary');summary.textContent='都不是？自己找找';manual.append(summary);
+ const input=document.createElement('input');input.type='search';input.placeholder='輸入正確名字或其中一個字';input.setAttribute('aria-label','重新找人：'+item.n);input.autocomplete='off';manual.append(input);
+ const results=document.createElement('div');results.setAttribute('aria-live','polite');manual.append(results);
+ input.addEventListener('input',()=>{results.replaceChildren();const q=batchNameKey(input.value);if(!q||!token||loading)return;const matches=people.filter(p=>batchNameKey(p.name).includes(q)||batchVariantKey(p.name).includes(batchVariantKey(q)));const msg=document.createElement('small');msg.textContent=matches.length?'找到 '+matches.length+' 位'+(matches.length>30?'，先顯示前 30 位，請再多輸入幾個字':''):'還沒找到，再換個字試試';results.append(msg);for(const p of matches.slice(0,30)){const btn=document.createElement('button');btn.type='button';btn.textContent=p.name;const sub=document.createElement('small');sub.textContent=[p.rank,p.unit?unitLabel(p.unit):'',p.yearClass].filter(Boolean).join(' · ');btn.append(sub);btn.onclick=()=>{if(!token||loading||!people.includes(p))return;batchChoices.set(item.n,p);runBatchReview();};results.append(btn);}});card.append(manual);
+ const skip=document.createElement('button');skip.type='button';skip.className='batch-skip';skip.textContent='先略過這個名字';skip.onclick=()=>{if(!token||loading)return;batchChoices.set(item.n,null);runBatchReview();};card.append(skip);host.append(card);}const history=host.querySelector('.batch-history');if(history)host.append(history);
+}
+$('batchRun').addEventListener('click',runBatchReview);
+$('batchCopy').addEventListener('click',function(){if(!token||loading||!$('batchOutput').value)return;copyToClipboard(batchShareText()).then(()=>toast('名單複製好囉！','ok'),()=>{if(!token||loading||!$('batchOutput').value)return;const out=$('batchOutput');out.focus();out.select();toast($('batchTitle').value.trim()?'請長按複製名單，標題需另外複製':'請長按選取文字複製','err');});});
+
+$('batchTitle').addEventListener('input',clearBatchImages);
+$('batchImage').addEventListener('click',()=>{const task=buildBatchImages(),epoch=batchEpoch;task.catch(()=>{if(epoch!==batchEpoch)return;clearBatchImages();toast('圖片沒做好，請再試一次','err');});});
+
+// 小誰管家：後端未提供 capability 時不開放；不在本機儲存正式人員異動。
+let mgPending=false,mgUncertain=false,mgSearchText='',mgToken='',mgEpoch=0,mgTimer=null,mgBusy=false,mgDraft=null;
+const mgFields={name:'姓名',phone:'電話',unit:'單位',rank:'階級',yearClass:'年班',skill:'專長',blood:'血型',birth:'生日',join:'入伍日期'};
+function managerClose(){if(mgToken&&token&&!DEMO){const at=mgToken,qt=token;api({action:'adminLock',token:qt,adminToken:at}).catch(()=>{});}mgSearchText='';mgEpoch++;mgToken='';mgBusy=false;mgDraft=null;clearTimeout(mgTimer);const el=$('managerPanel');if(el){el.hidden=true;el.replaceChildren();}}
+function managerCanLeave(){if($('managerPanel').hidden)return true;if(mgBusy||mgPending){toast('小誰正在處理，請稍後再操作。');return false;}return !mgDirty()||confirm('還沒儲存，要先離開嗎？');}
+function managerTouch(){clearTimeout(mgTimer);if(!$('managerPanel').hidden)mgTimer=setTimeout(managerClose,300000);}
+function mgShell(title,body){$('managerPanel').innerHTML='<div class="mgwrap"><header class="mghead"><div><h2>'+esc(title)+'</h2><small>小誰幫你整理朋友的資料</small></div><button id="mgClose">關閉</button></header>'+body+'<p id="mgMsg" class="mgmsg" role="status"></p></div>';$('managerPanel').scrollTop=0;$('mgClose').onclick=()=>{if(mgBusy||mgPending)return;if(!mgDirty()||confirm('還沒儲存，要先離開嗎？'))managerClose();};}
+function mgChanged(k,a,b){a=String(a??'').trim();b=String(b??'').trim();return a!==b&&(k!=='phone'||!a||!mgValidPhone(a)||!mgValidPhone(b)||firstPhone(a)!==firstPhone(b));}
+function mgDirty(){return !!mgDraft&&Object.keys(mgFields).some(k=>{const e=$('mg_'+k);return e&&mgChanged(k,e.value,mgDraft.before[k]);});}
+function mgMsg(t){const el=$('mgMsg');if(!el)return;el.textContent=t;if(t)el.scrollIntoView({block:'nearest'});}
+async function managerOpen(){if(!managerAllowed||!token||loading)return;if(mgPending){toast('還在確認上次儲存結果，請稍後更新名單。','err');return;}if(mgUncertain){toast('請先更新名單，確認上次修改結果。','err');return;}managerClose();$('managerPanel').hidden=false;managerTouch();mgShell('小誰管家','<div class="mgcard"><h3>先確認是你本人</h3><label for="mgPw">管理者密碼</label><input id="mgPw" type="password" autocomplete="off"><div class="mgactions"><button id="mgUnlock" class="mgmain">打開管家</button></div></div>');$('mgPw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('mgUnlock').click();}});$('mgUnlock').onclick=async()=>{if(mgBusy)return;const epoch=mgEpoch,pw=$('mgPw').value;$('mgPw').value='';if(!pw){mgMsg('請輸入管理者密碼');return;}mgBusy=true;$('mgUnlock').disabled=true;try{const r=await api({action:'adminUnlock',token,password:pw});if(epoch!==mgEpoch)return;if(r.ok&&typeof r.adminToken==='string'&&r.adminToken){mgToken=r.adminToken;managerTouch();mgHome();}else mgMsg('無法開啟管家，請確認管理權限或密碼。');}catch(e){if(epoch===mgEpoch)mgMsg('連線沒成功，請再試一次。');}finally{if(epoch===mgEpoch){mgBusy=false;if($('mgUnlock'))$('mgUnlock').disabled=false;}}};}
+function mgHome(){mgDraft=null;mgShell('小誰管家','<div class="mgcard"><h3>今天要改誰？</h3><input id="mgSearch" aria-label="搜尋姓名" placeholder="搜尋姓名，打錯字也可以" autocomplete="off"><div id="mgResults" aria-live="polite"><small>輸入名字，小誰幫你找。</small></div></div><div id="mgTools" class="mgtools"><button id="mgNew">'+img('svg:search')+'<b>新朋友</b><small>新增人員</small></button><button id="mgCheck">'+img('svg:shield')+'<b>資料檢查</b><small>看看有沒有漏填</small></button></div>');$('mgSearch').oninput=()=>{const q=$('mgSearch').value.trim();mgSearchText=$('mgSearch').value;$('mgTools').hidden=!!q;if(!q){$('mgResults').innerHTML='<small>輸入名字，小誰幫你找。</small>';return;}const exact=people.filter(p=>p.name===q),partial=people.filter(p=>p.name.includes(q)&&p.name!==q),c=[...new Set([...exact,...partial,...batchCandidates(q,people)])];mgResults(c.slice(0,20),c.length?'找到 '+c.length+' 位朋友'+(c.length>20?'（先顯示 20 位）':''):'小誰沒找到，再試試？');if(c.length>20){const more=document.createElement('button');more.className='mgmore';more.textContent='看全部 '+c.length+' 位';more.onclick=()=>mgResults(c,'找到 '+c.length+' 位朋友');$('mgResults').append(more);}};$('mgSearch').value=mgSearchText;if(mgSearchText)$('mgSearch').oninput();$('mgNew').onclick=()=>mgEdit(null);const tool=(icon,t,s,fn)=>{const b=document.createElement('button');b.innerHTML=img(icon)+'<b>'+t+'</b><small>'+s+'</small>';b.onclick=fn;$('mgTools').append(b);};tool('svg:flag','離退名單','查看、恢復在冊',mgArchived);tool('svg:users','批次異動','一次改多位',mgBatch);$('mgCheck').onclick=mgCheck;}
+function mgCheck(){const c=people.filter(p=>!p.phone||!p.unit||!p.yearClass||!batchDate(p,'birth')),noId=people.filter(p=>!p.personId);mgResults(c,c.length?'有 '+c.length+' 位朋友的資料待確認':'目前沒有發現缺漏');if(!noId.length)return;const box=document.createElement('div');box.className='mgdiff';const cap=document.createElement('b');cap.textContent='有 '+noId.length+' 位是直接在試算表新增的';const sm=document.createElement('small');sm.textContent='需補上識別碼才能在管家修改：'+noId.slice(0,10).map(p=>p.name).join('、')+(noId.length>10?' 等':'');const b=document.createElement('button');b.className='mgmain';b.textContent='補上識別碼';b.onclick=async()=>{if(mgBusy||mgPending||mgUncertain||!mgToken)return;const epoch=mgEpoch;mgBusy=true;mgPending=true;mgUncertain=true;b.disabled=true;try{const r=await mgWrite({action:'adminAssignIds',requestId:mgRequestId()});if(epoch!==mgEpoch)return;if(r.ok&&r.committed){mgPending=false;managerClose();const loaded=await loadData();toast(loaded?'已補上 '+(r.count??noId.length)+' 位的識別碼':'已補上，請重新整理',loaded?'ok':'err');}else if(r.blocked||r.adminExpired||r.expired)mgMsg(mgFailMsg(r));else{mgUncertain=false;b.disabled=false;mgMsg(r.msg||'沒有補上');}}catch(e){if(epoch===mgEpoch)mgMsg('連線不穩，無法確認。請關閉管家、更新名單後確認。');}finally{mgPending=false;if(epoch===mgEpoch)mgBusy=false;}};box.append(cap,sm,b);$('mgResults').prepend(box);}
+function mgResults(list,title){const root=$('mgResults');root.replaceChildren();const cap=document.createElement('small');cap.textContent=title||('找到 '+list.length+' 位朋友');root.append(cap);for(const p of list){const b=document.createElement('button');b.className='mgperson';const info=document.createElement('span');info.textContent=p.name;const sm=document.createElement('small');sm.textContent=[p.unit,p.rank,p.yearClass].filter(Boolean).join('・');info.append(sm);const go=document.createElement('span');go.className='mggo';go.textContent='改資料 ›';b.append(info,go);b.onclick=()=>mgEdit(p);root.append(b);}}
+function mgDate(p,k){const v=p?batchDate(p,k):'';return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';}
+function mgEdit(p){if(!mgToken||mgBusy||mgPending)return;const before={};for(const k in mgFields)before[k]=k==='birth'||k==='join'?mgDate(p,k):String(p?.[k]??'');mgDraft={p,before};mgShell(p?'改資料':'新朋友','<div class="mgcard"><h3>'+esc(p?.name||'新增朋友')+'</h3><small>只會儲存改過的資料。</small><div class="mgquick" '+(p?'':'hidden')+'><button id="mgQuickPhone">換電話</button><button id="mgQuickUnit">換單位</button><button id="mgAll">完整資料</button></div><form id="mgForm">'+Object.entries(mgFields).map(([k,l])=>'<div data-mgf="'+k+'"><label for="mg_'+k+'">'+l+'</label><input id="mg_'+k+'" '+(k==='phone'?'inputmode="tel"':k==='birth'||k==='join'?'type="date"':'type="text"')+' value="'+esc(before[k])+'" maxlength="100"></div>').join('')+'<label for="mgReason">修改原因</label><select id="mgReason"><option>資料更新</option><option>原本資料有誤</option><option>人員異動</option></select><div class="mgactions mgsticky"><button type="button" id="mgBack">先不改</button><button class="mgmain" type="submit">確認修改</button></div></form></div>');const focus=k=>{document.querySelectorAll('[data-mgf]').forEach(e=>e.hidden=!!k&&e.dataset.mgf!==k);for(const [id,v] of [['mgQuickPhone','phone'],['mgQuickUnit','unit'],['mgAll','']])$(id).setAttribute('aria-pressed',String(k===v));if(k)$('mg_'+k).focus();};focus('');mgAddSuggestions();$('mgQuickPhone').onclick=()=>focus('phone');$('mgQuickUnit').onclick=()=>focus('unit');$('mgAll').onclick=()=>focus('');$('mgBack').onclick=()=>{if(!mgDirty()||confirm('還沒儲存，要先離開嗎？'))mgHome();};$('mgForm').onsubmit=e=>{e.preventDefault();mgReview();};if(p){const bar=document.createElement('div');bar.className='mgactions';const hist=document.createElement('button');hist.textContent='異動紀錄';hist.onclick=()=>mgHistory(p);const ar=document.createElement('button');ar.textContent='辦理離退';ar.onclick=()=>{if(managerCanLeave()&&confirm('確定將 '+p.name+' 移出在冊名單？可從離退名單恢復。'))mgCommit('adminArchivePerson',p);};bar.append(hist,ar);$('mgForm').after(bar);}}
+function mgAddSuggestions(){for(const k of ['unit','rank','yearClass','blood','skill']){const input=$('mg_'+k);const values=[...new Set(people.map(p=>String(p[k]??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));if(!values.length)continue;const list=document.createElement('datalist');list.id='mgOptions_'+k;for(const v of values){const option=document.createElement('option');option.value=v;list.append(option);}input.setAttribute('list',list.id);input.after(list);}}
+function mgValidPhone(v){const digits=String(v??'').normalize('NFKC').trim().replace(/[\s\-‐‑–—()（）]/g,'');return /^(?:09\d{8}|\+8869\d{8})$/.test(digits);}
+function mgValidDate(v,today){if(!v)return true;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v&&v>= '1900-01-01'&&v<=today;}
+function mgToday(){const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function mgReview(){if(mgUncertain){mgMsg('請先關閉管家並更新名單，確認上次是否存好。');return;}const {p,before}=mgDraft,after={},changes={};for(const k in mgFields){after[k]=$('mg_'+k).value.trim();if(mgChanged(k,after[k],before[k]))changes[k]=after[k];}if(!after.name){mgMsg('姓名還沒填喔');return;}if(changes.name&&people.some(x=>x!==p&&x.name===after.name)){if(!confirm('名單中已有相同姓名，請確認不是重複新增或改錯人。要繼續嗎？'))return;}if(changes.phone&& !mgValidPhone(changes.phone)){mgMsg('手機請填 10 碼，09 開頭；市話請由既有管理流程處理。');return;}if(changes.phone)changes.phone=firstPhone(changes.phone);if(Object.prototype.hasOwnProperty.call(changes,'phone')&&before.phone&&/[,，\/、;；]+/.test(before.phone)&&!confirm('原本有多組電話，這次會取代整個電話欄位。確定要修改嗎？'))return;for(const k of ['birth','join']){if(changes[k]&&!mgValidDate(changes[k],mgToday())){mgMsg(mgFields[k]+'日期不正確，請再確認。');return;}}if((changes.birth||changes.join)&&after.birth&&after.join&&after.join<after.birth){mgMsg('入伍日期不能早於生日，請再確認。');return;}if(!Object.keys(changes).length){mgMsg('這次沒有改到資料喔');return;}if(p&&(!p.personId||p.revision===undefined)){mgMsg('這位是直接在試算表新增的，請先到「資料檢查」補上識別碼再修改。');return;}const reason=$('mgReason').value;const form=$('mgForm');let review=$('mgReview');if(review)review.remove();review=document.createElement('div');review.id='mgReview';review.className='mgcard';review.innerHTML='<h3>小誰幫你確認一下</h3>'+Object.entries(changes).map(([k,v])=>'<div class="mgdiff"><b>'+mgFields[k]+'</b><small>'+esc(before[k]||'未填')+' → '+esc(v||'清空')+'</small></div>').join('')+'<div class="mgactions"><button id="mgCancelReview">再看看</button><button id="mgSave" class="mgmain">儲存</button></div>';form.hidden=true;const quick=$('mgQuickPhone').parentElement;quick.hidden=true;form.after(review);$('mgCancelReview').onclick=()=>{review.remove();form.hidden=false;quick.hidden=!p;};review.scrollIntoView({block:'nearest'});const requestId=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');$('mgSave').onclick=async()=>{if(mgBusy||!mgToken||!token)return;const epoch=mgEpoch;mgBusy=true;mgPending=true;mgUncertain=true;$('mgSave').disabled=true;$('mgCancelReview').disabled=true;try{const r=await mgWrite({action:p?'adminUpdatePerson':'adminCreatePerson',personId:p?.personId,expectedRevision:p?.revision,changes,reason,requestId});if(epoch!==mgEpoch)return;if(r.ok&&r.committed===true){mgPending=false;managerClose();const loaded=await loadData();toast(loaded?'小誰幫你存好囉！':'已儲存，名單更新失敗，請重新整理',loaded?'ok':'err');}else if(r.blocked||r.adminExpired||r.expired){mgUncertain=true;mgMsg(mgFailMsg(r));}else{mgUncertain=false;mgMsg((r.msg||'沒有儲存')+'，資料沒有變更。');if($('mgSave'))$('mgSave').disabled=false;}}catch(e){if(epoch===mgEpoch){mgUncertain=true;mgMsg('連線不穩，無法確認是否存好。請關閉管家、更新名單後確認，先不要重填。');}}finally{mgPending=false;if(epoch===mgEpoch){mgBusy=false;/* uncertain result: require reload */ if($('mgCancelReview'))$('mgCancelReview').disabled=false;}}};}
+
+
+function mgBatch(){mgDraft=null;mgShell('批次異動','<div class="mgcard"><small>搜尋後勾選人員，每次最多 10 位。只修改你指定的欄位。</small><label for="mgBatchQuery">搜尋姓名或單位</label><input id="mgBatchQuery" placeholder="輸入姓名或單位"><div id="mgBatchSelected"></div><div id="mgBatchList"></div><label for="mgBatchUnit">新單位（不填則不改）</label><input id="mgBatchUnit" maxlength="100"><label for="mgBatchRank">新階級（不填則不改）</label><input id="mgBatchRank" maxlength="100"><div class="mgactions"><button id="mgBatchBack">返回</button><button class="mgmain" id="mgBatchApply">確認異動</button></div><div id="mgBatchReport" role="status"></div></div>');const chosen=new Map();const draw=()=>{const root=$('mgBatchList'),q=$('mgBatchQuery').value.trim();root.replaceChildren();$('mgBatchSelected').textContent='已選 '+chosen.size+' 位：'+[...chosen.values()].map(p=>p.name).join('、');if(!q)return;for(const p of people.filter(p=>p.personId&&(p.name.includes(q)||p.unit?.includes(q))).slice(0,30)){const b=document.createElement('button');b.className='mgperson';b.textContent=(chosen.has(p.personId)?'✓ ':'＋ ')+p.name+' · '+p.unit+' · '+p.rank;b.onclick=()=>{if(mgBusy)return;if(chosen.has(p.personId))chosen.delete(p.personId);else if(chosen.size<10)chosen.set(p.personId,p);else return mgMsg('每次最多 10 位');draw();};root.append(b);}};$('mgBatchQuery').oninput=draw;$('mgBatchBack').onclick=()=>{if(!mgBusy)mgHome();};$('mgBatchApply').onclick=async()=>{if(mgBusy||mgPending||mgUncertain)return;const changes={};for(const [k,id] of [['unit','mgBatchUnit'],['rank','mgBatchRank']]){const v=$(id).value.trim();if(v)changes[k]=v;}if(!chosen.size||!Object.keys(changes).length)return mgMsg('請選人員並填入異動內容');const list=[...chosen.values()];if(!confirm('確認修改 '+list.length+' 位：'+list.map(p=>p.name).join('、')+'？\n'+Object.entries(changes).map(([k,v])=>mgFields[k]+' → '+v).join('\n')+'\n逐筆儲存，若遇失敗即停止。'))return;const epoch=mgEpoch;mgBusy=true;mgPending=true;mgUncertain=true;let done=0;try{for(const p of list){if(epoch!==mgEpoch||!token||!mgToken)break;managerTouch();$('mgBatchReport').textContent='已完成 '+done+' / '+list.length+' 位，正在處理 '+p.name;const r=await mgWrite({action:'adminUpdatePerson',personId:p.personId,expectedRevision:p.revision,changes,reason:'批次人員異動',requestId:mgRequestId()});if(!r.ok||!r.committed)throw Error(r.msg||'未確認成功');done++;}if(epoch===mgEpoch){mgPending=false;managerClose();await loadData();toast('批次異動已確認 '+done+' / '+list.length+' 位',done===list.length?'ok':'err');}}catch(e){if(epoch===mgEpoch)mgMsg('已確認 '+done+' / '+list.length+' 位。'+e.message+'；已停止，請更新名單確認，勿整批重送。');}finally{mgPending=false;if(epoch===mgEpoch)mgBusy=false;}};draw();}
+
+async function mgWrite(body){const epoch=mgEpoch;let last=null;for(let i=0;i<3;i++){if(epoch!==mgEpoch)throw Error('管家已關閉');try{if(i>0){const s=await api({action:'adminRequestStatus',token,adminToken:mgToken,requestId:body.requestId});if(s.ok&&s.committed)return {ok:true,committed:true};if(s.ok&&s.status!=='未找到')return {ok:false,blocked:true,msg:'這筆異動目前是「'+s.status+'」，請擁有者在 Apps Script 核對'};if(!s.ok)return Object.assign({blocked:true},s);}return await api(Object.assign({},body,{token,adminToken:mgToken}),45000);}catch(e){last=e;await new Promise(r=>setTimeout(r,1500));}}throw last||Error('network');}
+function mgFailMsg(r){return r.adminExpired?'管家已上鎖，無法確認是否存好。請關閉管家、更新名單後確認。':(r.msg||'這次沒有確認儲存成功')+'。請關閉管家並更新名單，再確認資料。';}
+function mgRequestId(){return crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');}
+async function mgAdminRead(action,args={}){const epoch=mgEpoch;const r=await api({action,token,adminToken:mgToken,...args});if(epoch!==mgEpoch)throw Error('管家已關閉');if(!r.ok)throw Error(r.msg||'請重新開啟管家');return r;}
+async function mgCommit(action,p,args={}){if(mgBusy||mgPending||mgUncertain||!mgToken)return;const epoch=mgEpoch;mgBusy=true;mgPending=true;mgUncertain=true;try{const r=await mgWrite({action,personId:p.personId,expectedRevision:p.revision,reason:'人員異動',requestId:mgRequestId(),...args});if(epoch!==mgEpoch)return;if(r.ok&&r.committed===true){mgPending=false;managerClose();const loaded=await loadData();toast(loaded?'小誰幫你存好囉！':'已儲存，請重新整理',loaded?'ok':'err');}else if(r.blocked||r.adminExpired||r.expired)mgMsg(mgFailMsg(r));else{mgUncertain=false;mgMsg((r.msg||'沒有儲存')+'，資料沒有變更。');}}catch(e){if(epoch===mgEpoch)mgMsg('連線不穩，無法確認是否存好。請關閉管家、更新名單後確認。');}finally{mgPending=false;if(epoch===mgEpoch)mgBusy=false;}}
+async function mgArchived(){mgDraft=null;mgShell('離退名單','<div class="mgcard"><input id="mgArchivedSearch" placeholder="搜尋離退姓名"><div id="mgArchivedList">載入中…</div><button id="mgReturn">返回管家</button></div>');$('mgReturn').onclick=mgHome;const epoch=mgEpoch;try{const r=await mgAdminRead('adminListArchived');if(epoch!==mgEpoch||!$('mgArchivedList'))return;const draw=()=>{const q=$('mgArchivedSearch').value.trim(),root=$('mgArchivedList');root.replaceChildren();for(const p of r.people.filter(p=>!q||p.name.includes(q))){const b=document.createElement('button');b.className='mgperson';b.textContent=p.name+' · '+p.unit+'　恢復 ›';b.onclick=()=>{if(confirm('恢復 '+p.name+' 至在冊名單？'))mgCommit('adminRestorePerson',p);};root.append(b);}if(!root.children.length)root.textContent='沒有符合的人員';};$('mgArchivedSearch').oninput=draw;draw();}catch(e){mgMsg(e.message);}}
+async function mgHistory(p){if(!mgToken||mgBusy||mgPending||!managerCanLeave())return;mgDraft=null;mgShell('異動紀錄','<div class="mgcard"><h3>'+esc(p.name)+'</h3><div id="mgHistoryList">載入中…</div><button id="mgReturn">返回資料</button></div>');$('mgReturn').onclick=()=>mgEdit(p);const epoch=mgEpoch;try{const r=await mgAdminRead('adminHistory',{personId:p.personId});if(epoch!==mgEpoch||!$('mgHistoryList'))return;const root=$('mgHistoryList');root.replaceChildren();const labels={1:'姓名',2:'單位',3:'專長',5:'入伍西元年',6:'入伍民國年',7:'入伍月',8:'入伍日',9:'出生西元年',10:'出生民國年',11:'出生月',12:'出生日',13:'血型',14:'電話',15:'階級',16:'年班',17:'固定識別碼',18:'人員狀態'};for(const [i,h] of r.history.entries()){const card=document.createElement('div');card.className='mgdiff';const cap=document.createElement('b');cap.textContent=h.time+' · '+h.status;card.append(cap);for(const k in h.after){if(k==='17')continue;const detail=document.createElement('small');detail.textContent=(labels[k]||k)+'：'+(h.before[k]||'未填')+' → '+(h.after[k]||'未填');card.append(detail);}if(i===0&&h.status==='完成'&&h.action!=='adminCreatePerson'){const b=document.createElement('button');b.textContent='復原這次異動';b.onclick=()=>{if(confirm('確定復原？'))mgCommit('adminUndo',p,{undoId:h.requestId,reason:'復原異動'});};card.append(b);}root.append(card);}if(!root.children.length)root.textContent='尚無異動紀錄';}catch(e){mgMsg(e.message);}}
+
+window.addEventListener('beforeunload',e=>{if(mgDirty()||mgPending){e.preventDefault();e.returnValue='';}});
+$('managerPanel').addEventListener('pointerdown',managerTouch);$('managerPanel').addEventListener('keydown',managerTouch);
+
 checkUpdate();
 $('loginBtn').addEventListener('click', login);
 $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
