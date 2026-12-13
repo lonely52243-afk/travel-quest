@@ -26,26 +26,28 @@
     --line-soft: #EFECE5;
     --text: #30373B;
     --text2: #5D6367;
-    --muted: #858780;
+    --muted: #696E6B;
     --red: #C65A4B;
     --red-soft: #F8ECE9;
-    --blue: #527F9A;
-    --blue-soft: #EDF3F6;
+    --blue: #344E65;
+    --blue-soft: #EAF0F4;
     --brown: #8A6A45;
     --ok: #4E8A6E;
     --ok-soft: #EAF3EE;
-    --home: #5E8C6A;
+    --home: #48785B;
     --home-soft: #EAF2EC;
+    --monitor: #946B32;
+    --monitor-soft: #F7EFE1;
 
     --serif: "Noto Serif TC", "Songti TC", "Source Han Serif TC", "PMingLiU", Georgia, serif;
     --sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, sans-serif;
     --num: Georgia, "Times New Roman", "Songti TC", serif;
 
-    --r-lg: 20px;
-    --r-md: 14px;
+    --r-lg: 16px;
+    --r-md: 12px;
     --r-sm: 10px;
     --gap: 10px;
-    --shadow: 0 1px 0 rgba(48,55,59,0.03), 0 4px 14px rgba(48,55,59,0.045);
+    --shadow: 0 2px 8px rgba(48,55,59,0.035);
     --shadow-lg: 0 18px 50px rgba(48,55,59,0.16);
   }
 
@@ -57,12 +59,10 @@
     min-height: 100vh;
     display: flex;
     justify-content: center;
-    padding: 14px 12px 28px;
+    padding: 10px 12px 24px;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     background-color: var(--bg);
-    /* 極淡紙張紋理 */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.19 0 0 0 0 0.2 0 0 0 0 0.2 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   @media (display-mode: standalone) {
@@ -72,7 +72,7 @@
     }
   }
 
-  .container { width: 100%; max-width: 640px; display: flex; flex-direction: column; }
+  .container { width: 100%; max-width: 520px; display: flex; flex-direction: column; }
 
   button { font-family: inherit; touch-action: manipulation; color: inherit; }
 
@@ -105,6 +105,7 @@
     gap: 10px;
     padding: 2px 0 8px;
     margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
   }
 
   .mh-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -113,10 +114,10 @@
   .brand-text {
     display: block;
     font-family: var(--serif);
-    font-size: 21px;
+    font-size: 23px;
     font-weight: 900;
-    color: var(--red);
-    letter-spacing: 4px;
+    color: var(--blue);
+    letter-spacing: 2px;
     line-height: 1.3;
     margin: 0;
     white-space: nowrap;
@@ -130,12 +131,12 @@
 
   .brand-help {
     flex-shrink: 0;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border: 1px solid var(--line);
-    border-radius: 50%;
+    border-radius: 12px;
     background: var(--card);
-    color: var(--red);
+    color: var(--blue);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -247,9 +248,9 @@
 
   .month-label {
     font-family: var(--num);
-    font-size: 30px;
+    font-size: 27px;
     font-weight: 700;
-    color: var(--red);
+    color: var(--blue);
     letter-spacing: 1px;
     white-space: nowrap;
     line-height: 1.1;
@@ -257,13 +258,12 @@
 
   .month-label small { font-family: var(--serif); font-size: 16px; color: var(--text); margin-left: 2px; letter-spacing: 0; }
 
-  /* ---------- 主要功能按鈕 ---------- */
   /* ---------- 人員＋月份同一列 ---------- */
-  .topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .topbar .person-btn { width: auto; max-width: 44%; flex: 0 1 auto; min-height: 48px; padding: 6px 10px 6px 6px; gap: 6px; margin: 0; }
-  .topbar .person-btn .pname { font-size: 16px; }
+  .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .topbar .person-btn { width: 100%; min-width: 0; min-height: 46px; padding: 5px 7px; gap: 5px; margin: 0; box-shadow: none; }
+  .topbar .person-btn .pname { font-size: 15px; }
   .topbar .person-btn .pcount { display: none; }
-  .topbar .month-bar { flex: 1; min-width: 0; margin: 0; gap: 4px; }
+  .topbar .month-bar { min-width: 0; margin: 0; gap: 3px; }
   .topbar .nav-btn { width: 44px; height: 44px; flex-shrink: 0; }
 
   /* ---------- 標記種類（點日期就標這一種） ---------- */
@@ -309,14 +309,17 @@
   }
 
   .pen button i.home { background: var(--home); }
-  .pen button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(48,55,59,0.14); }
-  .pen-tip { font-size: 12px; color: var(--muted); text-align: center; margin: 2px 0 8px; min-height: 17px; }
+  .pen button[data-v="監"] i { background: var(--monitor); }
+  .pen button.on { background: var(--blue-soft); color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+  .pen button[data-v="返"].on { background: var(--home-soft); color: var(--home); box-shadow: inset 0 0 0 1px var(--home); }
+  .pen button[data-v="監"].on { background: var(--monitor-soft); color: var(--monitor); box-shadow: inset 0 0 0 1px var(--monitor); }
+  .pen-tip { font-size: 11px; color: var(--muted); text-align: center; margin: 2px 0 6px; min-height: 16px; line-height: 1.5; }
 
   .action-bar {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin: 10px 0 8px;
+    margin: 8px 0 0;
   }
 
   .act-btn {
@@ -324,9 +327,9 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    height: 46px;
+    height: 48px;
     padding: 0 4px;
-    background: var(--card);
+    background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 12px;
     color: var(--text);
@@ -338,7 +341,7 @@
     transition: transform 0.1s, background 0.15s;
   }
 
-  .act-btn .ic { color: var(--red); }
+  .act-btn .ic { color: var(--blue); }
   .act-btn:active { transform: scale(0.97); background: var(--paper); }
   .act-btn.on { border-color: var(--red); color: var(--red); background: var(--red-soft); }
 
@@ -455,11 +458,11 @@
   .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 
   .day {
-    min-height: 50px;
-    background: #FCFCFA;
+    min-height: 51px;
+    background: #FAFAF8;
     border: 1px solid var(--line-soft);
-    border-radius: 12px;
-    padding: 5px 6px;
+    border-radius: 8px;
+    padding: 4px 3px;
     cursor: pointer;
     position: relative;
     display: flex;
@@ -479,7 +482,7 @@
   }
 
   .day.empty { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
-  .day.today { border: 1.5px solid var(--text); }
+  .day.today { border: 1.5px solid var(--red); box-shadow: inset 0 0 0 1px var(--red); }
   .day.holiday { background: var(--red-soft); border-color: #F1DCD7; }
   .day.holiday .day-num { color: var(--red); }
 
@@ -494,7 +497,7 @@
     background: var(--red);
   }
 
-  .day-num { font-family: var(--num); font-size: 15px; font-weight: 700; color: var(--text); line-height: 1; pointer-events: none; }
+  .day-num { font-family: var(--num); font-size: 17px; font-weight: 700; color: var(--text); line-height: 1; pointer-events: none; }
   .day.sunday .day-num { color: var(--red); }
   .day.saturday .day-num { color: var(--blue); }
 
@@ -503,8 +506,8 @@
   /* 印章式留守標記：墨藍、略不規則、極淡印刷紋理 */
   .duty-dot {
     position: relative;
-    width: 29px;
-    height: 29px;
+    width: 27px;
+    height: 27px;
     flex-shrink: 0;
     border-radius: 48% 52% 50% 47% / 51% 47% 53% 49%;
     background:
@@ -531,6 +534,8 @@
       var(--home);
   }
 
+  .duty-dot.monitor { background: var(--monitor); }
+
   .duty-dot::after {
     content: '';
     position: absolute;
@@ -554,7 +559,7 @@
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
     box-shadow: var(--shadow);
-    padding: 12px 14px;
+    padding: 10px 12px;
     margin-top: var(--gap);
   }
 
@@ -587,14 +592,14 @@
   .more-link.open .ic { transform: rotate(180deg); }
 
   /* 留守統計：紙本紀錄欄 */
-  .stat-rows { margin-top: 8px; border-top: 1px dashed var(--line); }
+  .stat-rows { margin-top: 8px; border-top: 1px solid var(--line); }
 
   .stat-row {
     display: flex;
     gap: 10px;
     align-items: baseline;
-    padding: 7px 2px;
-    border-bottom: 1px dashed var(--line);
+    padding: 6px 2px;
+    border-bottom: 1px solid var(--line);
     font-size: 15px;
     line-height: 1.5;
   }
@@ -779,8 +784,8 @@
   .modal {
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 22px;
-    padding: 20px 18px 18px;
+    border-radius: 18px;
+    padding: 18px 16px 16px;
     width: 100%;
     max-width: 420px;
     max-height: 92vh;
@@ -1432,9 +1437,10 @@
 
   @media (max-width: 359px) {
     .topbar { gap: 6px; }
-    .topbar .person-btn { padding: 6px 8px 6px 6px; max-width: 40%; }
+    .topbar .person-btn { padding: 5px 6px; }
     .topbar .person-btn .chev { display: none; }
     .topbar .nav-btn { width: 36px; }
+    .topbar .person-btn .avatar { width: 25px; height: 25px; }
     .topbar .month-center { min-width: 0; gap: 2px; }
     .topbar .year-select { font-size: 13px; }
     .topbar .month-label { font-size: 24px; }
@@ -1445,7 +1451,7 @@
     .seg button { font-size: 12px; }
     .brand-text { font-size: 19px; letter-spacing: 3px; }
     .month-label { font-size: 26px; }
-    .day { min-height: 46px; }
+    .day { min-height: 48px; }
     .duty-dot { width: 25px; height: 25px; font-size: 12px; }
   }
 
@@ -1453,6 +1459,14 @@
     .day { min-height: 70px; padding: 9px; }
     .day-num { font-size: 17px; }
     .duty-dot { width: 38px; height: 38px; font-size: 17px; }
+  }
+
+  /* ---------- 無障礙與動態效果 ---------- */
+  button:focus-visible, select:focus-visible, [contenteditable]:focus-visible {
+    outline: 2px solid var(--blue); outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 </style>
 
@@ -1526,9 +1540,9 @@
 
   <!-- 標記種類：選好再點日期 -->
   <div class="pen" id="pen" role="radiogroup" aria-label="標記種類">
-    <button data-v="留" class="on" onclick="setPen('留')"><i>留</i>留守</button>
-    <button data-v="返" onclick="setPen('返')"><i class="home">返</i>返家</button>
-    <button data-v="監" onclick="setPen('監')"><i>監</i>監控</button>
+    <button role="radio" aria-checked="true" data-v="留" class="on" onclick="setPen('留')"><i>留</i>留守</button>
+    <button role="radio" aria-checked="false" data-v="返" onclick="setPen('返')"><i class="home">返</i>返家</button>
+    <button role="radio" aria-checked="false" data-v="監" onclick="setPen('監')"><i>監</i>監控</button>
   </div>
   <div class="pen-tip" id="penTip"></div>
 
@@ -1568,7 +1582,7 @@
     </div>
   </div>
 
-  <!-- 留守統計 -->
+  <!-- 首頁：當月留守統計與調班歷程 -->
   <div class="card" id="statCard"></div>
 
   <!-- 調班歷程 -->
@@ -1981,9 +1995,12 @@
   const ME = 'me';
 
   /* ---------- 版本 ---------- */
-  const APP_VERSION = '4.5';
+  const APP_VERSION = '4.8';
   const VERSION_SEEN_KEY = 'duty_calendar_version_seen';
   const CHANGELOG = [
+    { v: '4.8', date: '2026/12/14', items: ['還原前驗證備份內容', '不同帳號綁定時確認資料合併', '同步衝突及調班歸還防護'] },
+    { v: '4.7', date: '2026/12/14', items: ['同步版本檢查（搭配後端 v4.1）','同步期間保護本機改動、限制帳號切換'] },
+    { v: '4.6', date: '2026/12/14', items: ['首頁與視窗版面精修，日期與目前標記更清楚', '統一色彩與樣式，監控改用琥珀色', '保留原有功能、資料格式與雲端後端'] },
     { v: '4.5', date: '2026/11/15', items: [
       '調班先選「換留守」或「代理留守」，再選日期和對象；代理點藍色＝別人幫我上，點白色＝我幫別人上',
       '月曆上給出去的日子會標灰色「代」「換」，看得出原本的班',
@@ -2203,6 +2220,23 @@
 
   function newPersonObj(id, name) {
     return { id, name, marks: {}, swaps: [], used: Date.now() };
+  }
+
+  function validStateShape(d) {
+    if (!d || !Array.isArray(d.people) || !d.people.length) return false;
+    const ids = new Set();
+    const date = k => { if (typeof k !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(k)) return false; const t = new Date(k+'T00:00:00Z'); return !isNaN(t.getTime()) && t.toISOString().slice(0,10) === k; };
+    return d.people.every(p => {
+      if (!p || typeof p.id !== 'string' || !p.id || ids.has(p.id) || typeof p.name !== 'string') return false;
+      ids.add(p.id);
+      if (!p.marks || typeof p.marks !== 'object' || Array.isArray(p.marks) || !Object.keys(p.marks).every(k => date(k) && typeof p.marks[k] === 'string')) return false;
+      const swaps = new Set();
+      return Array.isArray(p.swaps) && p.swaps.every(s => {
+        if (!s || typeof s.id !== 'string' || !s.id || swaps.has(s.id)) return false;
+        swaps.add(s.id);
+        return (s.type === 'swap' && date(s.out) && date(s.in) && s.out !== s.in) || (s.type === 'cover' && date(s.out) && !s.in) || (s.type === 'help' && date(s.in) && !s.out);
+      });
+    });
   }
 
   function fixState() {
@@ -2625,7 +2659,7 @@
         const badgeWrap = document.createElement('div');
         badgeWrap.className = 'duty-badge';
         const dot = document.createElement('div');
-        dot.className = 'duty-dot' + (marks[key] === HOME_MARK ? ' home' : '');
+        dot.className = 'duty-dot' + (marks[key] === HOME_MARK ? ' home' : marks[key] === '監' ? ' monitor' : '');
         dot.textContent = marks[key].slice(0, 1);
         badgeWrap.appendChild(dot);
         dayEl.appendChild(badgeWrap);
@@ -3400,6 +3434,7 @@
       const err = dayProblem(f, f === 'out' ? swapOut : swapIn);
       if (err) { showToast(err, 2200); refreshSwapUI(); return; }
     }
+    if (swapReturnOf) { const original = findSwap(p, swapReturnOf); if (!original || original.settled) { showToast('原紀錄已變動，請重新選擇'); closeSwap(); return; } }
     swapSaving = true;
     const s = {
       id: 's' + Date.now() + Math.random().toString(36).slice(2, 5),
@@ -3849,7 +3884,7 @@
     code = code.slice(i + BACKUP_HEAD.length).replace(/\s/g, '');
     let data = null;
     try { data = JSON.parse(decodeURIComponent(escape(atob(code)))); } catch {}
-    if (!data || !Array.isArray(data.people)) { showToast('備份內容壞掉了，請重新複製'); return; }
+    if (!validStateShape(data)) { showToast('備份內容不完整或格式不相容，未還原'); return; }
     const ok = await confirmBox(
       '還原備份？',
       `備份裡有 ${data.people.length} 人的資料。\n目前手機上的全部資料會被蓋掉，無法復原。`,
@@ -4066,7 +4101,7 @@
         const i = p.swaps.findIndex(x => x.id === op.swap.id);
         if (i >= 0) p.swaps[i] = clone(op.swap); else p.swaps.push(clone(op.swap));
       } else if (op.op === 'swapDel') {
-        st.people.forEach(p => { p.swaps = p.swaps.filter(x => x.id !== op.id); });
+        const p = find(op.pid); if (p) p.swaps = p.swaps.filter(x => x.id !== op.id);
       }
     });
     return st;
@@ -4111,14 +4146,18 @@
     if (!cloudReady()) return;
     if (syncing) { syncAgain = true; return; }
     syncing = true;
+    const session = [acctId(), acctPin(), cloudUrl()];
+    const sameSession = () => session[0] === acctId() && session[1] === acctPin() && session[2] === cloudUrl();
     setCloud('busy');
     let changed = false;
     try {
       const j = await api({ action: 'load', id: acctId(), pin: acctPin() });
+      if (!sameSession()) return;
       if (!j.ok) {
         handleCloudError(j);
       } else {
-        const cloud = j.data && Array.isArray(j.data.people) ? j.data : null;
+        if (j.data != null && !validStateShape(j.data)) { setCloud('err', '雲端資料格式異常，已停止同步'); return; }
+        const cloud = j.data || null;
         const sent = clone(cloudPayload());           // 開始同步時手機上的樣子
         const snap = getSnap();
         const ops = diffOps(snap || { people: [] }, sent);
@@ -4132,9 +4171,11 @@
           merged.updatedAt = Date.now();
           const r = await api({
             action: 'save', id: acctId(), pin: acctPin(),
-            state: merged, marks: buildMarkRows(merged), swaps: buildSwapRows(merged), logs
+            revision: j.revision, state: merged, marks: buildMarkRows(merged), swaps: buildSwapRows(merged), logs
           });
-          if (r.ok) lsSet(LOGQ_KEY, JSON.stringify(getLogQ().slice(logs.length)));
+          if (!sameSession()) return;
+          if (r.conflict) { okSave = false; setCloud('err', '其他裝置已更新，請再同步一次'); }
+          else if (r.ok) lsSet(LOGQ_KEY, JSON.stringify(getLogQ().slice(logs.length)));
           else { okSave = false; handleCloudError(r); }
         }
         if (okSave) {
@@ -4143,6 +4184,8 @@
           const later = diffOps(sent, cloudPayload());
           const view = applyOps(clone(merged), later);
           changed = JSON.stringify(view.people) !== JSON.stringify(sent.people);
+          const currentBrand = loadBrand();
+          if (currentBrand !== sent.brand) { view.brand = currentBrand; syncAgain = true; }
           adoptData(view);
           if (later.length) syncAgain = true;
           lastSyncAt = Date.now();
@@ -4151,10 +4194,11 @@
         }
       }
     } catch {
-      setCloud('err', '連不上雲端，改動先存在手機，有網路會自動補傳');
+      if (sameSession()) setCloud('err', '連不上雲端，改動先存在手機，有網路會自動補傳');
+    } finally {
+      syncing = false;
+      if (syncAgain) { syncAgain = false; scheduleSync(); }
     }
-    syncing = false;
-    if (syncAgain) { syncAgain = false; scheduleSync(); }
   }
 
   // 打開網頁、切回網頁時（有排隊中的上傳就交給它）
@@ -4221,6 +4265,7 @@
   }
 
   function saveBackendUrl() {
+    if (syncing) { showToast('同步中，完成後再操作'); return; }
     const u = document.getElementById('cloudUrl').value.trim();
     if (!isScriptUrl(u)) { showToast('網址不對，要是 script.google.com 開頭、/exec 結尾', 2400); return; }
     lsSet(CLOUD_URL_KEY, u);
@@ -4229,6 +4274,7 @@
   }
 
   function resetBackendUrl() {
+    if (syncing) { showToast('同步中，完成後再操作'); return; }
     lsDel(CLOUD_URL_KEY);
     lsDel(SHEET_LINK_KEY);
     document.getElementById('cloudUrl').value = cloudUrl();
@@ -4267,6 +4313,13 @@
   }
 
   async function finishLogin(j, pin) {
+    if (j.data != null && !validStateShape(j.data)) { showToast('雲端資料格式異常，未綁定'); return; }
+    const previous = lsGet('duty_calendar_previous_account');
+    if (hasLocalData() && (previous ? previous !== j.id : (acctName() && acctName() !== j.name))) {
+      const ok = await confirmBox('合併不同帳號的資料？', '這支手機仍有之前的紀錄。繼續會將本機資料合併至新帳號；若不是同一人的資料，請取消。', '確認合併');
+      if (!ok) return;
+    }
+    lsSet('duty_calendar_previous_account', j.id);
     lsSet(ACCT_ID_KEY, j.id);
     lsSet(ACCT_NAME_KEY, j.name);
     lsSet(ACCT_PIN_KEY, pin);
@@ -4285,8 +4338,11 @@
   }
 
   async function cloudLogout() {
+    if (syncing) { showToast('同步中，完成後再操作'); return; }
     const ok = await confirmBox('解除綁定？', '這支手機的紀錄會留著，只是不再自動存到雲端。\n雲端的紀錄也還在，之後可以再綁定。', '解除', false);
     if (!ok) return;
+    if (syncing) { showToast('同步中，完成後再操作'); return; }
+    lsSet('duty_calendar_previous_account', acctId());
     [ACCT_ID_KEY, ACCT_PIN_KEY, LOGQ_KEY, SNAP_KEY].forEach(lsDel);
     clearTimeout(syncTimer);
     syncTimer = null;
