@@ -150,7 +150,7 @@ async function boot(){
  try{
  if(local&&window.top!==window&&location.hostname.endsWith('googleusercontent.com'))throw Error('無法連接 Apps Script')
  if(local){take(JSON.parse(localStorage.getItem(key)||'null')||{tables:blank(),role:'管理者',me:owner,creator:owner});render();return}
- pw=mem('sa-pw');myName=mem('sa-name')
+ pw=mem('sa-pw')
  if(!pw)return showLogin()
  take(await rpc('loadData',pw,myName));render()
  }catch(e){if(!local&&/密碼|嘗試/.test(e.message))return showLogin(e.message);$('status').textContent='載入失敗，請確認授權及網路。'+e.message}
@@ -158,12 +158,12 @@ async function boot(){
 function showLogin(msg){
  $('nav').innerHTML=icon('logo')+'<div class="grow"><strong>監工助手</strong><small>SITE ASSISTANT</small></div>'
  $('status').textContent=''
- $('app').innerHTML='<section><h2>'+icon('gear')+'登入</h2><form onsubmit="return false">'+input('姓名（選填，用於登記者）',myName,v=>myName=v,'text','id="ln" autocomplete="name"')+'<label>密碼<input id="lp" type="password" autocomplete="current-password"></label>'+(msg?'<p class="warn">'+esc(msg)+'</p>':'')+btn('登入',doLogin,'wide primary','type="submit"')+'</form></section>'
+ $('app').innerHTML='<section><h2>'+icon('gear')+'登入</h2><form onsubmit="return false"><label>密碼<input id="lp" type="password" autocomplete="current-password"></label>'+(msg?'<p class="warn">'+esc(msg)+'</p>':'')+btn('登入',doLogin,'wide primary','type="submit"')+'</form></section>'
 }
 async function doLogin(){
- const p=$('lp').value.trim(),n=$('ln').value.trim()
+ const p=$('lp').value.trim()
  if(!p)return
- try{pw=p;myName=n;take(await rpc('loadData',pw,myName));memSet('sa-pw',pw);memSet('sa-name',myName);render()}catch(e){pw='';showLogin(e.message)}
+ try{pw=p;take(await rpc('loadData',pw,myName));memSet('sa-pw',pw);render()}catch(e){pw='';showLogin(e.message)}
 }
 function logout(){if(dirty&&!confirm('尚有未儲存的變更，確定登出？'))return;pw='';memSet('sa-pw','');showLogin()}
 async function reloadNow(){
@@ -414,7 +414,7 @@ function report(){
 function preview(){if(!$('report'))return;let r=report();$('report').textContent=r.text;$('warnings').textContent=r.errors.join('；');$('copy').disabled=!!r.errors.length||!!err}
 const pages=[['人員名冊','people','新增、修改、停用人員'],['監工輪值','date','安排人員及輪值日期'],['廠商及施工資料','building','管理常用工程及位置'],['其他設定','gear','回報格式及資料備份']]
 function manage(){
- if(page==='管理')return section('gear','管理設定',pages.map(([p,ic,sub])=>btn(icon(ic)+'<span class="grow"><b>'+p+'</b><small>'+sub+'</small></span>›',()=>go(p),'menu')).join('')+'<p class="hint" style="text-align:center">監工助手 V2.4</p>')
+ if(page==='管理')return section('gear','管理設定',pages.map(([p,ic,sub])=>btn(icon(ic)+'<span class="grow"><b>'+p+'</b><small>'+sub+'</small></span>›',()=>go(p),'menu')).join('')+'<p class="hint" style="text-align:center">監工助手 V2.5</p>')
  if(!admin()&&page!=='監工輪值')return section('gear',page,'限管理者維護')
  if(page==='監工輪值')return schedule()
  if(page==='其他設定')return settings()
@@ -474,7 +474,7 @@ function swap(x){
 }
 function applySetting(k,v){const i=d.Settings.findIndex(x=>x.key===k);apply('Settings',{...(i<0?{}:d.Settings[i]),key:k,value:v},i,i<0?undefined:d.Settings[i])}
 function settings(){
- return section('gear','其他設定 · V2.4',btn('啟用檢查',health,'wide soft')+'<h3>回報範本</h3><textarea id="tpl" style="height:330px">'+esc(setting('回報範本')||standard)+'</textarea>'+btn('還原預設',()=>$('tpl').value=standard)+' '+btn('套用範本',()=>applySetting('回報範本',$('tpl').value),'primary')+box('過去日期回報必須有進離場',setting('過去日期需進離場')==='是',v=>{setSetting('過去日期需進離場',v?'是':'否');changed()})+(!local?'<h3>登入密碼</h3><small>6 至 40 字、不含空白；改完下次登入用新密碼</small><label>密碼<input value="'+esc(setting('登入密碼'))+'" onchange="'+act(el=>applySetting('登入密碼',el.value.trim()))+'"></label>'+btn('登出',logout,'wide'):'')+btn('建立備份',async()=>{
+ return section('gear','其他設定 · V2.5',btn('啟用檢查',health,'wide soft')+'<h3>回報範本</h3><textarea id="tpl" style="height:330px">'+esc(setting('回報範本')||standard)+'</textarea>'+btn('還原預設',()=>$('tpl').value=standard)+' '+btn('套用範本',()=>applySetting('回報範本',$('tpl').value),'primary')+box('過去日期回報必須有進離場',setting('過去日期需進離場')==='是',v=>{setSetting('過去日期需進離場',v?'是':'否');changed()})+(!local?'<h3>登入密碼</h3><small>6 至 40 字、不含空白；改完下次登入用新密碼</small><label>密碼<input value="'+esc(setting('登入密碼'))+'" onchange="'+act(el=>applySetting('登入密碼',el.value.trim()))+'"></label>'+btn('登出',logout,'wide'):'')+btn('建立備份',async()=>{
  if(dirty)return toast('請先完成儲存')
  if(local)return download('backup.json',JSON.stringify(d))
  try{dialog('<a target="_blank" href="'+esc(await rpc('backup',pw))+'">開啟備份試算表</a>')}catch(e){alert(e.message)}
