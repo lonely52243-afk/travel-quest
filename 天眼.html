@@ -818,7 +818,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwDHcV9hNLwcCWY9KaTcur1
 // 預覽用：true = 使用假資料、不連後端（正式版一律是 false）
 const DEMO = false;
 // ★ 版本：每次發布改這裡
-const APP_VERSION = '4.1.0';
+const APP_VERSION = '4.1.2';
 const CHANGELOG = [
   ['4.0.0','管家後端整合、離退恢復、異動紀錄'],
   ['3.7.0', '管家編輯、搜尋與手機操作整合'],
@@ -1602,7 +1602,7 @@ function shakeLogin() { restart($('lcard'), 'shake'); buzz([30, 40, 30]); $('pw'
 function logoutLocal(msg) {
   managerClose(); managerAllowed=false;
   token = ''; sessionStorage.removeItem('tk'); sessionStorage.removeItem('recent');
-  people = []; view = []; phoneView = []; cur = null; loadSeq++; revealEpoch++; loading = false; clearBatch(); $('batchPanel').classList.add('hidden'); $('batchToggle').setAttribute('aria-expanded','false'); $('batchRun').disabled=false;
+  people = []; view = []; phoneView = []; cur = null; loadSeq++; revealEpoch++; loading = false; batchIds.clear(); clearBatch(); $('batchPanel').classList.add('hidden'); $('batchToggle').setAttribute('aria-expanded','false'); $('batchRun').disabled=false;
   for (const k in idState) delete idState[k];
   flt = Object.assign({}, EMPTY); $('q').value = '';
   closeSheet(true); clearTimeout(idleT); clearTimeout(qT); loadedAt=null; navList=null; navIdx=-1; statD=[]; statAllD=[]; statDirty=true; sugs=[]; sugIdx=-1;
@@ -1628,7 +1628,7 @@ async function login() {
 }
 let loadSeq = 0, loading = false;
 async function loadData() {
-  const seq = ++loadSeq; loading = true; managerClose(); closeSheet(true); resetBatchResult(); $('batchRun').disabled=true; for(const k in idState) delete idState[k]; navList=null; navIdx=-1;
+  const seq = ++loadSeq; loading = true; managerClose(); closeSheet(true); resetBatchResult(); $('batchRun').disabled=true; for(const k in idState) delete idState[k]; batchIds.clear(); batchIdFail.clear(); batchIdSeq++; batchIdBusy=false; navList=null; navIdx=-1;
   showApp(true);
   $('status').innerHTML = '<i style="background:var(--amber);box-shadow:0 0 6px var(--amber)"></i>資料載入中…';
   if (!people.length) $('home').innerHTML = '<div class="loading">' + img(IMG.loading) + '資料載入中…</div>';
@@ -2451,6 +2451,24 @@ async function toggleId(btn) {
     if (r.ok) { idState[p.row] = r.id; renderSheet(); } else toast(r.msg || '讀取失敗', 'err');
   } catch (e) { if(token===requestToken&&requestSeq===loadSeq&&requestEpoch===revealEpoch&&cur===p&&!document.hidden) toast('連線失敗', 'err'); } finally { btn.disabled = false; }
 }
+// 複製人員資料：一律附完整身分證（沒按「顯示」也會向後端取，只放進剪貼簿，畫面仍維持遮蔽）
+function copyPerson(p, el) {
+  const ok = function () { buzz(); flash(el, '已複製'); }, fail = function () { toast('無法複製，請改用長按選取文字', 'err'); };
+  const known = idState[p.row] || batchIds.get(p);
+  if (known || !p.idMask || !token) { copyToClipboard(copyText(p, known)).then(ok, fail); return; }
+  const reqTok = token, reqSeq = loadSeq;
+  const textPromise = api({ action: 'reveal', token: token, row: p.row, personId: p.personId, expectedRevision: p.revision }).then(function (r) {
+    if (token !== reqTok || reqSeq !== loadSeq) throw Error('changed');
+    if (r.expired) { logoutLocal(r.msg); throw Error('expired'); }
+    if (!r.ok || !r.id) { toast((r.msg || '讀取失敗') + '，這次複製不含身分證', 'err'); return copyText(p, ''); }
+    batchIds.set(p, r.id); return copyText(p, r.id);
+  });
+  // iPhone Safari 要求按下當下就寫入剪貼簿，所以先佔位、等身分證取回後再填入
+  if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write && window.isSecureContext) {
+    navigator.clipboard.write([new ClipboardItem({ 'text/plain': textPromise.then(function (s) { return new Blob([s], { type: 'text/plain' }); }) })])
+      .then(ok, function () { textPromise.then(copyToClipboard).then(ok, fail); });
+  } else textPromise.then(copyToClipboard).then(ok, fail);
+}
 function flash(el, text, icon) {
   const old = el.innerHTML; el.classList.add('done'); el.innerHTML = img(icon || IMG.b.copy) + text;
   setTimeout(function () { el.classList.remove('done'); el.innerHTML = old; }, 1300);
@@ -2593,7 +2611,7 @@ $('app').addEventListener('click', function (e) {
     const on = isFav(cur); toast(on ? '已加入常用，首頁可看到' : '已移出常用', on ? 'ok' : ''); buzz(on ? 15 : 8);
     if (tab === 'search' && hasFilter()) renderResults();
   }
-  else if (act === 'copy' && cur) copyToClipboard(copyText(cur, idState[cur.row])).then(function () { buzz(); flash(el, '已複製'); }, function () { toast('無法複製，請改用長按選取文字', 'err'); });
+  else if (act === 'copy' && cur) copyPerson(cur, el);
   else if (act === 'vcf' && cur) {
     const url = URL.createObjectURL(new Blob([vcardText(cur)], { type: 'text/vcard;charset=utf-8' }));
     const a = document.createElement('a'); a.href = url; a.download = cur.name + '.vcf'; document.body.appendChild(a); a.click(); a.remove();
@@ -2624,7 +2642,7 @@ $('updBar').addEventListener('click', function () { if(!managerCanLeave()||mgPen
 
 const batchFields = {
  '電話':p=>dialPhone(p.phone)?firstPhone(p.phone):'', '生日':p=>batchDate(p,'birth'), '年班':p=>p.yearClass,
- '身分證':p=> /^[A-Z]\*{5,8}\d{1,4}$/i.test(String(p.idMask||''))?p.idMask:'', '單位':p=>p.unit?unitLabel(p.unit):'', '專長':p=>p.skill,
+ '身分證':p=> batchIds.get(p) || (/^[A-Z]\*{5,8}\d{1,4}$/i.test(String(p.idMask||''))?p.idMask:''), '單位':p=>p.unit?unitLabel(p.unit):'', '專長':p=>p.skill,
  '血型':p=>p.blood, '入伍日期':p=>batchDate(p,'join'), '年資':p=>batchDate(p,'join')&&Number.isFinite(westYear(p.joinY,p.joinRY))?serviceText(p):''
 };
 function batchDate(p, prefix) {
@@ -2652,6 +2670,20 @@ function batchSoundScore(a,b){const av=Array.from(batchVariantKey(a)),bv=Array.f
 function batchReason(q,v){if(batchVariantKey(q)===batchVariantKey(v))return '名字有相似字形';if(batchVariantKey(v).includes(batchVariantKey(q)))return '名字包含這些字';if(Number.isFinite(batchSoundScore(q,v)))return '名字讀音很像';return batchDistance(batchVariantKey(q),batchVariantKey(v))===1?'名字很相似':'可能是這位';}
 
 const batchCandidateCache = new WeakMap();
+// 多人找找的完整身分證：只在選了「身分證」欄位時向後端逐筆取得，只存在記憶體，更新名單或登出就清除。
+const batchIds = new Map(), batchIdFail = new Map(); let batchIdBusy = false, batchIdSeq = 0;
+async function batchFetchIds(list){
+ const seq=++batchIdSeq, load=loadSeq; batchIdBusy=true;
+ try{for(const p of list){
+  if(seq!==batchIdSeq||load!==loadSeq||!token)return;
+  try{const r=await api({action:'reveal',token,row:p.row,personId:p.personId,expectedRevision:p.revision});
+   if(seq!==batchIdSeq||load!==loadSeq||!token)return;
+   if(r.expired){logoutLocal('登入已過期，請重新登入');return;}
+   if(r.ok&&r.id)batchIds.set(p,r.id);else{batchIdFail.set(p,r.msg||'無法取得');if(/次數/.test(r.msg||''))list.forEach(x=>{if(!batchIds.has(x)&&!batchIdFail.has(x))batchIdFail.set(x,r.msg);});}
+  }catch(e){batchIdFail.set(p,'連線不穩');}
+  if(seq===batchIdSeq&&load===loadSeq&&token)runBatchReview();
+ }}finally{if(seq===batchIdSeq){batchIdBusy=false;if(load===loadSeq&&token)runBatchReview();}}
+}
 function batchCandidates(n,source){
  const q=batchNameKey(n); if(!q||q.length>40)return [];
  let cache=batchCandidateCache.get(source);if(!cache){cache=new Map();batchCandidateCache.set(source,cache);}
@@ -2682,7 +2714,7 @@ function batchLookup(raw, source, fields, format, choices=new Map()) {
  if(used.has(p)){merged.push(n+' → '+p.name);return;}used.add(p);matched++;const name=String(p.name||'').trim();const values=fields.map(f=>String(batchFields[f](p)||'').replace(/[\r\n\t]+/g,' '));
  const missing=fields.filter((f,i)=>!values[i]);if(missing.length)issues.push(name+'：還沒有填 '+missing.join('、'));
  lines.push(format==='detail'?[name,...fields.map((f,i)=>f+'：'+(values[i]||'未填'))].join('\n'):[name,...values.map((v,i)=>fields.length>1?fields[i]+'：'+(v||'未填'):(v||'（未填）'))].join('　'));
- });return {lines,issues,pending,skipped,merged,matched,total:unique.length,duplicates:names.length-unique.length};
+ });return {lines,issues,pending,skipped,merged,matched,used:[...used],total:unique.length,duplicates:names.length-unique.length};
 }
 const batchChoices=new Map();
 let batchLines=[],batchEpoch=0;
@@ -2711,7 +2743,7 @@ async function buildBatchImages(){
  }
  if(epoch===batchEpoch){$('batchImage').disabled=false;toast('圖片做好囉！可以分享或儲存','ok');}
 }
-function clearBatch(){ $('batchNames').value=''; $('batchTitle').value=''; updateBatchCount(); resetBatchResult(); }
+function clearBatch(){ batchIdFail.clear(); batchIdSeq++; batchIdBusy=false; $('batchNames').value=''; $('batchTitle').value=''; updateBatchCount(); resetBatchResult(); }
 $('batchToggle').addEventListener('click',function(){const open=$('batchPanel').classList.toggle('hidden')===false;this.setAttribute('aria-expanded',String(open));if(open) $('batchPanel').scrollIntoView({block:'nearest'});});
 $('batchNames').addEventListener('input',()=>{updateBatchCount();const remaining=new Set(batchNamesList($('batchNames').value));for(const n of batchChoices.keys())if(!remaining.has(n))batchChoices.delete(n);resetBatchResult(true);});
 $('batchClear').addEventListener('click',clearBatch);
@@ -2724,8 +2756,12 @@ function runBatchReview(){
  const fields=[...document.querySelectorAll('[name=batchField]:checked')].map(el=>el.value),format=$('batchFormat').value;
  const r=batchLookup($('batchNames').value,people,fields,format,batchChoices);
  if(!r.total){resetBatchResult();toast('先貼上要找的名字喔');return;}
- batchLines=r.pending.length?[]:r.lines;clearBatchImages();$('batchResult').classList.remove('hidden');$('batchOutput').value=batchLines.join(format==='detail'?'\n\n':'\n');
- $('batchStatus').textContent='共 '+r.total+' 筆・找到 '+r.matched+' 位・待確認 '+r.pending.length+' 筆'+(r.skipped.length?'・略過 '+r.skipped.length+' 筆':'')+(r.duplicates?'・跳過重複 '+r.duplicates+' 筆':'')+(r.merged.length?'・合併同一人 '+r.merged.length+' 筆':'');
+ const wantId=fields.includes('身分證')&&!r.pending.length, needId=wantId?r.used.filter(p=>p.idMask&&!batchIds.has(p)&&!batchIdFail.has(p)):[];
+ if(needId.length&&!batchIdBusy){batchFetchIds(needId);}
+ const idWait=wantId&&batchIdBusy, idFails=wantId?r.used.filter(p=>batchIdFail.has(p)):[];
+ if(idFails.length)r.issues.push('身分證未能取得完整號碼（'+idFails.length+' 位，顯示遮蔽）：'+idFails.map(p=>p.name).join('、')+'－'+batchIdFail.get(idFails[0]));
+ batchLines=r.pending.length||idWait?[]:r.lines;clearBatchImages();$('batchResult').classList.remove('hidden');$('batchOutput').value=batchLines.join(format==='detail'?'\n\n':'\n');
+ $('batchStatus').textContent='共 '+r.total+' 筆・找到 '+r.matched+' 位・待確認 '+r.pending.length+' 筆'+(r.skipped.length?'・略過 '+r.skipped.length+' 筆':'')+(r.duplicates?'・跳過重複 '+r.duplicates+' 筆':'')+(r.merged.length?'・合併同一人 '+r.merged.length+' 筆':'')+(idWait?'・正在取得完整身分證（'+r.used.filter(p=>batchIds.has(p)).length+' / '+r.used.length+'）':'');
  $('batchIssues').textContent=[...r.issues,...r.skipped.map(n=>n+'：已略過'),...r.merged.map(n=>n+'：同一位，已合併'),...(r.pending.length?['先確認下面的名字，就可以分享囉！']:[])].join('\n');$('batchCopy').disabled=!batchLines.length;$('batchShareArea').hidden=!batchLines.length;
  const host=$('batchReview');host.replaceChildren();
  if(batchChoices.size){const history=document.createElement('details');history.className='batch-review batch-history';const label=document.createElement('summary');label.textContent='已確認的名字（'+batchChoices.size+'）・可重選';history.append(label);
@@ -2768,7 +2804,7 @@ function mgToday(){const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth
 function mgReview(){if(mgUncertain){mgMsg('請先關閉管家並更新名單，確認上次是否存好。');return;}const {p,before}=mgDraft,after={},changes={};for(const k in mgFields){after[k]=$('mg_'+k).value.trim();if(mgChanged(k,after[k],before[k]))changes[k]=after[k];}if(!after.name){mgMsg('姓名還沒填喔');return;}if(changes.name&&people.some(x=>x!==p&&x.name===after.name)){if(!confirm('名單中已有相同姓名，請確認不是重複新增或改錯人。要繼續嗎？'))return;}if(changes.phone&& !mgValidPhone(changes.phone)){mgMsg('手機請填 10 碼，09 開頭；市話請由既有管理流程處理。');return;}if(changes.phone)changes.phone=firstPhone(changes.phone);if(Object.prototype.hasOwnProperty.call(changes,'phone')&&before.phone&&/[,，\/、;；]+/.test(before.phone)&&!confirm('原本有多組電話，這次會取代整個電話欄位。確定要修改嗎？'))return;for(const k of ['birth','join']){if(changes[k]&&!mgValidDate(changes[k],mgToday())){mgMsg(mgFields[k]+'日期不正確，請再確認。');return;}}if((changes.birth||changes.join)&&after.birth&&after.join&&after.join<after.birth){mgMsg('入伍日期不能早於生日，請再確認。');return;}if(!Object.keys(changes).length){mgMsg('這次沒有改到資料喔');return;}if(p&&(!p.personId||p.revision===undefined)){mgMsg('這位是直接在試算表新增的，請先到「資料檢查」補上識別碼再修改。');return;}const reason=$('mgReason').value;const form=$('mgForm');let review=$('mgReview');if(review)review.remove();review=document.createElement('div');review.id='mgReview';review.className='mgcard';review.innerHTML='<h3>小誰幫你確認一下</h3>'+Object.entries(changes).map(([k,v])=>'<div class="mgdiff"><b>'+mgFields[k]+'</b><small>'+esc(before[k]||'未填')+' → '+esc(v||'清空')+'</small></div>').join('')+'<div class="mgactions"><button id="mgCancelReview">再看看</button><button id="mgSave" class="mgmain">儲存</button></div>';form.hidden=true;const quick=$('mgQuickPhone').parentElement;quick.hidden=true;form.after(review);$('mgCancelReview').onclick=()=>{review.remove();form.hidden=false;quick.hidden=!p;};review.scrollIntoView({block:'nearest'});const requestId=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');$('mgSave').onclick=async()=>{if(mgBusy||!mgToken||!token)return;const epoch=mgEpoch;mgBusy=true;mgPending=true;mgUncertain=true;$('mgSave').disabled=true;$('mgCancelReview').disabled=true;try{const r=await mgWrite({action:p?'adminUpdatePerson':'adminCreatePerson',personId:p?.personId,expectedRevision:p?.revision,changes,reason,requestId});if(epoch!==mgEpoch)return;if(r.ok&&r.committed===true){mgPending=false;managerClose();const loaded=await loadData();toast(loaded?'小誰幫你存好囉！':'已儲存，名單更新失敗，請重新整理',loaded?'ok':'err');}else if(r.blocked||r.adminExpired||r.expired){mgUncertain=true;mgMsg(mgFailMsg(r));}else{mgUncertain=false;mgMsg((r.msg||'沒有儲存')+'，資料沒有變更。');if($('mgSave'))$('mgSave').disabled=false;}}catch(e){if(epoch===mgEpoch){mgUncertain=true;mgMsg('連線不穩，無法確認是否存好。請關閉管家、更新名單後確認，先不要重填。');}}finally{mgPending=false;if(epoch===mgEpoch){mgBusy=false;/* uncertain result: require reload */ if($('mgCancelReview'))$('mgCancelReview').disabled=false;}}};}
 
 
-function mgBatch(){mgDraft=null;mgShell('批次異動','<div class="mgcard"><small>搜尋後勾選人員，每次最多 10 位。只修改你指定的欄位。</small><label for="mgBatchQuery">搜尋姓名或單位</label><input id="mgBatchQuery" placeholder="輸入姓名或單位"><div id="mgBatchSelected"></div><div id="mgBatchList"></div><label for="mgBatchUnit">新單位（不填則不改）</label><input id="mgBatchUnit" maxlength="100"><label for="mgBatchRank">新階級（不填則不改）</label><input id="mgBatchRank" maxlength="100"><div class="mgactions"><button id="mgBatchBack">返回</button><button class="mgmain" id="mgBatchApply">確認異動</button></div><div id="mgBatchReport" role="status"></div></div>');const chosen=new Map();const draw=()=>{const root=$('mgBatchList'),q=$('mgBatchQuery').value.trim();root.replaceChildren();$('mgBatchSelected').textContent='已選 '+chosen.size+' 位：'+[...chosen.values()].map(p=>p.name).join('、');if(!q)return;for(const p of people.filter(p=>p.personId&&(p.name.includes(q)||p.unit?.includes(q))).slice(0,30)){const b=document.createElement('button');b.className='mgperson';b.textContent=(chosen.has(p.personId)?'✓ ':'＋ ')+p.name+' · '+p.unit+' · '+p.rank;b.onclick=()=>{if(mgBusy)return;if(chosen.has(p.personId))chosen.delete(p.personId);else if(chosen.size<10)chosen.set(p.personId,p);else return mgMsg('每次最多 10 位');draw();};root.append(b);}};$('mgBatchQuery').oninput=draw;$('mgBatchBack').onclick=()=>{if(!mgBusy)mgHome();};$('mgBatchApply').onclick=async()=>{if(mgBusy||mgPending||mgUncertain)return;const changes={};for(const [k,id] of [['unit','mgBatchUnit'],['rank','mgBatchRank']]){const v=$(id).value.trim();if(v)changes[k]=v;}if(!chosen.size||!Object.keys(changes).length)return mgMsg('請選人員並填入異動內容');const list=[...chosen.values()];if(!confirm('確認修改 '+list.length+' 位：'+list.map(p=>p.name).join('、')+'？\n'+Object.entries(changes).map(([k,v])=>mgFields[k]+' → '+v).join('\n')+'\n逐筆儲存，若遇失敗即停止。'))return;const epoch=mgEpoch;mgBusy=true;mgPending=true;mgUncertain=true;let done=0;try{for(const p of list){if(epoch!==mgEpoch||!token||!mgToken)break;managerTouch();$('mgBatchReport').textContent='已完成 '+done+' / '+list.length+' 位，正在處理 '+p.name;const r=await mgWrite({action:'adminUpdatePerson',personId:p.personId,expectedRevision:p.revision,changes,reason:'批次人員異動',requestId:mgRequestId()});if(!r.ok||!r.committed)throw Error(r.msg||'未確認成功');done++;}if(epoch===mgEpoch){mgPending=false;managerClose();await loadData();toast('批次異動已確認 '+done+' / '+list.length+' 位',done===list.length?'ok':'err');}}catch(e){if(epoch===mgEpoch)mgMsg('已確認 '+done+' / '+list.length+' 位。'+e.message+'；已停止，請更新名單確認，勿整批重送。');}finally{mgPending=false;if(epoch===mgEpoch)mgBusy=false;}};draw();}
+function mgBatch(){mgDraft=null;mgShell('批次異動','<div class="mgcard"><small>搜尋後勾選人員，每次最多 10 位。只修改你指定的欄位。</small><label for="mgBatchQuery">搜尋姓名或單位</label><input id="mgBatchQuery" placeholder="輸入姓名或單位"><div id="mgBatchSelected"></div><div id="mgBatchList"></div><label for="mgBatchUnit">新單位（不填則不改）</label><input id="mgBatchUnit" maxlength="100"><label for="mgBatchRank">新階級（不填則不改）</label><input id="mgBatchRank" maxlength="100"><div class="mgactions"><button id="mgBatchBack">返回</button><button class="mgmain" id="mgBatchApply">確認異動</button></div><div id="mgBatchReport" role="status"></div></div>');const chosen=new Map();const draw=()=>{const root=$('mgBatchList'),q=$('mgBatchQuery').value.trim();root.replaceChildren();$('mgBatchSelected').textContent='已選 '+chosen.size+' 位：'+[...chosen.values()].map(p=>p.name).join('、');if(!q)return;for(const p of people.filter(p=>p.personId&&(p.name.includes(q)||p.unit?.includes(q))).slice(0,30)){const b=document.createElement('button');b.className='mgperson';b.textContent=(chosen.has(p.personId)?'✓ ':'＋ ')+p.name+' · '+p.unit+' · '+p.rank;b.onclick=()=>{if(mgBusy)return;if(chosen.has(p.personId))chosen.delete(p.personId);else if(chosen.size<10)chosen.set(p.personId,p);else return mgMsg('每次最多 10 位');draw();};root.append(b);}};$('mgBatchQuery').oninput=draw;$('mgBatchBack').onclick=()=>{if(!mgBusy)mgHome();};$('mgBatchApply').onclick=async()=>{if(mgBusy||mgPending||mgUncertain)return;const changes={};for(const [k,id] of [['unit','mgBatchUnit'],['rank','mgBatchRank']]){const v=$(id).value.trim();if(v)changes[k]=v;}if(!chosen.size||!Object.keys(changes).length)return mgMsg('請選人員並填入異動內容');const list=[...chosen.values()];if(!confirm('確認修改 '+list.length+' 位：'+list.map(p=>p.name).join('、')+'？\n'+Object.entries(changes).map(([k,v])=>mgFields[k]+' → '+v).join('\n')+'\n逐筆儲存，若遇失敗即停止。'))return;const epoch=mgEpoch;mgBusy=true;mgPending=true;mgUncertain=true;const ok=[];let bad=null,unsure=false;try{for(const p of list){if(epoch!==mgEpoch||!token||!mgToken)break;managerTouch();$('mgBatchReport').textContent='已完成 '+ok.length+' / '+list.length+' 位，正在處理 '+p.name;let r;try{r=await mgWrite({action:'adminUpdatePerson',personId:p.personId,expectedRevision:p.revision,changes,reason:'批次人員異動',requestId:mgRequestId()});}catch(e){bad={p,msg:'連線不穩，無法確認是否存好'};unsure=true;break;}if(!(r.ok&&r.committed)){bad={p,msg:r.msg||'未確認成功'};unsure=!!(r.blocked||r.adminExpired||r.expired);break;}ok.push(p);}if(epoch!==mgEpoch)return;if(!bad&&ok.length===list.length){mgPending=false;managerClose();await loadData();toast('批次異動已完成 '+ok.length+' 位','ok');return;}const rest=list.filter(p=>!ok.includes(p)&&p!==(bad&&bad.p));const rep=$('mgBatchReport');rep.style.whiteSpace='pre-line';rep.textContent=['批次已停止，請勿整批重送。','✔ 已完成（'+ok.length+'）：'+(ok.map(p=>p.name).join('、')||'無'),(unsure?'？ 無法確認（':'✘ 失敗（')+(bad?1:0)+'）：'+(bad?bad.p.name+'－'+bad.msg:'無'),'… 未處理（'+rest.length+'）：'+(rest.map(p=>p.name).join('、')||'無'),'請關閉管家、更新名單後，再處理未完成的人員。'].join('\n');rep.scrollIntoView({block:'nearest'});}finally{mgPending=false;if(epoch===mgEpoch)mgBusy=false;}};draw();}
 
 async function mgWrite(body){const epoch=mgEpoch;let last=null;for(let i=0;i<3;i++){if(epoch!==mgEpoch)throw Error('管家已關閉');try{if(i>0){const s=await api({action:'adminRequestStatus',token,adminToken:mgToken,requestId:body.requestId});if(s.ok&&s.committed)return {ok:true,committed:true};if(s.ok&&s.status!=='未找到')return {ok:false,blocked:true,msg:'這筆異動目前是「'+s.status+'」，請擁有者在 Apps Script 核對'};if(!s.ok)return Object.assign({blocked:true},s);}return await api(Object.assign({},body,{token,adminToken:mgToken}),45000);}catch(e){last=e;await new Promise(r=>setTimeout(r,1500));}}throw last||Error('network');}
 function mgFailMsg(r){return r.adminExpired?'管家已上鎖，無法確認是否存好。請關閉管家、更新名單後確認。':(r.msg||'這次沒有確認儲存成功')+'。請關閉管家並更新名單，再確認資料。';}
