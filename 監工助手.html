@@ -11,6 +11,7 @@ section,article,dialog{background:white;border:1px solid #dce7eb;border-radius:1
 button.dark{background:#22516f;border-color:#22516f;color:white}button.add{border:1px dashed #9fc3cb;background:#fff;color:#278496}.out{margin-top:16px}.empty{text-align:center;color:#547082;padding:10px}.empty img{width:130px;height:auto}.lm{text-align:center}.lm img{width:84px;height:84px}
 dialog.sheet{margin:auto auto var(--kb,0px);width:100%;max-width:640px;max-height:min(88dvh,calc(var(--vvh,100vh) - 20px));border-radius:20px 20px 0 0;padding:0;border-bottom:0}.sheetin{padding:16px 16px calc(16px + env(safe-area-inset-bottom));overflow:auto;max-height:min(88dvh,calc(var(--vvh,100vh) - 20px))}#status.bad{position:sticky;top:0;z-index:5;background:#fdeee3;border-bottom:1px solid #f0c9ae}.sheetin h3{margin:0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button{min-height:36px;padding:3px 12px;background:#e0f1f3;border-color:transparent;border-radius:99px;font-weight:500}.prow{display:flex;align-items:center;gap:8px}.prow[hidden]{display:none}button.pb{flex:1;display:flex;gap:10px;align-items:center;text-align:left;min-height:52px;border:0;border-top:1px solid #eef3f4;border-radius:0;background:none;padding:0;font-weight:500;color:#203e51}.pb .ck{width:22px;height:22px;border:2px solid #9fb4bd;border-radius:6px;flex:none}.pb.on .ck{background:#217c89 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/16px no-repeat;border-color:#217c89}a.tel{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;flex:none}
 .cal .wkd{color:#c0392b}.cal .plan small{color:#b4541c}.cal .fin small{color:#23703f}
+.foot{text-align:right;margin-top:2px}button.lk.warn{color:#a44621}
 </style>
 <header><nav id="nav"></nav></header><div id="status">載入中…</div><main id="app"></main><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
@@ -108,7 +109,7 @@ const S=(function shared_(){
  check(x.staff.filter(n=>!(old?.staff||[]).includes(n)).every(n=>ctx.hasFull('監工',n)),'監工須為啟用中的監工（階級＋姓名）')
  }else if(t==='JobEvents'){
  check(idOK(x.id)&&eventTypes.includes(x.type),'異動類型錯誤')
- check(x.type==='調整'?qty(x.cars)&&qty(x.people)&&!x.time:validTime(x.time)&&x.cars==null&&x.people==null,'請檢查異動或時間')
+ check(x.type==='調整'?qty(x.cars)&&qty(x.people)&&!x.time:(validTime(x.time)||x.time==='')&&x.cars==null&&x.people==null,'請檢查異動或時間')  // 進場／離場的時間留空＝撤銷誤按
  if(!old){const j=ctx.job(x.job);check(j&&j.active&&j.date<=today(),'只可追加當日或過去、且未取消的施工紀錄')}
  }else if(t==='WorkTemplates'){checkPlan(x);check(phoneOK(x.vphone),'廠商電話格式錯誤');bool()
  }else if(t==='Settings'){
@@ -258,7 +259,7 @@ function copy(s){if(!navigator.clipboard)return manual(s);navigator.clipboard.wr
 function manual(s){dialog('<textarea readonly>'+esc(s)+'</textarea>請長按複製');$('modal').querySelector('textarea').select()}
 function phone(p){return p?.phone?btn(icon('phone'),()=>dialog('<h3>'+esc(p.contact||p.name)+'</h3><a href="tel:'+esc(p.phone.replace(/[^+0-9]/g,''))+'">撥打電話</a> '+btn('複製號碼',()=>copy(p.phone))+' '+btn('加入聯絡人',()=>download('contact.vcf',vcard(p),'text/vcard'))),'','aria-label="聯絡方式"'):''}
 function vcard(p){let n=(p.contact||p.name).replace(/[\\,;]/g,'\\$&').replace(/[\r\n]/g,' ');return 'BEGIN:VCARD\r\nVERSION:3.0\r\nFN:'+n+'\r\nN:'+n+';;;;\r\nTEL;TYPE=CELL:'+p.phone.replace(/[^0-9+]/g,'')+'\r\nEND:VCARD\r\n'}
-const person=name=>d.Persons.find(p=>p.role===roles[0]&&p.name===name),full=p=>p?p.rank+p.name:'',active=t=>d[t].filter(x=>x.active),choices=t=>[...new Set([...d.WorkTemplates.filter(x=>x.active),...d.Jobs.filter(x=>x.active)].map(x=>x[OPT[t]]).filter(Boolean))].sort(),vendorPhone=n=>{const w=d.WorkTemplates.find(x=>x.vendor===n&&x.vphone);return w?{name:n,phone:w.vphone}:null},jobs=s=>d.Jobs.filter(j=>j.date===s&&j.active),duty=()=>d.DailyDuty.find(x=>x.date===day)||{date:day,d1:'',d2:''},events=j=>d.JobEvents.filter(e=>e.job===j.id),last=(j,t)=>events(j).filter(e=>e.type===t).pop()
+const person=name=>d.Persons.find(p=>p.role===roles[0]&&p.name===name),full=p=>p?p.rank+p.name:'',active=t=>d[t].filter(x=>x.active),choices=t=>[...new Set([...d.WorkTemplates.filter(x=>x.active),...d.Jobs.filter(x=>x.active)].map(x=>x[OPT[t]]).filter(Boolean))].sort(),vendorPhone=n=>{const w=d.WorkTemplates.find(x=>x.vendor===n&&x.vphone);return w?{name:n,phone:w.vphone}:null},jobs=s=>d.Jobs.filter(j=>j.date===s&&j.active),duty=()=>d.DailyDuty.find(x=>x.date===day)||{date:day,d1:'',d2:''},events=j=>d.JobEvents.filter(e=>e.job===j.id),last=(j,t)=>{const e=events(j).filter(e=>e.type===t).pop();return e&&(t==='調整'||e.time)?e:undefined}
 const setting=k=>d.Settings.find(x=>x.key===k)?.value
 function setSetting(k,v){const r=d.Settings.find(x=>x.key===k);if(r)r.value=v;else d.Settings.push({key:k,value:v})}
 function roster(s){
@@ -370,7 +371,7 @@ function home(){
  +'<section class="fold">'+(can()?pasteBox()+quick():'')+dutyBox()+'</section>'
  +'<h2 class="jt">施工項目<span>'+L.length+'</span></h2>'
  +(L.length?L.map((j,i)=>job(j,i,L)).join(''):'<div class="empty"><img src="'+IMG.empty+'" alt=""><p>尚無施工項目</p></div>')
- +(can()?btn('＋ 新增施工',newJob,'wide add'):'')+d.Jobs.filter(x=>!x.active&&x.date===day&&can()).map(x=>btn('恢復已取消 · '+esc(x.vendor),()=>{x.active=true;update()},'wide')).join('')
+ +(can()?btn('＋ 新增施工',newJob,'wide add'):'')+d.Jobs.filter(x=>!x.active&&x.date===day&&can()).map(x=>btn('恢復已刪除 · '+esc(x.vendor),()=>{x.active=true;update()},'wide')).join('')
  +'<section class="out">'+acc('rep','doc','智慧產出','<pre id="report"></pre>')+'<div class="warn" id="warnings"></div>'+btn('複製完整回報',()=>{preview();if(!$('copy').disabled)copy($('report').textContent)},'wide dark','id="copy"')+'<small>複製後請自行貼到 Juiker 群組送出。</small></section>'
 }
 function counter(x,k,label,live){
@@ -394,17 +395,19 @@ function record(j,type,data){
  const e={id:uid(),at:tw().slice(0,19).replace('T',' '),job:j.id,type,time:'',cars:null,people:null,actor:me,...data}
  if(type==='調整'){
  if(!qty(e.cars)||!qty(e.people))return alert('請填非負整數')
+ }else if(e.time===''){
+ if(!last(j,type))return
  }else{
  if(!validTime(e.time))return alert('請輸入四碼時間')
  let a=type==='進場'?e.time:last(j,'進場')?.time,b=type==='離場'?e.time:last(j,'離場')?.time
  if(a&&b&&a>b)return alert('離場早於進場，請確認時間。跨日請分日登記。')
  }
- d.JobEvents.push(e);if(type==='離場')jobOpen.set(j.id,false)
+ d.JobEvents.push(e);if(type==='離場')jobOpen.set(j.id,e.time==='')
  if($('modal').open)$('modal').close();update()
 }
 function editEvent(j,type){
  let prev=last(j,type),obj={cars:prev?.cars??j.cars,people:prev?.people??j.people,time:prev?.time||''}
- sheet('<h3>'+(type==='調整'?'人車異動':type+'時間')+'</h3>'+(type==='調整'?'<p class="hint">原訂 '+j.cars+' 車 '+j.people+' 人</p>'+counts(obj,false)+'<p class="hint">調回原訂數量仍保留歷史，回報省略調整行。</p>':input('時間（HHmm）',obj.time,v=>obj.time=v,'text','inputmode="numeric" maxlength="4" placeholder="HHmm"'))+btn('確認登記',()=>record(j,type,type==='調整'?{cars:obj.cars,people:obj.people}:{time:obj.time}),'wide primary')+btn('取消',()=>$('modal').close(),'wide'))
+ sheet('<h3>'+(type==='調整'?'人車異動':type+'時間')+'</h3>'+(type==='調整'?'<p class="hint">原訂 '+j.cars+' 車 '+j.people+' 人</p>'+counts(obj,false)+'<p class="hint">調回原訂數量仍保留歷史，回報省略調整行。</p>':input('時間（HHmm）',obj.time,v=>obj.time=v,'text','inputmode="numeric" maxlength="4" placeholder="HHmm"'))+btn('確認登記',()=>{if(type!=='調整'&&!obj.time)return alert('請輸入四碼時間');record(j,type,type==='調整'?{cars:obj.cars,people:obj.people}:{time:obj.time})},'wide primary')+(type!=='調整'&&prev?btn('撤銷這筆'+type+'紀錄',()=>{if(confirm('撤銷後這筆'+type+'時間會清空，回報不再出現該行。確定？'))record(j,type,{time:''})},'wide warn'):'')+btn('取消',()=>$('modal').close(),'wide'))
 }
 function stamp(j,t,n){
  if(Date.now()-(stamp.at||0)<1200)return
@@ -415,8 +418,8 @@ const badge=(t,c)=>'<span class="badge '+c+'">'+t+'</span>'
 function detailSheet(j){
  const ev=events(j)
  sheet('<div class="row"><h3 class="grow">施工細節</h3>'+closeBtn()+'</div>'+planFields(j)
- +(ev.length?detail('ev'+j.id,'<span class="ic">'+icon('history')+'</span><b>異動歷史（'+ev.length+'）</b><span class="chev">'+icon('chev')+'</span>',ev.map(e=>'<p>'+esc(e.at+' '+e.actor)+'<br>'+e.type+' '+esc(e.time||e.cars+'車'+e.people+'人')+'</p>').join('')):'')
- +'<div class="row line">'+btn('複製施工',()=>{add(j);changed();$('modal').close()})+(admin()?btn('存為常用',()=>{saveCommon(j);$('modal').close()}):'')+btn('取消施工',()=>{if(confirm('取消這項施工？可稍後恢復。')){j.active=false;changed();$('modal').close()}},'warn')+'</div>')
+ +(ev.length?detail('ev'+j.id,'<span class="ic">'+icon('history')+'</span><b>異動歷史（'+ev.length+'）</b><span class="chev">'+icon('chev')+'</span>',ev.map(e=>'<p>'+esc(e.at+' '+e.actor)+'<br>'+e.type+' '+esc(e.type==='調整'?e.cars+'車'+e.people+'人':e.time||'已撤銷')+'</p>').join('')):'')
+ +'<div class="row line">'+btn('複製施工',()=>{add(j);changed();$('modal').close()})+(admin()?btn('存為常用',()=>{saveCommon(j);$('modal').close()}):'')+btn('刪除施工',()=>{if(confirm('刪除這項施工？可在日期下方的「恢復已刪除」找回。')){j.active=false;changed();$('modal').close()}},'warn')+'</div>')
 }
 function job(j,i,L){
  const adj=last(j,'調整'),en=last(j,'進場'),ex=last(j,'離場'),future=day>today(),state=ex?2:en?1:0
@@ -437,6 +440,7 @@ function job(j,i,L){
  +(ex&&!en?'<p class="warn">尚缺進場時間</p>':'')
  +'<button class="kv" onclick="'+act(()=>pickPeople(0,j))+'"><span>監工人員</span><b class="val'+(staff?'':' ph')+'">'+(staff||'請選擇')+'</b>'+icon('right')+'</button>'
  +(future?'':state===0?btn('確認廠商進場',()=>stamp(j,'進場'),'primary wide'):state===1?btn('確認廠商離場',()=>stamp(j,'離場'),'primary wide'):'')
+ +(can()?'<div class="foot">'+btn('刪除施工',()=>{if(confirm('刪除這項施工？可在日期下方的「恢復已刪除」找回。')){j.active=false;changed();render()}},'lk warn')+'</div>':'')
  +'</article>'
 }
 function chinese(n){
@@ -470,7 +474,7 @@ function report(){
 function preview(){if(!$('report'))return;let r=report();$('report').textContent=r.text;$('warnings').textContent=r.errors.join('；');$('copy').disabled=!!r.errors.length||!!err}
 const pages=[['人員名冊','people','新增、修改、停用人員'],['監工輪值','date','安排人員及輪值日期'],['廠商及施工資料','building','管理常用工程及位置'],['其他設定','gear','回報格式及資料備份']]
 function manage(){
- if(page==='管理')return section('gear','管理設定',pages.map(([p,ic,sub])=>btn(icon(ic)+'<span class="grow"><b>'+p+'</b><small>'+sub+'</small></span>›',()=>go(p),'menu')).join('')+'<p class="hint" style="text-align:center">監工助手 V3.0</p>')
+ if(page==='管理')return section('gear','管理設定',pages.map(([p,ic,sub])=>btn(icon(ic)+'<span class="grow"><b>'+p+'</b><small>'+sub+'</small></span>›',()=>go(p),'menu')).join('')+'<p class="hint" style="text-align:center">監工助手 V3.1</p>')
  if(!admin()&&page!=='監工輪值')return section('gear',page,'限管理者維護')
  if(page==='監工輪值')return schedule()
  if(page==='其他設定')return settings()
@@ -531,7 +535,7 @@ function swap(x){
 }
 function applySetting(k,v){const i=d.Settings.findIndex(x=>x.key===k);apply('Settings',{...(i<0?{}:d.Settings[i]),key:k,value:v},i,i<0?undefined:d.Settings[i])}
 function settings(){
- return section('gear','其他設定 · V3.0',btn('啟用檢查',health,'wide soft')+'<h3>回報範本</h3><textarea id="tpl" style="height:330px">'+esc(setting('回報範本')||standard)+'</textarea>'+btn('還原預設',()=>$('tpl').value=standard)+' '+btn('套用範本',()=>applySetting('回報範本',$('tpl').value),'primary')+box('過去日期回報必須有進離場',setting('過去日期需進離場')==='是',v=>{setSetting('過去日期需進離場',v?'是':'否');changed()})+(!local?'<h3>登入密碼</h3><small>6 至 40 字、不含空白；改完下次登入用新密碼</small><label>密碼<input value="'+esc(setting('登入密碼'))+'" onchange="'+act(el=>applySetting('登入密碼',el.value.trim()))+'"></label>'+btn('登出',logout,'wide'):'')+btn('建立備份',async()=>{
+ return section('gear','其他設定 · V3.1',btn('啟用檢查',health,'wide soft')+'<h3>回報範本</h3><textarea id="tpl" style="height:330px">'+esc(setting('回報範本')||standard)+'</textarea>'+btn('還原預設',()=>$('tpl').value=standard)+' '+btn('套用範本',()=>applySetting('回報範本',$('tpl').value),'primary')+box('過去日期回報必須有進離場',setting('過去日期需進離場')==='是',v=>{setSetting('過去日期需進離場',v?'是':'否');changed()})+(!local?'<h3>登入密碼</h3><small>6 至 40 字、不含空白；改完下次登入用新密碼</small><label>密碼<input value="'+esc(setting('登入密碼'))+'" onchange="'+act(el=>applySetting('登入密碼',el.value.trim()))+'"></label>'+btn('登出',logout,'wide'):'')+btn('建立備份',async()=>{
  if(dirty)return toast('請先完成儲存')
  if(local)return download('backup.json',JSON.stringify(d))
  try{dialog('<a target="_blank" href="'+esc(await rpc('backup',pw))+'">開啟備份試算表</a>')}catch(e){alert(e.message)}
