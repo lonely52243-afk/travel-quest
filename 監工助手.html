@@ -166,6 +166,7 @@ section.out2{padding:12px}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-align:center}
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:center;min-width:0;margin:0}
 .prow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:6px 0}.prow span{color:var(--sub);min-width:64px}.prow b{flex:1;text-align:right;color:var(--navy)}.prow i{font-style:normal;color:var(--sub)}.prow.on{border-color:var(--teal);background:#e3f2f4}#nprev{white-space:pre-wrap;background:#f4f8fa;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;margin:0 0 10px}
+.grid .prow{flex-direction:column;align-items:flex-start;gap:2px}.grid .prow span{min-width:0;font-size:13px}.grid .prow b{text-align:left;flex:none}.grid .prow i{display:none}
 </style>
 <header><nav id="nav"></nav></header><div id="status">載入中…</div><main id="app"></main><div id="tabbar"></div><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
@@ -926,7 +927,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.27'
+const VER='V4.3.29'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -1249,7 +1250,7 @@ function noticeBuild(date,asReport=false){
  if(!L.length)return {text:'',errors:['此日尚無預告']}
  const kn=noticeKnown(date),saved=L.map(j=>j.staff),sv=day
  let r;try{L.forEach(j=>j.staff=kn.eff(j));day=date;r=report(null,0)}finally{day=sv;L.forEach((j,i)=>j.staff=saved[i])}
- if(asReport)return {text:r.text,errors:errs}
+ if(asReport){const out=[];r.text.split('\n').forEach((l,i)=>{if(/^（[一二三四五六七八九十]+）/.test(l)&&out.some(x=>/^（[一二三四五六七八九十]+）/.test(x))&&out[out.length-1]!=='')out.push('');out.push(l)});return {text:out.join('\n'),errors:errs}}
  const pre={'監工人員：':'sup','單位值日官：':'d1','監工單位駐隊官：':'d2'}
  const lines=r.text.split('\n').slice(1).filter(l=>{const k=Object.keys(pre).find(x=>l.startsWith(x));return k?noticeOn(date,pre[k]):true})
  const k0=lines.findIndex(l=>Object.keys(pre).some(x=>l.startsWith(x)));if(k0>0&&lines[k0-1]!=='')lines.splice(k0,0,'')
@@ -1264,30 +1265,23 @@ function noticeCopy(asReport=false){
 
 function noticeEdit(j,isNew){
  const draft={...plan(j),cars:j.cars,people:j.people},date=j.date,staff=new Set((j.staff&&j.staff.length)?j.staff:(()=>{const used=new Set(jobs(j.date).filter(k=>k!==j).flatMap(k=>k.staff||[]));return rosterPrefill(j.date).filter(n=>!used.has(n))})())
- const row=d.DailyDuty.find(x=>x.date===date),duty2={d1:row?row.d1:'',d2:row?row.d2:''}
+
  const ok=(p)=>p.active&&(!p.from||p.from<=date)&&(!p.to||p.to>=date)
  const ids=roster(date),sup=d.Persons.filter(p=>p.role===roles[0]&&(ok(p)||staff.has(full(p)))).sort((a,b)=>(ids.includes(b.name)-ids.includes(a.name)))
- const listOf=i=>d.Persons.filter(p=>p.role===roles[i]&&(ok(p)||full(p)===duty2['d'+i]))
  function previewText(){
-  const oldJob=isNew?null:{...j},oldRow=d.DailyDuty.find(x=>x.date===date),oldDuty=oldRow?{d1:oldRow.d1,d2:oldRow.d2}:null,tmp={...j,...draft,staff:[...staff]}
-  let tmpRow=null
+  const oldJob=isNew?null:{...j},tmp={...j,...draft,staff:[...staff]}
   try{
    if(isNew)d.Jobs.push(tmp);else Object.assign(j,draft,{staff:[...staff]})
-   if(oldRow){oldRow.d1=duty2.d1;oldRow.d2=duty2.d2}else{tmpRow={date,d1:duty2.d1,d2:duty2.d2};d.DailyDuty.push(tmpRow)}
    return noticeBuild(date).text
   }catch(e){return '請先填齊必填欄位'}
   finally{
    if(isNew){const k=d.Jobs.indexOf(tmp);if(k>=0)d.Jobs.splice(k,1)}else Object.keys(oldJob).forEach(k=>{j[k]=oldJob[k]})
-   if(oldRow&&oldDuty){oldRow.d1=oldDuty.d1;oldRow.d2=oldDuty.d2}
-   if(tmpRow){const k=d.DailyDuty.indexOf(tmpRow);if(k>=0)d.DailyDuty.splice(k,1)}
   }
  }
  window.nprevFn=()=>{const e=$('nprev');if(e)e.textContent=previewText()}
  function save(copy){
   if(!completePlan(draft))return alert('請填齊廠商、位置、施工內容、起迄時間及人車數量')
   Object.assign(j,draft);j.staff=[...staff]
-  const r=d.DailyDuty.find(x=>x.date===date)
-  if(r){r.d1=duty2.d1;r.d2=duty2.d2}else if(duty2.d1||duty2.d2)d.DailyDuty.push({date,d1:duty2.d1,d2:duty2.d2})
   if(isNew&&!d.Jobs.includes(j))d.Jobs.push(j)
   changed();$('modal').close();noticeDate=date;render()
   if(copy)noticeCopy()
@@ -1297,16 +1291,9 @@ function noticeEdit(j,isNew){
  function pickSup(){
   keepScroll(()=>sheet('<div class="row"><h3 class="grow">監工人員</h3>'+btn('完成',()=>draw(),'soft')+'</div>'+(sup.length?sup.map(p=>box(esc(full(p))+(ids.includes(p.name)?'<small>（當日輪值）</small>':''),staff.has(full(p)),v=>{v?staff.add(full(p)):staff.delete(full(p))})).join(''):'<p class="hint">尚無可選監工，請先維護人員名冊。</p>')+btn('完成',()=>draw(),'primary wide')))
  }
- function pickOne(i){
-  const g='d'+i
-  keepScroll(()=>sheet('<div class="row"><h3 class="grow">'+roles[i]+'</h3>'+btn('返回',()=>draw(),'soft')+'</div>'+btn('未定',()=>{duty2[g]='';draw()},'prow'+(duty2[g]?'':' on'))+listOf(i).map(p=>btn('<span>'+esc(full(p))+'</span>',()=>{duty2[g]=full(p);draw()},'prow'+(full(p)===duty2[g]?' on':''))).join('')))
- }
  function draw(){
-  const nm=n=>n?esc(n):'未定'
   keepScroll(()=>sheet(head((isNew?'新增預告':'編輯預告')+' · '+esc(noticeTitle(date).replace('施工項目：','')))+planFields(draft,false,false)
   +btn('<span>監工</span><b>'+(staff.size?staff.size+' 人':'未選')+'</b><i>›</i>',pickSup,'prow')
-  +btn('<span>'+roles[1]+'</span><b>'+nm(duty2.d1)+'</b><i>›</i>',()=>pickOne(1),'prow')
-  +btn('<span>'+roles[2]+'</span><b>'+nm(duty2.d2)+'</b><i>›</i>',()=>pickOne(2),'prow')
   +'<div class="glabel">預覽<small>即時，貼群組用</small></div><pre id="nprev">'+esc(previewText())+'</pre>'
   +'<div class="row" style="gap:8px">'+btn('儲存',()=>save(false),'grow')+btn('儲存並複製',()=>save(true),'primary grow')+'</div>'))
  }
@@ -1347,6 +1334,12 @@ function nstatusText(){
  else if(err)nWriting=true
  const el=$('nstatus');if(el)el.innerHTML=nstatusText()
 }}
+function dutyPick(i,date){
+ const g='d'+i,row=()=>d.DailyDuty.find(x=>x.date===date),cur=row()?row()[g]:''
+ const ok=p=>p.active&&(!p.from||p.from<=date)&&(!p.to||p.to>=date)
+ const set=v=>{const r=row();if(r)r[g]=v;else if(v)d.DailyDuty.push({date,d1:i===1?v:'',d2:i===2?v:''});changed();$('modal').close();render()}
+ sheet('<div class="row"><h3 class="grow">'+roles[i]+' · '+esc(noticeTitle(date).replace('施工項目：',''))+'</h3>'+btn('取消',()=>$('modal').close())+'</div>'+btn('未定',()=>set(''),'prow'+(cur?'':' on'))+d.Persons.filter(p=>p.role===roles[i]&&(ok(p)||full(p)===cur)).map(p=>btn('<span>'+esc(full(p))+'</span>',()=>set(full(p)),'prow'+(full(p)===cur?' on':''))).join(''))
+}
 function noticePage(){
  if(!noticeDate||noticeDate<=today())noticeDate=shift(today(),1)
  const dates=[1,2,3,4,5,6,7].map(n=>shift(today(),n))
@@ -1354,7 +1347,7 @@ function noticePage(){
  const chips='<div class="datechips nchips">'+dates.map(s=>{const n=jobs(s).length;return btn((+s.slice(5,7))+'/'+(+s.slice(8))+'（'+'日一二三四五六'[new Date(s).getUTCDay()]+'）'+(n?'<b>'+n+'</b>':''),()=>noticeSet(s),s===noticeDate?'on':'')}).join('')+'</div>'
  return '<div class="pagehead"><h2>預告廠商進場</h2>'+btn(icon('plus')+' 新增',noticeNew,'addbtn','aria-label="新增預告"')+'</div>'
  +'<div id="nstatus" class="nstatus">'+nstatusText()+'</div>'+'<p class="hint" style="margin:0 2px 8px">承辦人區：登記未來要進場的廠商，產出預告文字貼群組。</p>'
- +chips+'<label class="npick">其他日期<input type="date" min="'+shift(today(),1)+'" value="'+noticeDate+'" onchange="'+act(el=>{if(el.value)noticeSet(el.value)})+'"></label>'
+ +(()=>{const r=d.DailyDuty.find(x=>x.date===noticeDate)||{};return '<div class="grid">'+[1,2].map(i=>btn('<span>'+roles[i]+'</span><b>'+(esc(r['d'+i]||'')||'未定')+'</b><i>›</i>',()=>dutyPick(i,noticeDate),'prow')).join('')+'</div>'})()+chips+'<label class="npick">其他日期<input type="date" min="'+shift(today(),1)+'" value="'+noticeDate+'" onchange="'+act(el=>{if(el.value)noticeSet(el.value)})+'"></label>'
  +'<div class="glabel">'+esc(noticeTitle(noticeDate).replace('施工項目：',''))+'<small>'+L.length+' 項</small></div>'
  +(L.length?L.map(noticeJob).join(''):'<section class="empty2">'+ill('empty')+'<p>此日尚無預告</p></section>')+btn('貼上承辦人文字匯入',noticePasteSheet,'lk')
  +(L.length?'<section class="out2"><div class="hd"><h2>'+icon('doc')+'預告文字</h2></div><b>預告內容包含</b><div class="ninc">'+[['sup','監工'],['d1','值日官'],['d2','駐隊官']].map(([k,l])=>box(l+(noticeKnown(noticeDate)[k]?'':'<small>（未定）</small>'),noticeOn(noticeDate,k),v=>{noticeInc[noticeDate+k]=v;render()})).join('')+'</div><small class="hint">未定的項目預設不列入；勾選後會以「待確認」列出。</small>'+detail('notice-prev','<b>預覽</b><span class="chev">'+icon('chev')+'</span>','<pre>'+esc(r.text)+'</pre>')+(r.errors.length?'<div class="warn">'+r.errors.map(esc).join('<br>')+'</div>':'')+btn('複製預告',()=>noticeCopy(),'copy',(r.errors.length?'disabled':''))+detail('notice-prev2','<b>回報格式預覽</b><span class="chev">'+icon('chev')+'</span>','<pre>'+esc(noticeBuild(noticeDate,true).text)+'</pre>')+btn('複製回報格式',()=>noticeCopy(true),'soft wide',(r.errors.length?'disabled':''))+'<small class="receipt">貼到群組做預告；到當天會出現在「今日」施工項目</small></section>':'')
