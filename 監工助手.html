@@ -165,6 +165,7 @@ section.out2{padding:12px}
 .steps+p,#modal h4{margin:10px 0 2px;color:var(--navy)}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-align:center}
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:center;min-width:0;margin:0}
+.prow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:6px 0}.prow span{color:var(--sub);min-width:64px}.prow b{flex:1;text-align:right;color:var(--navy)}.prow i{font-style:normal;color:var(--sub)}.prow.on{border-color:var(--teal);background:#e3f2f4}#nprev{white-space:pre-wrap;background:#f4f8fa;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;margin:0 0 10px}
 </style>
 <header><nav id="nav"></nav></header><div id="status">載入中…</div><main id="app"></main><div id="tabbar"></div><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
@@ -925,7 +926,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.23'
+const VER='V4.3.24'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -1265,12 +1266,52 @@ function noticeEdit(j,isNew){
  const row=d.DailyDuty.find(x=>x.date===date),duty2={d1:row?row.d1:'',d2:row?row.d2:''}
  const ok=(p)=>p.active&&(!p.from||p.from<=date)&&(!p.to||p.to>=date)
  const ids=roster(date),sup=d.Persons.filter(p=>p.role===roles[0]&&(ok(p)||staff.has(full(p)))).sort((a,b)=>(ids.includes(b.name)-ids.includes(a.name)))
- const sel=(i)=>{const g='d'+i,list=d.Persons.filter(p=>p.role===roles[i]&&(ok(p)||full(p)===duty2[g]));return '<b>'+roles[i]+'（擇一）</b>'+(list.length?list.map(p=>'<label class="choice"><input type="checkbox" data-g="'+g+'" '+(full(p)===duty2[g]?'checked':'')+' onchange="'+act(el=>{if(el.checked){document.querySelectorAll('input[data-g="'+g+'"]').forEach(x=>{if(x!==el)x.checked=false});duty2[g]=full(p)}else duty2[g]=''})+'">'+esc(full(p))+'</label>').join(''):'<p class="hint">尚無可選人員，請先維護人員名冊。</p>')}
- sheet('<div class="row"><h3 class="grow">'+(isNew?'新增預告':'編輯預告')+' · '+esc(noticeTitle(date).replace('施工項目：',''))+'</h3>'+btn('取消',()=>$('modal').close())+'</div>'+planFields(draft,false,false)
- +'<div class="glabel">人員<small>未選的不會出現在預告文字</small></div><b>監工人員（可複選）</b>'+(sup.length?sup.map(p=>box(esc(full(p))+(ids.includes(p.name)?'<small>（當日輪值）</small>':''),staff.has(full(p)),v=>{v?staff.add(full(p)):staff.delete(full(p))})).join(''):'<p class="hint">尚無可選監工，請先維護人員名冊。</p>')
- +sel(1)+sel(2)
- +btn(isNew?'建立預告':'儲存',()=>{if(!completePlan(draft))return alert('請填齊廠商、位置、施工內容、起迄時間及人車數量');Object.assign(j,draft);j.staff=[...staff];const r=d.DailyDuty.find(x=>x.date===date);if(r){r.d1=duty2.d1;r.d2=duty2.d2}else if(duty2.d1||duty2.d2)d.DailyDuty.push({date,d1:duty2.d1,d2:duty2.d2});if(isNew)d.Jobs.push(j);changed();$('modal').close()},'primary wide'))
+ const listOf=i=>d.Persons.filter(p=>p.role===roles[i]&&(ok(p)||full(p)===duty2['d'+i]))
+ function previewText(){
+  const oldJob=isNew?null:{...j},oldRow=d.DailyDuty.find(x=>x.date===date),oldDuty=oldRow?{d1:oldRow.d1,d2:oldRow.d2}:null,tmp={...j,...draft,staff:[...staff]}
+  let tmpRow=null
+  try{
+   if(isNew)d.Jobs.push(tmp);else Object.assign(j,draft,{staff:[...staff]})
+   if(oldRow){oldRow.d1=duty2.d1;oldRow.d2=duty2.d2}else{tmpRow={date,d1:duty2.d1,d2:duty2.d2};d.DailyDuty.push(tmpRow)}
+   return noticeBuild(date).text
+  }catch(e){return '請先填齊必填欄位'}
+  finally{
+   if(isNew){const k=d.Jobs.indexOf(tmp);if(k>=0)d.Jobs.splice(k,1)}else Object.keys(oldJob).forEach(k=>{j[k]=oldJob[k]})
+   if(oldRow&&oldDuty){oldRow.d1=oldDuty.d1;oldRow.d2=oldDuty.d2}
+   if(tmpRow){const k=d.DailyDuty.indexOf(tmpRow);if(k>=0)d.DailyDuty.splice(k,1)}
+  }
+ }
+ window.nprevFn=()=>{const e=$('nprev');if(e)e.textContent=previewText()}
+ function save(copy){
+  if(!completePlan(draft))return alert('請填齊廠商、位置、施工內容、起迄時間及人車數量')
+  Object.assign(j,draft);j.staff=[...staff]
+  const r=d.DailyDuty.find(x=>x.date===date)
+  if(r){r.d1=duty2.d1;r.d2=duty2.d2}else if(duty2.d1||duty2.d2)d.DailyDuty.push({date,d1:duty2.d1,d2:duty2.d2})
+  if(isNew&&!d.Jobs.includes(j))d.Jobs.push(j)
+  changed();$('modal').close();noticeDate=date;render()
+  if(copy)noticeCopy()
+ }
+ const keepScroll=fn=>{const m=$('modal'),t=m.scrollTop,i=m.querySelector('.sheetin'),u=i?i.scrollTop:0;fn();const m2=$('modal'),i2=m2.querySelector('.sheetin');m2.scrollTop=t;if(i2)i2.scrollTop=u}
+ const head=t=>'<div class="row"><h3 class="grow">'+t+'</h3>'+btn('取消',()=>$('modal').close())+'</div>'
+ function pickSup(){
+  keepScroll(()=>sheet('<div class="row"><h3 class="grow">監工人員</h3>'+btn('完成',()=>draw(),'soft')+'</div>'+(sup.length?sup.map(p=>box(esc(full(p))+(ids.includes(p.name)?'<small>（當日輪值）</small>':''),staff.has(full(p)),v=>{v?staff.add(full(p)):staff.delete(full(p))})).join(''):'<p class="hint">尚無可選監工，請先維護人員名冊。</p>')+btn('完成',()=>draw(),'primary wide')))
+ }
+ function pickOne(i){
+  const g='d'+i
+  keepScroll(()=>sheet('<div class="row"><h3 class="grow">'+roles[i]+'</h3>'+btn('返回',()=>draw(),'soft')+'</div>'+btn('未定',()=>{duty2[g]='';draw()},'prow'+(duty2[g]?'':' on'))+listOf(i).map(p=>btn('<span>'+esc(full(p))+'</span>',()=>{duty2[g]=full(p);draw()},'prow'+(full(p)===duty2[g]?' on':''))).join('')))
+ }
+ function draw(){
+  const nm=n=>n?esc(n):'未定'
+  keepScroll(()=>sheet(head((isNew?'新增預告':'編輯預告')+' · '+esc(noticeTitle(date).replace('施工項目：','')))+planFields(draft,false,false)
+  +btn('<span>監工</span><b>'+(staff.size?staff.size+' 人':'未選')+'</b><i>›</i>',pickSup,'prow')
+  +btn('<span>'+roles[1]+'</span><b>'+nm(duty2.d1)+'</b><i>›</i>',()=>pickOne(1),'prow')
+  +btn('<span>'+roles[2]+'</span><b>'+nm(duty2.d2)+'</b><i>›</i>',()=>pickOne(2),'prow')
+  +'<div class="glabel">預覽<small>即時，貼群組用</small></div><pre id="nprev">'+esc(previewText())+'</pre>'
+  +'<div class="row" style="gap:8px">'+btn('儲存',()=>save(false),'grow')+btn('儲存並複製',()=>save(true),'primary grow')+'</div>'))
+ }
+ draw()
 }
+if(!window.nprevBound){window.nprevBound=1;['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(()=>{if(window.nprevFn)window.nprevFn()},0),true))}
 function noticeAddItems(list){
  let n=0,skip=0
  for(const x of list){
