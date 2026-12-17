@@ -163,6 +163,8 @@ section.out2{padding:12px}
 #tourCard .trow{display:flex;gap:8px;align-items:center}#tourCard button{min-height:40px;padding:0 14px}#tourCard .tgo{background:var(--navy);color:#fff}#tourCard .tskip{background:transparent;border:0;color:var(--sub)}
 .steps{padding-left:20px;line-height:1.8;font-size:16px}.steps .sh{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px}
 .steps+p,#modal h4{margin:10px 0 2px;color:var(--navy)}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-align:center}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:center;min-width:0;margin:0}
 </style>
 <header><nav id="nav"></nav></header><div id="status">載入中…</div><main id="app"></main><div id="tabbar"></div><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
@@ -452,6 +454,7 @@ function setSetting(k,v){const r=d.Settings.find(x=>x.key===k);if(r)r.value=v;el
 function vendorRegistry(){const m=new Map();for(const x of [...d.Jobs,...d.WorkTemplates])if(x.vendor){const old=m.get(x.vendor)||{name:x.vendor,phone:'',active:true};if(x.vphone)old.phone=x.vphone;m.set(x.vendor,old)}for(const x of d.Settings.filter(x=>x.key.startsWith('廠商:'))){const v=jsonSetting(x.key);if(v)m.set(x.key.slice(3),{name:x.key.slice(3),...v})}return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'))}
 function holiday(s){return setting('假日:'+s)||''}
 function roster(s){
+ return [] // 輪值功能暫時停用（資料保留，介面隱藏）
  const rows=active('DutyRoster').filter(r=>s>=r.from&&s<=r.to),swaps=rows.filter(r=>r.mode==='換班')
  const step={'每日輪替':1,'每週輪替':7}
  const pick=r=>step[r.mode]?[r.names[Math.floor((Date.parse(s)-Date.parse(r.from))/86400000/step[r.mode])%r.names.length]]:r.names
@@ -874,17 +877,6 @@ function batchList(){
  const a=batchRows().filter(r=>r.to>=today())
  return batchOverview()+(admin()?btn('＋ 新增批次（預設兩個月）',()=>rosterEdit(),'primary wide'):'')+a.map(r=>'<div class="line"><b>'+esc(r.from+' ～ '+r.to)+'</b><div>'+esc(r.mode+' · '+r.names.join('、'))+'</div>'+(r.note?'<small>'+esc(r.note)+'</small>':'')+(admin()?'<div class="row">'+btn('修改／延長',()=>rosterEdit(r),'soft grow')+btn('單日調整',()=>swap(r),'grow')+btn(r.from<today()?'結束批次':'取消批次',()=>{if(confirm('只取消今日及未來的批次安排；已登記施工與過去日期保留。確定？'))try{batchCommit(cancelBatchPlan(d.DutyRoster.indexOf(r)))}catch(e){alert(e.message)}},'warn')+'</div>':'')+'</div>').join('')
 }
-let statsYear=Number(today().slice(0,4))
-function yearRosterStats(year,asOf=today()){
- const m=new Map(),get=n=>{if(!m.has(n))m.set(n,{name:n,dates:[],past:0,future:0});return m.get(n)}
- for(const p of d.Persons)if(p.role==='監工'&&p.active)get(p.name)
- for(let s=year+'-01-01';s.startsWith(String(year));s=shift(s,1))for(const n of roster(s)){const r=get(n);r.dates.push(s);r[s<asOf?'past':'future']++}
- return [...m.values()].sort((a,b)=>b.dates.length-a.dates.length||a.name.localeCompare(b.name,'zh-Hant'))
-}
-function yearStatsPanel(){
- const a=yearRosterStats(statsYear)
- return '<div class="row">'+btn('‹',()=>{if(statsYear>1900)statsYear--;render()})+'<b class="grow">'+statsYear+' 年</b>'+btn('›',()=>{if(statsYear<2200)statsYear++;render()})+'</div><p class="hint">依排班日期計算；共同輪值每人各計一天。同日不重複計算；非實際出勤證明。</p>'+a.map(r=>'<div class="line row"><div class="grow"><b>'+esc(r.name)+'</b><small style="display:block">過去 '+r.past+' 天 · 今日及未來 '+r.future+' 天</small></div>'+btn(r.dates.length+' 天 ›',()=>sheet('<h3>'+esc(r.name)+' · '+statsYear+' 年</h3>'+[...new Set(r.dates.map(s=>s.slice(0,7)))].map(m=>'<h3 style="margin-top:12px">'+m+'</h3><div class="roster-days">'+r.dates.filter(s=>s.startsWith(m)).map(s=>btn(Number(s.slice(-2))+' 日',()=>dayRosterEditor(s),'soft')).join('')+'</div>').join('')+btn('關閉',()=>$('modal').close(),'wide')),'soft')+'</div>').join('')+(!a.length?'<p class="hint">本年度無排班資料</p>':'')
-}
 function batchHistory(){
  const a=active('DutyRoster').filter(r=>r.mode==='換班'||r.to<today()).sort((a,b)=>b.from.localeCompare(a.from))
  return acc('batchhist','history','過去批次／單日調整',a.map(r=>'<div class="line"><b>'+esc(r.from+(r.from===r.to?'':' ～ '+r.to))+'</b><div>'+esc(r.mode+' · '+(r.names.join('、')||'當日清空'))+'</div>'+(r.mode==='換班'?btn('查看日期',()=>dayRosterEditor(r.from),'lk'):'')+'</div>').join('')||'<p class="hint">尚無歷史</p>')+acc('actualhist','people','依人員查詢施工',personSchedule())+acc('dutyhist','date','每日勤務',input('指定日期',day,choose,'date')+d.DailyDuty.map(x=>btn(esc([x.date,x.d1,x.d2].join(' ')),()=>choose(x.date),'wide')).join(''))
@@ -932,7 +924,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.15'
+const VER='V4.3.19'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -1094,8 +1086,8 @@ function batchOverview(){
 }
 function schedule(){
  return '<div class="pagehead"><h2>監工輪值</h2>'+(admin()?btn(icon('plus')+' 新增批次',()=>rosterEdit(),'addbtn'):'')+'</div>'
- +'<div class="seg" style="margin:0 0 10px">'+['月曆','批次管理','人員統計','歷史紀錄'].map((l,i)=>btn(l,()=>{tab=i;render()},tab===i?'on':'')).join('')+'</div>'
- +'<section>'+(tab===0?batchOverview()+calendar(true):tab===1?batchList():tab===2?yearStatsPanel():batchHistory())+'</section>'
+ +'<div class="seg" style="margin:0 0 10px">'+['月曆','批次管理','歷史紀錄'].map((l,i)=>btn(l,()=>{tab=i;render()},tab===i?'on':'')).join('')+'</div>'
+ +'<section>'+(tab===0?batchOverview()+calendar(true):tab===1?batchList():batchHistory())+'</section>'
 }
 // ---- 人員名冊 ----
 const isCur=p=>p.active&&(!p.from||p.from<=today())&&(!p.to||p.to>=today())
@@ -1117,7 +1109,7 @@ function peoplePage(){
  +(off.length?'<details id="peopleOff" data-key="peopleoff"'+(opened.has('peopleoff')?' open':'')+' style="margin-top:12px"><summary><b>歷史及停用人員（'+off.length+'）</b><span class="chev">'+icon('chev')+'</span></summary><div class="plist" style="margin-top:8px">'+off.map(peopleRow).join('')+'</div></details>':'')
 }
 // ---- 設定首頁與各子頁 ----
-const settingGroups=()=>[['人員與勤務',[['人員名冊','people','新增、修改、停用人員',()=>go('人員名冊')],['監工輪值','duty','月曆與人員查詢',()=>go('監工輪值')],['批次管理','layers','目前、下一批與歷史批次',()=>{page='監工輪值';tab=1;render();scrollTo(0,0)}]]],['施工資料',[['廠商名冊','building','聯絡人、電話與預設廠商',()=>go('廠商名冊')],['常用施工','layers','依廠商分組的常用項目',()=>go('常用施工')]]],['資料與系統',[['匯入 Juiker 紀錄','download','補登過去每日回報',()=>go('匯入 Juiker 紀錄')],['回報設定','doc','回報範本與規則',()=>go('回報設定')],['資料備份','db','建立備份、同步狀態',()=>go('資料備份')],['系統檢查','pulse','檢查資料是否正常',()=>go('系統檢查')],['登入與安全','shield','修改密碼、登出',()=>go('登入與安全')]]],['應用程式',[['使用教學','doc','遮罩式快速教學，可隨時略過',()=>{go('');setTimeout(startTour,150)}],['加入主畫面','plus','像 App 一樣從桌面開啟',()=>addToHome()],['分享網址','download','傳給同仁開啟',()=>shareApp()],['複製網址','download','只複製網址，貼到 Juiker',()=>copyAppUrl()]]]]
+const settingGroups=()=>[['人員與勤務',[['人員名冊','people','新增、修改、停用人員',()=>go('人員名冊')]]],['施工資料',[['廠商名冊','building','聯絡人、電話與預設廠商',()=>go('廠商名冊')],['常用施工','layers','依廠商分組的常用項目',()=>go('常用施工')]]],['資料與系統',[['匯入 Juiker 紀錄','download','補登過去每日回報',()=>go('匯入 Juiker 紀錄')],['回報設定','doc','回報範本與規則',()=>go('回報設定')],['資料備份','db','建立備份、同步狀態',()=>go('資料備份')],['系統檢查','pulse','檢查資料是否正常',()=>go('系統檢查')],['登入與安全','shield','修改密碼、登出',()=>go('登入與安全')]]],['應用程式',[['使用教學','doc','遮罩式快速教學，可隨時略過',()=>{go('');setTimeout(startTour,150)}],['加入主畫面','plus','像 App 一樣從桌面開啟',()=>addToHome()],['分享網址','download','傳給同仁開啟',()=>shareApp()],['複製網址','download','只複製網址，貼到 Juiker',()=>copyAppUrl()]]]]
 function manage(){
  if(page==='管理')return '<div class="pagehead"><h2>設定</h2></div>'+settingGroups().map(([g,rows])=>'<div class="sgroup"><h3>'+g+'</h3><div class="lst">'+rows.map(([t,ic,sub,f])=>btn(icon(ic)+'<span class="grow">'+t+'<small>'+sub+'</small></span><span class="go">'+icon('right')+'</span>',f,'srow')).join('')+'</div></div>').join('')+'<p class="vermini">監工助手 '+VER+'</p>'
  if(page==='監工輪值')return schedule()
@@ -1280,7 +1272,7 @@ function noticeNew(){
 }
 function noticeJob(j){
  const r=rosterPrefill(j.date),cur=j.staff||[],diff=r.length&&cur.length&&!(r.length===cur.length&&r.every(n=>cur.includes(n)))
- return '<div class="nrow"><div class="ttl"><b>'+esc(j.work||'未填內容')+'</b><small>'+esc((j.vendor||'未填廠商')+' ｜ '+(j.location||'未填位置'))+'</small><small>'+esc((j.start||'未定')+'–'+(j.end||'未定')+' ｜ '+(j.cars??'—')+' 車 '+(j.people??'—')+' 人')+'</small><small>監工：'+(esc((cur.length?cur:r).join('、'))||'未定')+(cur.length?'':'（依輪值）')+'</small>'+(diff?'<small class="warn">與當日輪值不同（輪值：'+esc(r.join('、'))+'）</small>':'')+'</div><div class="col">'+btn('編輯',()=>noticeEdit(j,false),'lk')+(diff?btn('依輪值',()=>{j.staff=r.slice();changed();render()},'lk'):'')+btn('刪除',()=>{if(confirm('刪除此預告？')){j.active=false;changed();render()}},'lk warn')+'</div></div>'
+ return '<div class="nrow"><div class="ttl"><b>'+esc(j.work||'未填內容')+'</b><small>'+esc((j.vendor||'未填廠商')+' ｜ '+(j.location||'未填位置'))+'</small><small>'+esc((j.start||'未定')+'–'+(j.end||'未定')+' ｜ '+(j.cars??'—')+' 車 '+(j.people??'—')+' 人')+'</small><small>監工：'+(esc((cur.length?cur:r).join('、'))||'未定')+''+'</small>'+(diff?'<small class="warn">與當日輪值不同（輪值：'+esc(r.join('、'))+'）</small>':'')+'</div><div class="col">'+btn('編輯',()=>noticeEdit(j,false),'lk')+(diff?btn('依輪值',()=>{j.staff=r.slice();changed();render()},'lk'):'')+btn('刪除',()=>{if(confirm('刪除此預告？')){j.active=false;changed();render()}},'lk warn')+'</div></div>'
 }
 let nWriting=false,nOk=''
 function nstatusText(){
@@ -1310,8 +1302,8 @@ function noticePage(){
 }
 MAIN.push('預告')
 function tabbar(){
- const idx={'':0,'預告':1,'監工輪值':2,'人員名冊':3,'管理':4},cur=page in idx?page:'管理'
- const items=[['今日','date','']].concat(can()?[['預告','truck','預告']]:[]).concat([['輪值','duty','監工輪值']],admin()?[['人員','people','人員名冊'],['設定','gear','管理']]:[])
+ const idx={'':0,'預告':1,'人員名冊':2,'管理':3},cur=page in idx?page:'管理'
+ const items=[['今日','date','']].concat(can()?[['預告','truck','預告']]:[]).concat(admin()?[['人員','people','人員名冊'],['設定','gear','管理']]:[])
  $('tabbar').innerHTML=items.map(([l,ic,p])=>btn(icon(ic)+'<span>'+l+'</span>',()=>go(p),p===cur?'on':'','aria-label="'+l+'"')).join('')
 }
 {const _m=manage;manage=function(){return page==='預告'?(can()?noticePage():'<section>無權限</section>'):_m()}}
@@ -1325,10 +1317,10 @@ const TOURS={
   ['.jc2 .main','進場・離場','廠商到了按「確認廠商進場」，離開按「確認廠商離場」，會自動記下時間。'],
   ['.quicklinks','快速建立','不想逐筆填：貼上群組的回報文字，或沿用昨天的施工。'],
   ['.out2','智慧產出','選好範圍與類型，按「複製」，再到 Juiker 貼上。類型會依施工狀態自動切換。'],
-  ['#tabbar','底部分頁','預告＝提前登記廠商　輪值＝監工月曆　人員＝名冊　設定＝其他功能。']],
+  ['#tabbar','底部分頁','預告＝提前登記廠商　人員＝名冊　設定＝其他功能。']],
  '預告':[['.pagehead .addbtn','新增預告','勾選常用施工一次加入多項，或貼上承辦人的預告文字。'],
   ['.nchips','選日期','點日期切換，數字是該日預告的項數。'],
-  ['.nrow','預告項目','可編輯或刪除。監工預設依當天輪值。'],
+  ['.nrow','預告項目','可編輯或刪除。'],
   ['.out2','複製預告','勾選要列入的人員，按「複製預告」貼到群組。']],
  '監工輪值':[['.pagehead .addbtn','新增批次','設定一段期間的監工輪值。'],
   ['.cal2','輪值月曆','點日期可修改當天輪值；只影響那一天。'],
