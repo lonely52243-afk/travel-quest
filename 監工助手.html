@@ -926,7 +926,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.24'
+const VER='V4.3.27'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -1243,26 +1243,27 @@ function noticeKnown(date){
  return {sup:jobs(date).some(j=>eff(j).length),d1:!!row.d1,d2:!!row.d2,eff}
 }
 const noticeOn=(date,k)=>noticeInc[date+k]===undefined?noticeKnown(date)[k]:noticeInc[date+k]
-function noticeBuild(date){
+function noticeBuild(date,asReport=false){
  const L=jobs(date),errs=[]
  L.forEach((j,i)=>{if(!completePlan(j))errs.push('第'+(i+1)+'項請補齊廠商、位置、內容、時間及人車')})
  if(!L.length)return {text:'',errors:['此日尚無預告']}
  const kn=noticeKnown(date),saved=L.map(j=>j.staff),sv=day
  let r;try{L.forEach(j=>j.staff=kn.eff(j));day=date;r=report(null,0)}finally{day=sv;L.forEach((j,i)=>j.staff=saved[i])}
+ if(asReport)return {text:r.text,errors:errs}
  const pre={'監工人員：':'sup','單位值日官：':'d1','監工單位駐隊官：':'d2'}
  const lines=r.text.split('\n').slice(1).filter(l=>{const k=Object.keys(pre).find(x=>l.startsWith(x));return k?noticeOn(date,pre[k]):true})
- const k0=lines.findIndex(l=>Object.keys(pre).some(x=>l.startsWith(x)));if(k0>0)lines.splice(k0,0,'')
+ const k0=lines.findIndex(l=>Object.keys(pre).some(x=>l.startsWith(x)));if(k0>0&&lines[k0-1]!=='')lines.splice(k0,0,'')
  return {text:[noticeTitle(date),...lines].join('\n'),errors:errs}
 }
-function noticeCopy(){
- const r=noticeBuild(noticeDate);if(r.errors.length)return alert(r.errors.join('；'))
+function noticeCopy(asReport=false){
+ const r=noticeBuild(noticeDate,asReport);if(r.errors.length)return alert(r.errors.join('；'))
  const ok=()=>toast('已複製，尚未送出群組')
  if(!navigator.clipboard)return manual(r.text)
  navigator.clipboard.writeText(r.text).then(ok).catch(()=>{if(d&&pw===login)manual(r.text)})
 }
 
 function noticeEdit(j,isNew){
- const draft={...plan(j),cars:j.cars,people:j.people},date=j.date,staff=new Set((j.staff&&j.staff.length)?j.staff:rosterPrefill(j.date))
+ const draft={...plan(j),cars:j.cars,people:j.people},date=j.date,staff=new Set((j.staff&&j.staff.length)?j.staff:(()=>{const used=new Set(jobs(j.date).filter(k=>k!==j).flatMap(k=>k.staff||[]));return rosterPrefill(j.date).filter(n=>!used.has(n))})())
  const row=d.DailyDuty.find(x=>x.date===date),duty2={d1:row?row.d1:'',d2:row?row.d2:''}
  const ok=(p)=>p.active&&(!p.from||p.from<=date)&&(!p.to||p.to>=date)
  const ids=roster(date),sup=d.Persons.filter(p=>p.role===roles[0]&&(ok(p)||staff.has(full(p)))).sort((a,b)=>(ids.includes(b.name)-ids.includes(a.name)))
@@ -1356,7 +1357,7 @@ function noticePage(){
  +chips+'<label class="npick">其他日期<input type="date" min="'+shift(today(),1)+'" value="'+noticeDate+'" onchange="'+act(el=>{if(el.value)noticeSet(el.value)})+'"></label>'
  +'<div class="glabel">'+esc(noticeTitle(noticeDate).replace('施工項目：',''))+'<small>'+L.length+' 項</small></div>'
  +(L.length?L.map(noticeJob).join(''):'<section class="empty2">'+ill('empty')+'<p>此日尚無預告</p></section>')+btn('貼上承辦人文字匯入',noticePasteSheet,'lk')
- +(L.length?'<section class="out2"><div class="hd"><h2>'+icon('doc')+'預告文字</h2></div><b>預告內容包含</b><div class="ninc">'+[['sup','監工'],['d1','值日官'],['d2','駐隊官']].map(([k,l])=>box(l+(noticeKnown(noticeDate)[k]?'':'<small>（未定）</small>'),noticeOn(noticeDate,k),v=>{noticeInc[noticeDate+k]=v;render()})).join('')+'</div><small class="hint">未定的項目預設不列入；勾選後會以「待確認」列出。</small>'+detail('notice-prev','<b>預覽</b><span class="chev">'+icon('chev')+'</span>','<pre>'+esc(r.text)+'</pre>')+(r.errors.length?'<div class="warn">'+r.errors.map(esc).join('<br>')+'</div>':'')+btn('複製預告',noticeCopy,'copy',(r.errors.length?'disabled':''))+'<small class="receipt">貼到群組做預告；到當天會出現在「今日」施工項目</small></section>':'')
+ +(L.length?'<section class="out2"><div class="hd"><h2>'+icon('doc')+'預告文字</h2></div><b>預告內容包含</b><div class="ninc">'+[['sup','監工'],['d1','值日官'],['d2','駐隊官']].map(([k,l])=>box(l+(noticeKnown(noticeDate)[k]?'':'<small>（未定）</small>'),noticeOn(noticeDate,k),v=>{noticeInc[noticeDate+k]=v;render()})).join('')+'</div><small class="hint">未定的項目預設不列入；勾選後會以「待確認」列出。</small>'+detail('notice-prev','<b>預覽</b><span class="chev">'+icon('chev')+'</span>','<pre>'+esc(r.text)+'</pre>')+(r.errors.length?'<div class="warn">'+r.errors.map(esc).join('<br>')+'</div>':'')+btn('複製預告',()=>noticeCopy(),'copy',(r.errors.length?'disabled':''))+detail('notice-prev2','<b>回報格式預覽</b><span class="chev">'+icon('chev')+'</span>','<pre>'+esc(noticeBuild(noticeDate,true).text)+'</pre>')+btn('複製回報格式',()=>noticeCopy(true),'soft wide',(r.errors.length?'disabled':''))+'<small class="receipt">貼到群組做預告；到當天會出現在「今日」施工項目</small></section>':'')
 }
 MAIN.push('預告')
 function tabbar(){
