@@ -577,13 +577,13 @@ function parseJuiker(text){
  const norm=s=>String(s||'').replace(/\s/g,'')
  const map=new Map()
  for(const msg of msgs){
- let date='',item=null,field='',items=[]
- const startItem=(l)=>{const m=l.match(/(\d{1,2}:?\d{2})\s*[-–~]\s*(\d{1,2}:?\d{2})\s*時?,?\s*(.+?)執行(.+?)(?:,\s*施作區域.*)?$/);if(!m)return false;item={date,vendor:m[3].trim(),work:m[4].trim(),location:'',start:nt(m[1]),end:nt(m[2]),cars:null,people:null,staff:[],d1:'',d2:'',adj:null,entry:'',exit:''};items.push(item);field='loc';return true}
+ let date='',item=null,field='',items=[],kind=false
+ const startItem=(l)=>{const m=l.match(/(\d{1,2}:?\d{2})\s*[-–~]\s*(\d{1,2}:?\d{2})\s*時?,?\s*(.+?)執行(.+?)(?:,\s*施作區域.*)?$/);if(!m)return false;item={date,actual:kind,vendor:m[3].trim(),work:m[4].trim(),location:'',start:nt(m[1]),end:nt(m[2]),cars:null,people:null,staff:[],d1:'',d2:'',adj:null,entry:'',exit:''};items.push(item);field='loc';return true}
  for(let l of msg.lines){
  const rawl=l;l=l.normalize('NFKC')
  const t=l.match(/^(?:回報)?\s*(今日|昨日|明日|指定日期)\s*\(([^)]*)\)\s*施工項目\s*:/)
  if(t){
- item=null;field='';date=''
+ item=null;field='';date='';kind=false
  const v=t[2].trim(),fullDate=v.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/)
  if(fullDate){
  const iso=fullDate[1]+'-'+fullDate[2].padStart(2,'0')+'-'+fullDate[3].padStart(2,'0')
@@ -593,6 +593,7 @@ function parseJuiker(text){
  date=[shift(msg.sent,off),msg.sent,shift(msg.sent,1),shift(msg.sent,-1)].find(x=>Number(x.slice(-2))===n)||''
  }
  if(!date)issues.push(msg.sent+' 回報日期無法判斷：'+v)
+ kind=!!date&&date<=msg.sent
  continue
  }
  l=l.replace(/^\([一二三四五六七八九十]+\)\s*/,'')
@@ -613,7 +614,8 @@ function parseJuiker(text){
  if(!x.date)continue
  const key=JSON.stringify([x.date,x.vendor,x.work,x.location].map(norm)),old=map.get(key)
  if(!old){map.set(key,x);continue}
- if(old.start!==x.start||old.end!==x.end){issues.push(x.date+' '+x.work+'：相同施工有不同時段，請分開核對');continue}
+ if(old.actual&&!x.actual)continue
+ if((old.start!==x.start||old.end!==x.end)&&!(x.start<old.end&&old.start<x.end)){issues.push(x.date+' '+x.work+'：相同施工有不同時段，請分開核對');continue}
  for(const k of Object.keys(x)){const v=x[k];if(v===''||v==null||(Array.isArray(v)&&!v.length))continue;old[k]=v}
  }
  }
@@ -635,16 +637,19 @@ function planHistorical(parsed){
  if(!x.staff.every(n=>validPerson('監工',n,x.date))||!validPerson('值日官',x.d1,x.date)||!validPerson('駐隊官',x.d2,x.date)){issues.push(label+'：人員未登錄或不在任職期間');continue}
  if((x.entry&&!validTime(x.entry))||(x.exit&&!validTime(x.exit))||(x.entry&&x.exit&&x.entry>x.exit)||(x.date>today()&&(x.entry||x.exit||x.adj))||(x.date===today()&&[x.entry,x.exit].some(t=>t&&t>tw().slice(11,16).replace(':','')))){issues.push(label+'：實際時間不合法');continue}
  let du=a.DailyDuty.find(y=>y.date===x.date);if(!du){du={date:x.date,d1:'',d2:''};a.DailyDuty.push(du)}
- for(const k of ['d1','d2']){if(du[k]&&du[k]!==x[k])issues.push(label+'：既有勤務不同，不覆蓋');else du[k]=x[k]}
+ for(const k of ['d1','d2']){if(du[k]&&du[k]!==x[k]&&!x.actual)issues.push(label+'：既有勤務不同，不覆蓋');else du[k]=x[k]}
  const matches=a.Jobs.filter(y=>match(x,y));if(matches.length>1){issues.push(label+'：有多筆相似施工');continue}
  let j=matches[0];
- if(j){if(!j.active||!['start','end','cars','people'].every(k=>j[k]===x[k])||(j.staff.length&&!equal([...j.staff].sort(),[...x.staff].sort()))){issues.push(label+'：既有施工不同，不覆蓋');continue}if(!j.staff.length)j.staff=x.staff}
+ if(j){if(!j.active){issues.push(label+'：既有施工已停用，不覆蓋');continue}
+ const differ=!['start','end','cars','people'].every(k=>j[k]===x[k])||(j.staff.length&&!equal([...j.staff].sort(),[...x.staff].sort()))
+ if(differ){if(!x.actual){issues.push(label+'：既有施工不同，不覆蓋');continue}Object.assign(j,{start:x.start,end:x.end,cars:x.cars,people:x.people})}
+ if(x.staff.length&&(x.actual||!j.staff.length))j.staff=x.staff}
  else {const sig=reportSig([x.date,x.vendor,x.location,x.work].map(norm).join('|'));j={...plan(x),date:x.date,id:'H-'+sig,source:'',staff:x.staff,active:true};a.Jobs.push(j);count++}
  if(a.Settings.some(v=>v.key==='無施工:'+x.date&&v.value==='是')){issues.push(label+'：已標示無施工，請先撤銷');continue}
  for(const [type,time,cars,people] of [['調整','',x.adj?.[0],x.adj?.[1]],['進場',x.entry,null,null],['離場',x.exit,null,null]]){
  if(type==='調整'?!x.adj:!time)continue;
  const old=a.JobEvents.filter(e=>e.job===j.id&&e.type===type).pop();
- if(old){if(old.time!==time||old.cars!==cars||old.people!==people)issues.push(label+'：既有'+type+'紀錄不同，不覆蓋');continue}
+ if(old){if(old.time!==time||old.cars!==cars||old.people!==people){if(x.actual)Object.assign(old,{time,cars,people,at:tw().slice(0,19).replace('T',' '),actor:me});else issues.push(label+'：既有'+type+'紀錄不同，不覆蓋')}continue}
  a.JobEvents.push({id:'E-'+reportSig(j.id+'|'+type),job:j.id,type,time,cars,people,at:tw().slice(0,19).replace('T',' '),actor:me});
  }
  }
@@ -927,7 +932,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.12'
+const VER='V4.3.15'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -1185,15 +1190,15 @@ function pwSheet(){
 function historyRun(){
  if(dirty||busy||refreshing||err)return toast('先完成同步')
  const parsed=parseJuiker(historyText),all=planHistorical(parsed)
- const rows=parsed.out.map(x=>{const r=planHistorical({out:[x],issues:[]});const exists=d.Jobs.some(y=>y.date===x.date&&[ 'vendor','work','location'].every(k=>String(y[k]||'').normalize('NFKC').replace(/\s/g,'')===String(x[k]||'').normalize('NFKC').replace(/\s/g,'')));return {x,issues:r.issues,changes:r.changes,exists,status:r.issues.length?'issue':!r.changes?'same':exists?'diff':'new'}})
+ const rows=parsed.out.map(x=>{const r=planHistorical({out:[x],issues:[]});const was=d.Jobs.find(y=>y.date===x.date&&['vendor','work','location'].every(k=>String(y[k]||'').normalize('NFKC').replace(/\s/g,'')===String(x[k]||'').normalize('NFKC').replace(/\s/g,'')));const exists=d.Jobs.some(y=>y.date===x.date&&[ 'vendor','work','location'].every(k=>String(y[k]||'').normalize('NFKC').replace(/\s/g,'')===String(x[k]||'').normalize('NFKC').replace(/\s/g,'')));return {x,was,issues:r.issues,changes:r.changes,exists,status:r.issues.length?'issue':!r.changes?'same':exists?'diff':'new'}})
  historyPreview={...all,source:parsed.out,rows,unrec:parsed.issues,serial:changeSerial};render()
 }
-function histItem(r){return '<div class="line">'+esc(r.x.date)+' · '+summary(r.x)+'<br><small>'+esc('進場 '+(r.x.entry||'未記錄')+' · 離場 '+(r.x.exit||'未記錄'))+'</small>'+r.issues.map(t=>'<br><small class="warn">'+esc(t)+'</small>').join('')+'</div>'}
+function histItem(r){return '<div class="line">'+esc(r.x.date)+' · '+summary(r.x)+'<br><small>'+esc('進場 '+(r.x.entry||'未記錄')+' · 離場 '+(r.x.exit||'未記錄'))+'</small>'+(r.status==='diff'&&r.was&&['start','end','cars','people'].some(k=>r.was[k]!==r.x[k])?'<br><small>'+esc('原：'+r.was.start+'–'+r.was.end+' '+r.was.cars+'車'+r.was.people+'人')+'</small>':'')+r.issues.map(t=>'<br><small class="warn">'+esc(t)+'</small>').join('')+'</div>'}
 function histResult(p){
  const g=k=>p.rows.filter(r=>r.status===k)
  const sec=(t,k,note)=>g(k).length?'<div class="glabel">'+t+'<small>'+g(k).length+' 項</small></div>'+g(k).map(histItem).join(''):''
  return '<p>解析 '+p.source.length+' 項 · 新增施工 '+p.count+' 項 · '+p.changes+' 筆變更</p>'
- +sec('新增資料','new')+sec('異動資料（補齊）','diff')+sec('需要處理（不會覆蓋）','issue')
+ +sec('新增資料','new')+sec('更新（以最新回報為準）','diff')+sec('需要處理（不會覆蓋）','issue')
  +(p.unrec.length?'<div class="glabel">無法辨識<small>'+p.unrec.length+' 項</small></div>'+p.unrec.map(x=>'<p class="warn">'+esc(x)+'</p>').join(''):'')
  +(g('same').length?detail('hist-same','<b>已存在且無變更（'+g('same').length+' 項）</b><span class="chev">'+icon('chev')+'</span>',g('same').map(histItem).join('')):'')
  +(!p.source.length?'<section class="empty2">'+ill('search')+'<p>找不到可匯入的回報</p></section>':'')
@@ -1201,7 +1206,7 @@ function histResult(p){
 }
 function historyPage(){
  const p=historyPreview,step=p?(!p.issues.length&&p.changes?3:2):1
- return subHead('匯入 Juiker 紀錄')+'<div class="imp3">'+['貼上或匯入','解析與比對','確認寫入'].map((t,i)=>'<span class="'+(step>=i+1?'on':'')+'">'+(i+1)+' '+t+'</span>').join('')+'</div><section><p class="hint">選擇 Juiker 匯出的聊天紀錄檔，或直接貼上文字。已存在的紀錄不會重複寫入，也不會覆蓋。</p>'
+ return subHead('匯入 Juiker 紀錄')+'<div class="imp3">'+['貼上或匯入','解析與比對','確認寫入'].map((t,i)=>'<span class="'+(step>=i+1?'on':'')+'">'+(i+1)+' '+t+'</span>').join('')+'</div><section><p class="hint">選擇 Juiker 匯出的聊天紀錄檔，或直接貼上文字。相同的紀錄不會重複寫入；與系統不同時，以最新回報為準更新。</p>'
  +btn(icon('download')+' 選擇聊天紀錄檔案',()=>$('histFile').click(),'wide soft')+'<input id="histFile" type="file" accept=".txt,text/plain" hidden onchange="'+act(historyFile)+'">'
  +'<textarea id="histText" placeholder="貼上 Juiker 聊天紀錄" oninput="'+act(e=>{historyText=e.value;historyPreview=null;const n=$('histResult');if(n)n.innerHTML=''})+'">'+esc(historyText)+'</textarea>'
  +btn('解析與比對',()=>{historyText=$('histText').value;historyRun()},'wide primary')+'<div id="histResult">'+(p?histResult(p):'')+'</div></section>'
@@ -1332,7 +1337,7 @@ const TOURS={
   ['.searchbox','搜尋','輸入姓名快速找人。'],
   ['.prow2','人員','點名字看詳細、修改或停用；電話圖示可撥號。']],
  '管理':[['.sgroup','設定','點選項目進入。人員、廠商、匯入 Juiker 紀錄、備份都在這裡。']],
- '匯入 Juiker 紀錄':[['.imp3','三個步驟','選檔或貼上 → 解析與比對 → 確認寫入。已存在的紀錄不會重複寫入。']]
+ '匯入 Juiker 紀錄':[['.imp3','三個步驟','選檔或貼上 → 解析與比對 → 確認寫入。相同的紀錄不會重複寫入，不同時以最新回報為準更新。']]
 }
 let tourI=0,tourList=[]
 const tourSeen=()=>{try{return localStorage.getItem('sa-tour')==='1'}catch(e){return true}}
