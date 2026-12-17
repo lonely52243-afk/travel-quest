@@ -167,6 +167,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:center;min-width:0;margin:0}
 .prow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:6px 0}.prow span{color:var(--sub);min-width:64px}.prow b{flex:1;text-align:right;color:var(--navy)}.prow i{font-style:normal;color:var(--sub)}.prow.on{border-color:var(--teal);background:#e3f2f4}#nprev{white-space:pre-wrap;background:#f4f8fa;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;margin:0 0 10px}
 .grid .prow{flex-direction:column;align-items:flex-start;gap:2px}.grid .prow span{min-width:0;font-size:13px}.grid .prow b{text-align:left;flex:none}.grid .prow i{display:none}
+.dutybox{background:#eaf3f6;border:1px solid var(--line);border-radius:12px;padding:6px 10px 2px;margin:0 0 10px}.dutybox>b{font-size:13px;color:var(--sub)}.dutybox .prow{margin:4px 0}.nitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.nitem .no{background:#e3f2f4;color:var(--navy);font-weight:700;border-radius:8px;padding:10px 6px;min-width:38px;text-align:center}.nitem .mid{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.nitem .mid>b{color:var(--navy)}.nitem small{color:var(--sub)}.nitem em{display:inline-block;font-style:normal;background:#eef4f7;border-radius:6px;padding:2px 8px;font-size:12px;margin:0 6px 4px 0}.nitem>i{font-style:normal;color:var(--sub)}
+.nout{white-space:pre-wrap;background:#f4f8fa;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;margin:0 0 10px}
 </style>
 <header><nav id="nav"></nav></header><div id="status">載入中…</div><main id="app"></main><div id="tabbar"></div><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
@@ -927,7 +929,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.29'
+const VER='V4.3.31'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -1268,23 +1270,12 @@ function noticeEdit(j,isNew){
 
  const ok=(p)=>p.active&&(!p.from||p.from<=date)&&(!p.to||p.to>=date)
  const ids=roster(date),sup=d.Persons.filter(p=>p.role===roles[0]&&(ok(p)||staff.has(full(p)))).sort((a,b)=>(ids.includes(b.name)-ids.includes(a.name)))
- function previewText(){
-  const oldJob=isNew?null:{...j},tmp={...j,...draft,staff:[...staff]}
-  try{
-   if(isNew)d.Jobs.push(tmp);else Object.assign(j,draft,{staff:[...staff]})
-   return noticeBuild(date).text
-  }catch(e){return '請先填齊必填欄位'}
-  finally{
-   if(isNew){const k=d.Jobs.indexOf(tmp);if(k>=0)d.Jobs.splice(k,1)}else Object.keys(oldJob).forEach(k=>{j[k]=oldJob[k]})
-  }
- }
- window.nprevFn=()=>{const e=$('nprev');if(e)e.textContent=previewText()}
  function save(copy){
   if(!completePlan(draft))return alert('請填齊廠商、位置、施工內容、起迄時間及人車數量')
   Object.assign(j,draft);j.staff=[...staff]
   if(isNew&&!d.Jobs.includes(j))d.Jobs.push(j)
   changed();$('modal').close();noticeDate=date;render()
-  if(copy)noticeCopy()
+  if(copy)noticeCopy(noticeFmt===1)
  }
  const keepScroll=fn=>{const m=$('modal'),t=m.scrollTop,i=m.querySelector('.sheetin'),u=i?i.scrollTop:0;fn();const m2=$('modal'),i2=m2.querySelector('.sheetin');m2.scrollTop=t;if(i2)i2.scrollTop=u}
  const head=t=>'<div class="row"><h3 class="grow">'+t+'</h3>'+btn('取消',()=>$('modal').close())+'</div>'
@@ -1294,12 +1285,10 @@ function noticeEdit(j,isNew){
  function draw(){
   keepScroll(()=>sheet(head((isNew?'新增預告':'編輯預告')+' · '+esc(noticeTitle(date).replace('施工項目：','')))+planFields(draft,false,false)
   +btn('<span>監工</span><b>'+(staff.size?staff.size+' 人':'未選')+'</b><i>›</i>',pickSup,'prow')
-  +'<div class="glabel">預覽<small>即時，貼群組用</small></div><pre id="nprev">'+esc(previewText())+'</pre>'
-  +'<div class="row" style="gap:8px">'+btn('儲存',()=>save(false),'grow')+btn('儲存並複製',()=>save(true),'primary grow')+'</div>'))
+  +'<div class="row" style="gap:8px">'+btn('儲存',()=>save(false),'grow')+btn('儲存並複製',()=>save(true),'primary grow')+'</div>'+(isNew?'':btn('刪除此預告',()=>{if(confirm('刪除此預告？')){j.active=false;changed();$('modal').close();render()}},'wide warn'))))
  }
  draw()
 }
-if(!window.nprevBound){window.nprevBound=1;['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(()=>{if(window.nprevFn)window.nprevFn()},0),true))}
 function noticeAddItems(list){
  let n=0,skip=0
  for(const x of list){
@@ -1316,10 +1305,11 @@ function noticePasteSheet(){
  let pasted=''
  sheet('<div class="row"><h3 class="grow">貼上承辦人預告文字</h3>'+btn('取消',()=>$('modal').close())+'</div><textarea id="npaste" placeholder="貼上「明日（17）施工項目：（一）…」"></textarea>'+btn('解析並加入',()=>{pasted=$('npaste').value;const its=parsePaste(pasted),ok=its.filter(completePlan),bad=its.length-ok.length;if(!its.length)return alert('找不到施工項目，請確認貼上的是預告或回報文字');const r=noticeAddItems(ok);$('modal').close();toast('已加入 '+r.n+' 項'+(r.skip?'，重複 '+r.skip+' 項略過':'')+(bad?'，'+bad+' 項資料不全未加入':''))},'primary wide'))
 }
-function noticeJob(j){
+function noticeJob(j,i){
  const r=rosterPrefill(j.date),cur=j.staff||[],diff=r.length&&cur.length&&!(r.length===cur.length&&r.every(n=>cur.includes(n)))
- return '<div class="nrow"><div class="ttl"><b>'+esc(j.work||'未填內容')+'</b><small>'+esc((j.vendor||'未填廠商')+' ｜ '+(j.location||'未填位置'))+'</small><small>'+esc((j.start||'未定')+'–'+(j.end||'未定')+' ｜ '+(j.cars??'—')+' 車 '+(j.people??'—')+' 人')+'</small><small>監工：'+(esc((cur.length?cur:r).join('、'))||'未定')+(cur.length?'':'（依輪值）')+'</small>'+(diff?'<small class="warn">與當日輪值不同（輪值：'+esc(r.join('、'))+'）</small>':'')+'</div><div class="col">'+btn('編輯',()=>noticeEdit(j,false),'lk')+(diff?btn('依輪值',()=>{j.staff=r.slice();changed();render()},'lk'):'')+btn('刪除',()=>{if(confirm('刪除此預告？')){j.active=false;changed();render()}},'lk warn')+'</div></div>'
+ return btn('<span class="no">'+String(i+1).padStart(2,'0')+'</span><span class="mid"><b>'+esc(j.work||'未填內容')+'</b><small>'+esc((j.vendor||'未填廠商')+' ｜ '+(j.location||'未填位置')+' ｜ '+(j.start||'未定')+'–'+(j.end||'未定'))+'</small><span><em>'+esc((j.cars??'—')+'車'+(j.people??'—')+'人')+'</em><em>監工：'+(esc((cur.length?cur:r).join('、'))||'未定')+(cur.length?'':'（依輪值）')+'</em></span>'+(diff?'<small class="warn">與當日輪值不同</small>':'')+'</span><i>›</i>',()=>noticeEdit(j,false),'nitem')
 }
+let noticeFmt=0
 let nWriting=false,nOk=''
 function nstatusText(){
  if(typeof err!=='undefined'&&err)return '<span class="bad">寫入失敗：'+esc(err)+'</span> <button onclick="save()">重試</button>'
@@ -1346,11 +1336,11 @@ function noticePage(){
  const L=jobs(noticeDate),r=noticeBuild(noticeDate)
  const chips='<div class="datechips nchips">'+dates.map(s=>{const n=jobs(s).length;return btn((+s.slice(5,7))+'/'+(+s.slice(8))+'（'+'日一二三四五六'[new Date(s).getUTCDay()]+'）'+(n?'<b>'+n+'</b>':''),()=>noticeSet(s),s===noticeDate?'on':'')}).join('')+'</div>'
  return '<div class="pagehead"><h2>預告廠商進場</h2>'+btn(icon('plus')+' 新增',noticeNew,'addbtn','aria-label="新增預告"')+'</div>'
- +'<div id="nstatus" class="nstatus">'+nstatusText()+'</div>'+'<p class="hint" style="margin:0 2px 8px">承辦人區：登記未來要進場的廠商，產出預告文字貼群組。</p>'
- +(()=>{const r=d.DailyDuty.find(x=>x.date===noticeDate)||{};return '<div class="grid">'+[1,2].map(i=>btn('<span>'+roles[i]+'</span><b>'+(esc(r['d'+i]||'')||'未定')+'</b><i>›</i>',()=>dutyPick(i,noticeDate),'prow')).join('')+'</div>'})()+chips+'<label class="npick">其他日期<input type="date" min="'+shift(today(),1)+'" value="'+noticeDate+'" onchange="'+act(el=>{if(el.value)noticeSet(el.value)})+'"></label>'
+ +'<div id="nstatus" class="nstatus">'+nstatusText()+'</div>'
+ +(()=>{const r=d.DailyDuty.find(x=>x.date===noticeDate)||{};return '<div class="dutybox"><b>共同勤務</b>'+[1,2].map(i=>btn('<span>'+roles[i]+'</span><b>'+(esc(r['d'+i]||'')||'未定')+'</b><i>›</i>',()=>dutyPick(i,noticeDate),'prow')).join('')+'</div>'})()+chips+'<label class="npick">其他日期<input type="date" min="'+shift(today(),1)+'" value="'+noticeDate+'" onchange="'+act(el=>{if(el.value)noticeSet(el.value)})+'"></label>'
  +'<div class="glabel">'+esc(noticeTitle(noticeDate).replace('施工項目：',''))+'<small>'+L.length+' 項</small></div>'
- +(L.length?L.map(noticeJob).join(''):'<section class="empty2">'+ill('empty')+'<p>此日尚無預告</p></section>')+btn('貼上承辦人文字匯入',noticePasteSheet,'lk')
- +(L.length?'<section class="out2"><div class="hd"><h2>'+icon('doc')+'預告文字</h2></div><b>預告內容包含</b><div class="ninc">'+[['sup','監工'],['d1','值日官'],['d2','駐隊官']].map(([k,l])=>box(l+(noticeKnown(noticeDate)[k]?'':'<small>（未定）</small>'),noticeOn(noticeDate,k),v=>{noticeInc[noticeDate+k]=v;render()})).join('')+'</div><small class="hint">未定的項目預設不列入；勾選後會以「待確認」列出。</small>'+detail('notice-prev','<b>預覽</b><span class="chev">'+icon('chev')+'</span>','<pre>'+esc(r.text)+'</pre>')+(r.errors.length?'<div class="warn">'+r.errors.map(esc).join('<br>')+'</div>':'')+btn('複製預告',()=>noticeCopy(),'copy',(r.errors.length?'disabled':''))+detail('notice-prev2','<b>回報格式預覽</b><span class="chev">'+icon('chev')+'</span>','<pre>'+esc(noticeBuild(noticeDate,true).text)+'</pre>')+btn('複製回報格式',()=>noticeCopy(true),'soft wide',(r.errors.length?'disabled':''))+'<small class="receipt">貼到群組做預告；到當天會出現在「今日」施工項目</small></section>':'')
+ +(L.length?L.map((j,i)=>noticeJob(j,i)).join(''):'<section class="empty2">'+ill('empty')+'<p>此日尚無預告</p></section>')+btn('貼上承辦人文字匯入',noticePasteSheet,'lk')
+ +(L.length?'<div class="seg" style="margin:12px 0 8px">'+['預告','回報格式'].map((l,i)=>btn(l,()=>{noticeFmt=i;render()},noticeFmt===i?'on':'')).join('')+'</div><pre class="nout">'+esc(noticeBuild(noticeDate,noticeFmt===1).text)+'</pre>'+(r.errors.length?'<div class="warn">'+r.errors.map(esc).join('<br>')+'</div>':'')+btn('複製',()=>noticeCopy(noticeFmt===1),'primary wide',(r.errors.length?'disabled':'')):'')
 }
 MAIN.push('預告')
 function tabbar(){
