@@ -169,6 +169,10 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .grid .prow{flex-direction:column;align-items:flex-start;gap:2px}.grid .prow span{min-width:0;font-size:13px}.grid .prow b{text-align:left;flex:none}.grid .prow i{display:none}
 .dutybox{background:#eaf3f6;border:1px solid var(--line);border-radius:12px;padding:6px 10px 2px;margin:0 0 10px}.dutybox>b{font-size:13px;color:var(--sub)}.dutybox .prow{margin:4px 0}.nitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.nitem .no{background:#e3f2f4;color:var(--navy);font-weight:700;border-radius:8px;padding:10px 6px;min-width:38px;text-align:center}.nitem .mid{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.nitem .mid>b{color:var(--navy)}.nitem small{color:var(--sub)}.nitem em{display:inline-block;font-style:normal;background:#eef4f7;border-radius:6px;padding:2px 8px;font-size:12px;margin:0 6px 4px 0}.nitem>i{font-style:normal;color:var(--sub)}
 .nout{white-space:pre-wrap;background:#f4f8fa;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;margin:0 0 10px}
+.irow2{display:grid;grid-template-columns:auto 1fr;white-space:nowrap;gap:6px 14px;align-items:center;border-top:1px solid #edf2f4;padding:6px 0;background:var(--bg);border-radius:10px;margin:6px 0;padding:8px 10px;border:0}.irow2 .c1,.irow2 .c2{display:flex;align-items:center;gap:8px;min-width:0}.irow2 svg{width:18px;height:18px;color:var(--sub);flex:none}.irow2 .v{font-weight:700;font-size:16px;color:var(--navy)}.irow2 .v small{display:block;font-weight:500;color:var(--sub);font-size:12px}.irow2 .ico{margin-left:2px}
+.timepair button{display:flex;align-items:baseline;gap:8px;min-height:40px;padding:4px 10px}.timepair small{display:inline;font-size:13px}.timepair b{font-size:16px}
+.jc2 .foot{display:flex;align-items:center;gap:8px;margin-top:8px}.jc2 .foot .main{flex:1;margin-top:0}.jc2 .foot .more{margin:0;white-space:nowrap}
+.out2 .scope{margin:6px 0}.out2 .copy{margin:4px 0 0}
 </style>
 <header><nav id="nav"></nav></header><div id="status">載入中…</div><main id="app"></main><div id="tabbar"></div><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
@@ -929,7 +933,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.31'
+const VER='V4.3.33'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -995,16 +999,15 @@ function job(j,i,L){
   return '<article class="jc2 '+(state===2?'done':state===0&&!future?'wait':'')+'">'+top+'<div class="irow">'+icon('clock')+'<span class="v">'+sum+'</span></div>'+act2+'<div class="irow">'+icon('logo')+'<span class="v'+(staff?'':' ph')+'">'+(staff||'監工待選')+'</span></div>'+rosterDiff+warn+rec+'</article>'
  }
  const timeTile=t=>{const e=last(j,t),need=t==='進場'&&ex&&!en;return '<button class="'+(e?'':'none')+(need?' need':'')+'" onclick="'+act(()=>editEvent(j,t))+'" aria-label="修改'+t+'時間"><small>'+t+(need?'・進場待補':'時間')+'</small><b>'+(e?esc(e.time):'未登記')+'</b></button>'}
- const carsRow='<div class="irow">'+icon('truck')+'<span class="k">人車</span><span class="v">原訂 '+esc(j.cars??'—')+' 車 '+esc(j.people??'—')+' 人'+(changedNum?'<br><small>調整 '+esc(cars)+' 車 '+esc(ppl)+' 人</small>':'')+'</span>'+(future?'':btn(icon('edit'),()=>editEvent(j,'調整'),'ico','aria-label="人車異動"'))+'</div>'
+ const vp0=vendorPhone(j.vendor)
+ const tcRow='<div class="irow2"><div class="c1">'+icon('clock')+'<span class="v">'+esc(j.start||'未定')+' – '+esc(j.end||'未定')+'</span>'+(vp0?'<a class="ico" href="tel:'+esc(vp0.phone.replace(/[^+0-9]/g,''))+'" aria-label="聯絡廠商">'+icon('phone')+'</a>':'')+'</div><div class="c2">'+icon('truck')+'<span class="v">'+esc(cars??'—')+' 車 '+esc(ppl??'—')+' 人'+(changedNum?'<small>原訂 '+esc(j.cars??'—')+' 車 '+esc(j.people??'—')+' 人</small>':'')+'</span>'+(future?'':btn(icon('edit'),()=>editEvent(j,'調整'),'ico','aria-label="人車異動"'))+'</div></div>'
  const staffRow='<div class="irow">'+icon('logo')+'<span class="k">監工</span>'+btn(staff||'請選擇',()=>pickPeople(0,j),'v'+(staff?'':' ph'),'aria-label="更換監工人員"')+(sp.length?btn(icon('phone'),()=>contactSheet(sp),'ico','aria-label="聯絡監工"'):'')+'</div>'
- const vp=vendorPhone(j.vendor)
  const main=future?(can()?btn('編輯施工',()=>detailSheet(j),'main'):''):state===0?btn('確認廠商進場',()=>stamp(j,'進場'),'main'):state===1?btn('確認廠商離場',()=>stamp(j,'離場'),'main'):''
  return '<article class="jc2 '+(state===2?'done':state===0&&!future?'wait':'')+'">'+top
- +'<div class="irow">'+icon('clock')+'<span class="k">預計時間</span><span class="v">'+esc(j.start||'未定')+' – '+esc(j.end||'未定')+'</span>'+(vp?'<a class="ico" href="tel:'+esc(vp.phone.replace(/[^+0-9]/g,''))+'" aria-label="聯絡廠商">'+icon('phone')+'</a>':'')+'</div>'
- +carsRow+staffRow
+ +tcRow+staffRow
  +(future?'':'<div class="timepair">'+timeTile('進場')+timeTile('離場')+'</div>')
- +rosterDiff+warn+rec+main
- +(can()&&!(future)?btn('細節設定 ›',()=>detailSheet(j),'more'):'')
+ +rosterDiff+warn+rec
+ +'<div class="foot">'+main+(can()&&!(future)?btn('細節設定 ›',()=>detailSheet(j),'more'):'')+'</div>'
  +'</article>'
 }
 // ---- 智慧產出：依狀態預設類型；可切換範圍及類型 ----
@@ -1018,7 +1021,7 @@ function outCard(){
  const o=outSel(),L=o.L
  const scope='<div class="scope">'+btn('全部施工',()=>{repScope='all';render()},o.id==='all'?'on':'')+(L.length>1?L.map((j,i)=>btn('第'+(i+1)+'項',()=>{repScope=j.id;render()},o.id===j.id?'on':'')).join(''):'')+'</div>'
  const types='<div class="scope">'+TYPES.map((t,i)=>btn(t+'回報',()=>{repType=i===o.auto?'':i;render()},o.lim===i?'on':'')).join('')+'</div>'
- return '<section class="out2"><div class="hd"><h2>'+icon('doc')+'智慧產出</h2></div>'+(L.length>0?scope+types:'')+detail('rep','<b>預覽回報</b><span class="chev">'+icon('chev')+'</span>','<div class="warn" id="reportErrors"></div><pre id="report"></pre>')+'<div class="warn" id="warnings"></div>'+btn('複製完整回報',reportAction,'copy','id="copy"')+'<small id="receipt" class="receipt"></small></section>'
+ return '<section class="out2"><div class="hd"><h2>'+icon('doc')+'智慧產出</h2></div>'+(L.length>0?scope+types:'')+btn('複製完整回報',reportAction,'copy','id="copy"')+'<div class="warn" id="warnings"></div><small id="receipt" class="receipt"></small>'+detail('rep','<b>預覽回報</b><span class="chev">'+icon('chev')+'</span>','<div class="warn" id="reportErrors"></div><pre id="report"></pre>')+'</section>'
 }
 function reportAction(){
  if(dirty||busy||err)return
@@ -1054,7 +1057,7 @@ function home(){
  +(allDone&&!jobFilter?'<section class="empty2">'+ill('done')+'<p>今日施工皆已完成</p></section>':'')
  +(L.length?L.map((j,i)=>job(j,L0.indexOf(j),L0)).join(''):L0.length?'<section class="empty2">'+ill('search')+'<p>此分類沒有施工</p></section>':'<section class="empty2">'+ill('empty')+'<p>'+(noWork()?'已確認無施工':day===today()?'今日尚無施工登載':'此日尚無施工登載')+'</p>'+(can()?btn(noWork()?'撤銷無施工':'確認無施工',()=>markNoWork(!noWork()),'soft'):'')+'</section>')
  +(d.Jobs.some(x=>!x.active&&x.date===day&&can())?detail('cancelled-'+day,'已取消施工 · '+d.Jobs.filter(x=>!x.active&&x.date===day).length,d.Jobs.filter(x=>!x.active&&x.date===day&&can()).map(x=>btn('恢復 · '+esc(x.vendor)+' / '+esc(x.work),()=>{if(noWork())setSetting('無施工:'+day,'否');x.active=true;update()},'wide')).join('')):'')
- +(can()?'<section class="fold quicklinks">'+pasteBox()+quick()+'</section>':'')+(day===today()&&can()?btn('安排明日施工',()=>{if(dirty||busy)return toast('請先完成儲存');opened.add('quick');choose(shift(today(),1))},'wide soft'):'')
+
  +outCard()
 }
 // ---- 輪值月曆 ----
@@ -1357,7 +1360,6 @@ const TOURS={
   ['.dutypair','值日官・駐隊官','點名字可更換；點電話圖示可撥號、複製、存聯絡人。'],
   ['.jobbar','施工項目','點「新增」建立施工。當天沒有施工，可標示「確認無施工」。'],
   ['.jc2 .main','進場・離場','廠商到了按「確認廠商進場」，離開按「確認廠商離場」，會自動記下時間。'],
-  ['.quicklinks','快速建立','不想逐筆填：貼上群組的回報文字，或沿用昨天的施工。'],
   ['.out2','智慧產出','選好範圍與類型，按「複製」，再到 Juiker 貼上。類型會依施工狀態自動切換。'],
   ['#tabbar','底部分頁','預告＝提前登記廠商　輪值＝監工月曆　人員＝名冊　設定＝其他功能。']],
  '預告':[['.pagehead .addbtn','新增預告','逐項填寫廠商、位置、時間與人員，確認後在下方預覽並複製。'],
