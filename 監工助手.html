@@ -266,7 +266,7 @@ const S=(function shared_(){
  }else if(t==='Settings'){
  if(x.key.startsWith('假日:')){check(dateOK(x.key.slice(3))&&typeof x.value==='string'&&x.value.length<=80,'假日日期或名稱錯誤');return}
  if(x.key.startsWith('廠商:')){const v=JSON.parse(x.value);check(clean(x.key.slice(3))&&typeof v.active==='boolean'&&typeof v.phone==='string'&&phoneOK(v.phone),'廠商資料錯誤');return}
- if(x.key.startsWith('回報複製:')){const k=x.key.split(':'),v=JSON.parse(x.value);check(k.length===4&&dateOK(k[1])&&(k[2]==='all'||idOK(k[2]))&&['完整','單項','進場','離場','調整'].includes(k[3])&&typeof v.at==='string'&&/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(v.at)&&/^[a-z0-9-]{3,80}$/.test(v.sig),'回報紀錄錯誤');return}
+ if(x.key.startsWith('回報複製:')){const k=x.key.split(':'),v=JSON.parse(x.value);check(k.length===4&&dateOK(k[1])&&(k[2]==='all'||idOK(k[2]))&&['計畫','完整','單項','進場','離場','調整'].includes(k[3])&&typeof v.at==='string'&&/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(v.at)&&/^[a-z0-9-]{3,80}$/.test(v.sig),'回報紀錄錯誤');return}
  check(['回報範本','過去日期需進離場','預設廠商',...pwKeys].includes(x.key)||(/^無施工:\d{4}-\d\d-\d\d$/.test(x.key)&&dateOK(x.key.slice(4))),'未知設定項目')
  if(x.key==='預設廠商')check(typeof x.value==='string'&&x.value.length<=500,'廠商名稱過長')
  else if(x.key==='回報範本')templateOK(x.value)
@@ -281,7 +281,7 @@ const S=(function shared_(){
  if(t==='Jobs'){const seen=new Set();for(const x of rows)if(x.source){const k=x.date+'|'+x.source;check(!seen.has(k),'已沿用相同施工');seen.add(k)}}
  if(t==='DutyRoster'){const seen=new Set();for(const x of rows)if(x.active&&x.mode==='換班'&&x.note==='單日調整'){check(!seen.has(x.from),'資料已被他人修改：同一日期已有單日調整，請重新載入');seen.add(x.from)}}
  if(t==='JobEvents'){
- const last={}
+ const last=Object.create(null)
  for(const e of rows)if(e.type!=='調整')(last[e.job]=last[e.job]||{})[e.type]=e.time
  for(const k of Object.keys(last))check(!last[k]['進場']||!last[k]['離場']||last[k]['進場']<=last[k]['離場'],'離場早於進場，跨日請分開登記')
  }
@@ -298,7 +298,8 @@ let creator,d,base,role,me,problems=[],day=today(),page='',tab=0,source=0,dirty=
 const hm=()=>tw().slice(11,16)
 const admin=()=>role==='管理者',can=()=>role!=='記錄員',strip=x=>{const {_r,...o}=x;return o}
 let pw='',myName=''
-const mem=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},memSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+let loggingIn=false
+try{localStorage.removeItem('sa-pw')}catch(e){}
 async function rpc(name,...args){
  if(window.google&&google.script&&google.script.run)return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[name](...args))
  let r
@@ -310,29 +311,35 @@ async function rpc(name,...args){
 }
 function blank(){const t=Object.fromEntries(TABLES.map(k=>[k,[]]));t.Settings=[{key:'回報範本',value:standard,_r:2},{key:'過去日期需進離場',value:'否',_r:3}];return t}
 function take(s){
- pendingReport=null;d=s.tables;for(const t of TABLES)d[t]=d[t]||[]
+ pendingReport=null;d=s.tables;d.Settings=(d.Settings||[]).filter(x=>!S.pwKeys.includes(x.key));for(const t of TABLES)d[t]=d[t]||[]
  ;({role,me,creator}=s);problems=s.problems||[];base=clone(d);dirty=false;err='';loadedAt=hm();savedAt=''
 }
 async function boot(){
  try{
  if(local&&window.top!==window&&location.hostname.endsWith('googleusercontent.com'))throw Error('無法連接 Apps Script')
  if(local){take(JSON.parse(localStorage.getItem(key)||'null')||{tables:blank(),role:'管理者',me:owner,creator:owner});render();return}
- pw=mem('sa-pw')
- if(!pw)return showLogin()
- take(await rpc('loadData',pw,myName));render()
+ return showLogin()
  }catch(e){if(!local&&/密碼/.test(e.message))return showLogin(e.message);$('status').textContent='載入失敗，請確認授權及網路。'+e.message}
 }
 function showLogin(msg){
+ actions=[];$('tabbar').replaceChildren();$('modal').close();$('modal').replaceChildren();$('toast').textContent=''
+ $('status').className='';delete document.body.dataset.sync
  $('nav').innerHTML=icon('logo')+'<div class="grow"><strong>監工助手</strong><small>SITE ASSISTANT</small></div>'
  $('status').textContent=''
  $('app').innerHTML='<section><div class="lm"><img src="'+IMG.mark+'" alt=""></div><h2 style="text-align:center">登入</h2><form onsubmit="return false"><label>密碼<input id="lp" type="password" autocomplete="current-password"></label>'+(msg?'<p class="warn">'+esc(msg)+'</p>':'')+btn('登入',doLogin,'wide primary','type="submit"')+'</form></section>'
 }
 async function doLogin(){
  const p=$('lp').value.trim()
- if(!p)return
- try{pw=p;take(await rpc('loadData',pw,myName));memSet('sa-pw',pw);render()}catch(e){pw='';showLogin(e.message)}
+ if(!p)return toast('請輸入密碼')
+ if(loggingIn)return
+ loggingIn=true
+ try{const result=await rpc('loadData',p,myName);pw=p;take(result);render()}
+ catch(e){pw='';showLogin(e.message)}
+ finally{loggingIn=false}
 }
-function logout(){pendingReport=null;if(busy)return toast('儲存中，請稍候');if(dirty&&!confirm('尚有未儲存的變更，確定登出？'))return;changeSerial++;clearTimeout(timer);dirty=false;pw='';memSet('sa-pw','');d=null;showLogin()}
+function logout(){if(busy)return toast('儲存中，請稍候');if(dirty&&!confirm('尚有未儲存的變更，確定登出？'))return;pendingReport=null;changeSerial++;clearTimeout(timer);dirty=false;pw='';d=base=null;role=me=creator='';problems=[];err='';page='';tab=source=0;day=today();month=day.slice(0,7)
+ pasteItems=historyPreview=null;pasteText=historyText=jobFilter=repType=staffQuery=rosterFilter=noticeDate=nOk=''
+ nWriting=false;repScope='all';opened.clear();picked.clear();jobOpen.clear();for(const k of Object.keys(noticeInc))delete noticeInc[k];showLogin()}
 async function reloadNow(){
  if(busy||refreshing)return toast('同步中，請稍候')
  if(dirty&&!confirm('重新載入會放棄尚未儲存的變更，確定？'))return
@@ -342,7 +349,7 @@ async function reloadNow(){
 async function refreshQuiet(manual=false){
  if(!d||!pw||local||dirty||busy||err||refreshing||$('modal').open)return
  const serial=changeSerial,login=pw;refreshing=true;statusBar()
- try{let data=await rpc('loadData',login,myName);if(serial===changeSerial&&login===pw&&!dirty&&!busy&&!$('modal').open){take(data);render();if(manual)toast('已更新')}else if(manual)toast('有變更尚未儲存，請稍候')}
+ try{let data=await rpc('loadData',login,myName);if(serial===changeSerial&&login===pw&&!dirty&&!busy&&!$('modal').open&&!document.activeElement?.matches('input,textarea,select')){take(data);render();if(manual)toast('已更新')}else if(manual)toast('有變更尚未儲存，請稍候')}
  catch(e){if(manual)toast('更新失敗：'+e.message)}
  finally{refreshing=false;if(d&&pw)statusBar()}
 }
@@ -392,13 +399,13 @@ async function save(){
  }
  for(const t of TABLES)assignRows(d[t],added[t]||[])
  base=snap;savedAt=hm()
- if(!local&&admin()){const np=setting('登入密碼');if(np&&np!==pw){pw=np;memSet('sa-pw',pw)}}
  }
  dirty=diff().length>0
  }catch(e){err='未儲存 · '+e.message}
  busy=false;statusBar();preview();if(dirty&&!err)save();else if(!dirty&&!err)showEventReport()
 }
-window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
+window.addEventListener('online',()=>{if(d&&dirty&&!busy&&err.includes('無法連線'))save()})
+window.onbeforeunload=e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}}
 if(window.visualViewport){const f=()=>{const v=visualViewport,r=document.documentElement.style,typing=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName),kb=typing?Math.max(0,innerHeight-v.height-v.offsetTop):0;r.setProperty('--kb',kb+'px');r.setProperty('--vvh',(kb?v.height:innerHeight)+'px')};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f);document.addEventListener('focusout',()=>{setTimeout(f,150);setTimeout(f,500)});document.addEventListener('focusin',()=>setTimeout(f,300))}
 $('modal').addEventListener('focusin',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),320)})
 let observedToday=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden){const t=today();if(day===observedToday&&t!==observedToday&&!dirty&&!busy&&!$('modal').open){day=t;month=t.slice(0,7);if(d)render()}observedToday=t;refreshQuiet()}})
@@ -425,7 +432,7 @@ function copyReport(r,id='all',type='完整'){
  if(dirty||busy||err||r.errors.length)return toast('請先完成儲存及必填資料')
  const date=day,login=pw,k='回報複製:'+date+':'+id+':'+type,sig=receiptSig(r.text,id)
  if(!navigator.clipboard)return manual(r.text)
- navigator.clipboard.writeText(r.text).then(()=>{if(d&&pw===login){setSetting(k,JSON.stringify({at:tw().slice(0,16).replace('T',' '),sig}));changed();if(!$('modal').open)render()}toast('已複製，尚未送出群組')}).catch(()=>manual(r.text))
+ navigator.clipboard.writeText(r.text).then(()=>{if(d&&pw===login){setSetting(k,JSON.stringify({at:tw().slice(0,16).replace('T',' '),sig}));changed();if(!$('modal').open)render()}toast('已複製，尚未送出群組')}).catch(()=>{if(d&&pw===login)manual(r.text)})
 }
 function reportSig(s){s=s.replace(/回報(?:昨日|今日|明日|指定日期)（[^）]+）/,'回報指定日期');return s.length.toString(36)+'-'+hash(s)+'-'+hash([...s].reverse().join(''))}
 function receiptSig(s,id){const es=(id==='all'?jobs(day):jobs(day).filter(j=>j.id===id)).flatMap(j=>events(j).map(e=>e.id));return reportSig(s+'\n'+es.join('|'))}
@@ -569,11 +576,23 @@ function parseJuiker(text){
  const map=new Map()
  for(const msg of msgs){
  let date='',item=null,field='',items=[]
- const startItem=(l)=>{const m=l.match(/(\d{1,2}:?\d{2})\s*[-–~]\s*(\d{1,2}:?\d{2})\s*時?,?\s*(.+?)執行(.+?)(?:,\s*施作區域.*)?$/);if(!m)return false;item={vendor:m[3].trim(),work:m[4].trim(),location:'',start:nt(m[1]),end:nt(m[2]),cars:null,people:null,staff:[],d1:'',d2:'',adj:null,entry:'',exit:''};items.push(item);field='loc';return true}
+ const startItem=(l)=>{const m=l.match(/(\d{1,2}:?\d{2})\s*[-–~]\s*(\d{1,2}:?\d{2})\s*時?,?\s*(.+?)執行(.+?)(?:,\s*施作區域.*)?$/);if(!m)return false;item={date,vendor:m[3].trim(),work:m[4].trim(),location:'',start:nt(m[1]),end:nt(m[2]),cars:null,people:null,staff:[],d1:'',d2:'',adj:null,entry:'',exit:''};items.push(item);field='loc';return true}
  for(let l of msg.lines){
  const rawl=l;l=l.normalize('NFKC')
- const t=l.match(/^(?:回報)?\s*(今日|昨日|明日)\s*\(([^)]*)\)\s*施工項目\s*:/)
- if(t){const off={今日:0,昨日:-1,明日:1}[t[1]],n=Number(String(t[2]).replace(/\D/g,''));const c=[shift(msg.sent,off),msg.sent,shift(msg.sent,1),shift(msg.sent,-1)].find(x=>Number(x.slice(-2))===n);if(!c){issues.push(msg.sent+' 回報日期無法判斷：'+t[2])}else date=c;continue}
+ const t=l.match(/^(?:回報)?\s*(今日|昨日|明日|指定日期)\s*\(([^)]*)\)\s*施工項目\s*:/)
+ if(t){
+ item=null;field='';date=''
+ const v=t[2].trim(),fullDate=v.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/)
+ if(fullDate){
+ const iso=fullDate[1]+'-'+fullDate[2].padStart(2,'0')+'-'+fullDate[3].padStart(2,'0')
+ if(dateOK(iso))date=iso
+ }else if(t[1]!=='指定日期'&&/^\d{1,2}日?$/.test(v)&&dateOK(msg.sent)){
+ const off={今日:0,昨日:-1,明日:1}[t[1]],n=parseInt(v,10)
+ date=[shift(msg.sent,off),msg.sent,shift(msg.sent,1),shift(msg.sent,-1)].find(x=>Number(x.slice(-2))===n)||''
+ }
+ if(!date)issues.push(msg.sent+' 回報日期無法判斷：'+v)
+ continue
+ }
  l=l.replace(/^\([一二三四五六七八九十]+\)\s*/,'')
  if(startItem(l))continue
  if(!item)continue
@@ -583,16 +602,16 @@ function parseJuiker(text){
  if(m=l.match(/^監工人員\s*:\s*(.*)$/)){field='staff';l=m[1]}
  else if(m=l.match(/^單位值日官\s*:\s*(.*)$/)){item.d1=find('值日官',m[1]);field='';continue}
  else if(m=l.match(/^(?:監工單位)?駐隊官\s*:\s*(.*)$/)){item.d2=find('駐隊官',m[1]);field='';continue}
- else if(m=l.match(/^進場時間\s*:\s*於?\s*(\d{3,4})/)){item.entry=nt(m[1]);const a=l.match(/改\s*(\d+)\s*車\s*(\d+)\s*人/);if(a)item.adj=[+a[1],+a[2]];field='';continue}
- else if(m=l.match(/^離場時間\s*:\s*於?\s*(\d{3,4})/)){item.exit=nt(m[1]);field='';continue}
+ else if(m=l.match(/^進場時間\s*:\s*於?\s*(\d{1,2}:?\d{2})/)){item.entry=nt(m[1]);const a=l.match(/改\s*(\d+)\s*車\s*(\d+)\s*人/);if(a)item.adj=[+a[1],+a[2]];field='';continue}
+ else if(m=l.match(/^離場時間\s*:\s*於?\s*(\d{1,2}:?\d{2})/)){item.exit=nt(m[1]);field='';continue}
  if(field==='staff'){for(const tok of l.split(/[、,]/)){const n=find('監工',tok);if(n)item.staff.push(n)};continue}
  if(field==='loc'&&!/^施作區域/.test(l)){item.location+=(item.location?' ':'')+rawl}
  }
  for(const x of items){
- if(!date){continue}
- x.date=date
- const key=[date,x.vendor,x.work,x.location].map(norm).join('|'),old=map.get(key)
+ if(!x.date)continue
+ const key=JSON.stringify([x.date,x.vendor,x.work,x.location].map(norm)),old=map.get(key)
  if(!old){map.set(key,x);continue}
+ if(old.start!==x.start||old.end!==x.end){issues.push(x.date+' '+x.work+'：相同施工有不同時段，請分開核對');continue}
  for(const k of Object.keys(x)){const v=x[k];if(v===''||v==null||(Array.isArray(v)&&!v.length))continue;old[k]=v}
  }
  }
@@ -758,9 +777,13 @@ function editor(T,item){
 }
 async function health(){
  try{
+ const login=pw
  let info=local?{structure:true,problems:[]}:await rpc('healthCheck',pw)
+ if(!d||login!==pw)return
+ if(local){const ctx=mkctx(d);for(const t of TABLES){try{for(const x of d[t])checkRow(t,x,ctx,x);checkTable(t,d[t],ctx)}catch(e){info.problems.push(SCHEMA[t].sheet+'：'+e.message)}}}
+ problems=info.problems;if(page==='系統檢查')render()
  const lines=['資料結構 '+(info.structure?'正常':'請檢查表頭'),...roles.map(r=>r+'可選 '+active('Persons').filter(x=>x.role===r).length+' 人'),'已排班 '+active('DutyRoster').length+' 段','啟用施工 '+active('Jobs').length+' 項']
- if(!local)lines.push('登入身分 '+me,'試算表時區 '+info.timezone)
+ if(!local)lines.push('後端版本 '+info.version,'登入身分 '+me,'試算表時區 '+info.timezone)
  lines.push(info.problems.length?'資料需修正 '+info.problems.length+' 筆':'資料格式 正常',...info.problems)
  dialog('<h3>啟用檢查</h3>'+lines.map(x=>'<div class="line">'+esc(x)+'</div>').join('')+(local?'僅檢查本機資料，未連線至 Google。':'請另以未授權帳號驗證存取限制。'))
  }catch(e){alert(e.message)}
@@ -902,7 +925,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.10'
+const VER='V4.3.11'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -1020,7 +1043,7 @@ function home(){
  const L0=jobs(day),L=jobFilter==='run'?L0.filter(j=>last(j,'進場')&&!last(j,'離場')):jobFilter==='wait'?L0.filter(j=>!last(j,'進場')):L0
  const allDone=day===today()&&L0.length>0&&L0.every(j=>last(j,'離場'))
  return (admin()&&problems.length?'<section><div class="warn">試算表有 '+problems.length+' 筆資料需修正：'+esc(problems[0])+(problems.length>1?'…':'')+'<br><small>設定 › 系統檢查 可查看全部</small></div></section>':'')
- +(typeof navigator!=='undefined'&&navigator.onLine===false?'<section class="empty2">'+ill('offline')+'<p>網路連線中斷，變更會保留，連線後自動重試</p></section>':'')
+ +(!local&&typeof navigator!=='undefined'&&navigator.onLine===false?'<section class="empty2">'+ill('offline')+'<p>網路連線中斷，未儲存的變更只保留在本頁，請勿關閉，恢復連線後請確認儲存狀態</p></section>':'')
  +dateBar()
  +(local&&!d.Persons.length&&!d.Jobs.length?btn('載入虛構範例，試用昨日沿用',demo,'wide soft'):'')
  +dutyBox()+jobBar(L0)
@@ -1133,7 +1156,10 @@ function backupPage(){
  if(dirty)return toast('請先完成儲存')
  if(local)return download('backup.json',JSON.stringify(d))
  try{dialog('<a target="_blank" href="'+esc(await rpc('backup',pw))+'">開啟備份試算表</a>')}catch(e){alert(e.message)}
- },'wide primary')+(local?'<label>還原本機備份<input type="file" onchange="'+act(async el=>{try{let a=JSON.parse(await el.files[0].text());for(const t of TABLES)check(Array.isArray(a[t]),'備份格式錯誤');const ctx=mkctx(a);for(const t of TABLES){a[t].forEach(x=>checkRow(t,x,ctx,x));checkTable(t,a[t],ctx)}if(confirm('確定取代本機全部資料？')){d=a;update()}}catch(e){alert(e.message)}})+'"></label>':'')+'</section>'
+ },'wide primary')+(local?'<label>還原本機備份<input type="file" onchange="'+act(async el=>{try{let a=JSON.parse(await el.files[0].text());for(const t of TABLES)check(Array.isArray(a[t]),'備份格式錯誤');const ctx=mkctx(a);for(const t of TABLES){a[t].forEach(x=>checkRow(t,x,ctx,x));checkTable(t,a[t],ctx)}if(confirm('確定取代本機全部資料？')){check(!dirty&&!busy,'請先完成儲存')
+ for(const t of TABLES)a[t].forEach((x,i)=>x._r=i+2)
+ const state={tables:a,role,me,creator}
+ localStorage.setItem(key,JSON.stringify(state));clearTimeout(timer);changeSerial++;take(state);render();toast('已還原本機備份')}}catch(e){alert(e.message)}})+'"></label>':'')+'</section>'
 }
 function checkPage(){return subHead('系統檢查')+'<section>'+btn('立即檢查資料',health,'wide primary')+(problems.length?'<p class="warn">試算表有 '+problems.length+' 筆資料需修正</p>'+problems.slice(0,20).map(x=>'<p class="hint">'+esc(x)+'</p>').join(''):'<p class="hint">目前沒有需要修正的資料</p>')+'</section>'}
 function securityPage(){
@@ -1141,13 +1167,16 @@ function securityPage(){
 }
 function pwSheet(){
  let a='',b=''
- sheet('<div class="row"><h3 class="grow">修改密碼</h3>'+btn('取消',()=>$('modal').close())+'</div><p class="hint">6 至 40 字，不含空白。</p><label>新密碼<input type="password" autocomplete="new-password" oninput="'+act(el=>a=el.value)+'"></label><label>再輸入一次<input type="password" autocomplete="new-password" oninput="'+act(el=>b=el.value)+'"></label>'+btn('確認修改',()=>{
+ sheet('<div class="row"><h3 class="grow">修改密碼</h3>'+btn('取消',()=>$('modal').close())+'</div><p class="hint">6 至 40 字，不含空白。</p><label>新密碼<input type="password" autocomplete="new-password" oninput="'+act(el=>a=el.value)+'"></label><label>再輸入一次<input type="password" autocomplete="new-password" oninput="'+act(el=>b=el.value)+'"></label>'+btn('確認修改',async()=>{
  if(a!==b)return alert('兩次輸入不一致')
  if(!/^\S{6,40}$/.test(a))return alert('密碼需 6 至 40 字且不含空白')
  if(dirty||busy||err)return toast('請先完成同步')
  if(!confirm('確定修改登入密碼？其他裝置需用新密碼重新登入。'))return
- applySetting('登入密碼',a);$('modal').close()
- const iv=setInterval(()=>{if(!dirty&&!busy){clearInterval(iv);if(!err){pw=a;memSet('sa-pw',a);toast('密碼已修改')}}},300)
+ if(/^[=']/.test(a))return alert('密碼開頭不可用等號或單引號')
+ busy=true;statusBar();$('modal').close()
+ try{check(await rpc('changePassword',pw,a)===true,'請先更新後端');pw=a;toast('密碼已修改')}
+ catch(e){alert('無法確認密碼是否已更新，請重新登入核對。'+e.message)}
+ finally{busy=false;statusBar();if(dirty)save()}
  },'primary wide'))
 }
 // ---- 匯入 Juiker 紀錄：三階段（貼上或匯入 → 解析與比對 → 確認寫入） ----
@@ -1205,7 +1234,7 @@ function noticeCopy(){
  const r=noticeBuild(noticeDate);if(r.errors.length)return alert(r.errors.join('；'))
  const ok=()=>toast('已複製，尚未送出群組')
  if(!navigator.clipboard)return manual(r.text)
- navigator.clipboard.writeText(r.text).then(ok).catch(()=>manual(r.text))
+ navigator.clipboard.writeText(r.text).then(ok).catch(()=>{if(d&&pw===login)manual(r.text)})
 }
 
 function noticeEdit(j,isNew){
@@ -1349,7 +1378,7 @@ function tourPlace(){
 let installEvt=null
 const isStandalone=()=>{try{return (typeof navigator!=='undefined'&&navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)}catch(e){return false}}
 const SHARE_URL='https://lonely52243-afk.github.io/travel-quest/監工助手.html'
-const appUrl=()=>encodeURI(SHARE_URL)
+const appUrl=()=>window.google?.script?.run?EXEC:(/^https?:$/.test(location.protocol)?location.origin+location.pathname:encodeURI(SHARE_URL))
 try{window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});window.addEventListener('appinstalled',()=>{installEvt=null;toast('已加入主畫面')})}catch(e){}
 function addToHome(){
  if(isStandalone())return toast('已在主畫面開啟')
