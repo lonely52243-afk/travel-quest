@@ -965,7 +965,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.39'
+const VER='V4.3.40'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -1217,13 +1217,13 @@ function rosterParse(t){
 function rosterPasteSheet(){
  if(!admin())return
  sheet('<div class="row"><h3 class="grow">貼上輪值表</h3>'+btn('取消',()=>$('modal').close())+'</div><small class="hint">格式：姓名一行，下一行「正 日期…　備 日期…」。月/日自動判斷年份。</small><textarea id="rpaste" placeholder="姓名\n正1/8、1/12　備1/13"></textarea><div id="rprev"></div><div class="row">'+btn('檢查',()=>{
-  const r=rosterParse($('rpaste').value),ds=Object.keys(r.days).sort(),miss=r.ppl.filter(n=>!d.Persons.some(p=>p.role===roles[0]&&p.name===n))
+  const r=rosterParse($('rpaste').value),ds=Object.keys(r.days).sort(),miss=r.ppl.filter(n=>!d.Persons.some(p=>p.role===roles[0]&&p.active&&p.name===n))
   const bad=ds.filter(v=>r.days[v].on.length!==2).map(v=>v.slice(5).replace('-','/')+' '+r.days[v].on.length+' 人')
-  $('rprev').innerHTML='<div class="'+(bad.length||miss.length?'statbad':'statok')+'">'+(miss.length?'名冊找不到：'+esc(miss.join('、'))+'<br>':'')+(bad.length?'不是 2 人：'+esc(bad.join('、')):ds.length?'共 '+ds.length+' 天，每天 2 人上場 ✓':'找不到日期')+'</div>'
+  $('rprev').innerHTML='<div class="'+(bad.length||miss.length?'statbad':'statok')+'">'+(miss.length?'不在啟用的監工名冊：'+esc(miss.join('、'))+'<br>':'')+(bad.length?'不是 2 人：'+esc(bad.join('、')):ds.length?'共 '+ds.length+' 天，每天 2 人上場 ✓':'找不到日期')+'</div>'
  },'')+btn('寫入月曆',()=>{
   const r=rosterParse($('rpaste').value),ds=Object.keys(r.days).sort()
   if(!ds.length)return alert('找不到日期')
-  const miss=r.ppl.filter(n=>!d.Persons.some(p=>p.role===roles[0]&&p.name===n));if(miss.length)return alert('名冊找不到：'+miss.join('、'))
+  const miss=r.ppl.filter(n=>!d.Persons.some(p=>p.role===roles[0]&&p.active&&p.name===n));if(miss.length)return alert('不在啟用的監工名冊：'+miss.join('、')+'\n請到「人員」新增或啟用')
   if(busy||refreshing)return toast('同步中，請稍候');if(err)return toast('請先處理未儲存資料')
   const keep=d
   try{for(const v of ds)d=dayRosterPlan(v,[...new Set(r.days[v].on)],false,[...new Set(r.days[v].bk)]);changed();month=ds[0].slice(0,7);tab=1;statMode=0;$('modal').close();render()}catch(e){d=keep;alert(e.message)}
