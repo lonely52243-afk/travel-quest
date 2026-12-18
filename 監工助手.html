@@ -965,7 +965,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.40'
+const VER='V4.3.41'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -1184,12 +1184,12 @@ function statsPanel(){
  for(const v of dates){
   const we=new Date(v).getUTCDay()%6===0||!!holiday(v)
   let names=[]
-  if(plan){const r=roster(v);names=r.map(nm);if(r.length&&r.length!==2)bad.push(v.slice(5).replace('-','/')+' '+r.length+' 人');else if(!r.length&&any)un++;for(const n of standby(v).map(nm)){const c=cnt[n]||(cnt[n]={n:0,w:0,h:0,b:0});c.b++}if(!names.length)continue}
+  if(plan){const r=roster(v);names=r.map(nm);if(r.length&&r.length!==2)bad.push(v.slice(5).replace('-','/')+' '+r.length+' 人');else if(!r.length&&any&&(!dutyWindows().length||inWin(v)))un++;for(const n of standby(v).map(nm)){const c=cnt[n]||(cnt[n]={n:0,w:0,h:0,b:0});c.b++}if(!names.length)continue}
   else{const js=jobs(v).filter(j=>last(j,'進場'));if(!js.length)continue;names=staffNames(js)}
   tot.n++;we?tot.h++:tot.w++
   for(const n of names){const c=cnt[n]||(cnt[n]={n:0,w:0,h:0,b:0});c.n++;we?c.h++:c.w++}
  }
- const rows=Object.entries(cnt).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]))
+ const rows=Object.entries(cnt).filter(([,c])=>!plan||c.n||c.b).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]))
  const act=rows.filter(r=>r[1].n)
  const avg=act.length?act.reduce((x,r)=>x+r[1].n,0)/act.length:0
  return '<div class="calnav">'+btn('‹',()=>move(-1),'','aria-label="上個月"')+'<b>'+month.replace('-','年')+'月</b>'+btn('›',()=>move(1),'','aria-label="下個月"')+'</div>'
