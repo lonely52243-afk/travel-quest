@@ -175,7 +175,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .out2 .scope{margin:6px 0}.out2 .copy{margin:4px 0 0}
 .cal2 .cell.win{box-shadow:inset 0 -4px 0 var(--amber)}.winlegend{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);margin:6px 2px 0}.winlegend i{width:16px;height:4px;border-radius:2px;background:var(--amber)}.winp{margin-top:10px}.winp .wl{display:flex;gap:6px;flex-wrap:wrap}.winp em{font-style:normal;background:#fdf0d8;color:#8a5a00;border-radius:6px;padding:3px 8px;font-size:13px;font-weight:600}
 .prow3{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:6px 0;background:#fff}.prow3 span{font-weight:600;color:var(--navy)}.seg3{display:flex;gap:4px}.seg3 button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--sub);font-weight:700}.seg3 button.on{background:var(--navy);border-color:var(--navy);color:#fff}.cal2 .cell .p.bk{color:#8aa0ad;font-size:10px}
-.seg-sm button{min-height:36px;font-size:14px}.statsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.statsum div{background:#eef4f7;border-radius:10px;padding:8px 4px;text-align:center}.statsum b{display:block;font-size:20px;color:var(--navy)}.statsum small{color:var(--sub);font-size:12px}table.stat td.off{color:#c0392b}.statbad{color:#c0392b;font-size:13px;margin:8px 0}.statok{color:#2e7d32;font-size:13px;margin:8px 0}table.stat td.mut{color:#889}table.stat{width:100%;border-collapse:collapse;margin:6px 0}table.stat th,table.stat td{padding:8px 6px;text-align:center;border-bottom:1px solid #edf2f4}table.stat th:first-child,table.stat td:first-child{text-align:left}table.stat th{font-size:13px;color:var(--sub);font-weight:600}
+.seg-sm button{min-height:36px;font-size:14px}.statsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.statsum div{background:#eef4f7;border-radius:10px;padding:8px 4px;text-align:center}.statsum b{display:block;font-size:20px;color:var(--navy)}.statsum small{color:var(--sub);font-size:12px}button.cell.off{opacity:.3;pointer-events:none}table.stat td.off{color:#c0392b}.statbad{color:#c0392b;font-size:13px;margin:8px 0}.statok{color:#2e7d32;font-size:13px;margin:8px 0}table.stat td.mut{color:#889}table.stat{width:100%;border-collapse:collapse;margin:6px 0}table.stat th,table.stat td{padding:8px 6px;text-align:center;border-bottom:1px solid #edf2f4}table.stat th:first-child,table.stat td:first-child{text-align:left}table.stat th{font-size:13px;color:var(--sub);font-weight:600}
 </style>
 <header><nav id="nav"></nav></header><div id="status">載入中…</div><main id="app"></main><div id="tabbar"></div><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
@@ -965,7 +965,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.42'
+const VER='V4.3.43'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -1131,11 +1131,11 @@ function calendar(scheduleMode){
  for(let s=start;s.startsWith(month);s=shift(s,1)){
  const v=s,ids0=roster(v),ids=ids0.length?ids0:staffNames(jobs(v)),fb=!ids0.length&&ids.length,bks=standby(v)
  const hit=!!(rosterFilter&&ids.includes(rosterFilter)),filtered=scheduleMode&&!!rosterFilter
- const js=jobs(v),fin=js.length>0&&js.every(x=>last(x,'離場')),we=new Date(v).getUTCDay()%6===0||holiday(v)
+ const off=scheduleMode&&dutyWindows().length>0&&!inWin(v),js=jobs(v),fin=js.length>0&&js.every(x=>last(x,'離場')),we=new Date(v).getUTCDay()%6===0||holiday(v)
  const body=scheduleMode?(filtered?(hit?'<span class="p">'+esc(lab(rosterFilter))+'</span>':'<span class="none">–</span>'):ids.length?ids.slice(0,2).map(n=>'<span class="p">'+esc(lab(n))+'</span>').join('')+(ids.length>2?'<span class="more">+'+(ids.length-2)+'</span>':(bks.length?'<span class="p bk">備'+esc(bks.map(lab).join('、'))+'</span>':'')):'<span class="none">–</span>'):(js.length?'<span class="p">'+(fin?'✓ ':'')+js.length+'項</span>':'')+(holiday(v)?'<span class="p">'+esc(holiday(v))+'</span>':'')
- h+=btn('<span class="n">'+(+v.slice(-2))+'</span>'+body,()=>{if(scheduleMode)return rosterClick(v);$('modal').close();choose(v)},'cell'+(we?' we':'')+(v===today()?' today':'')+(v===day?' sel':'')+(inWin(v)?' win':'')+(filtered?(hit?' hit roster-hit':' dim roster-dim'):'')+(fb?' fb':''),'aria-label="'+esc(v+' '+(ids.join('、')||'未排')+(bks.length?' 備勤'+bks.join('、'):'')+(holiday(v)?' '+holiday(v):''))+'"')
+ h+=btn('<span class="n">'+(+v.slice(-2))+'</span>'+body,()=>{if(scheduleMode)return off?0:rosterClick(v);$('modal').close();choose(v)},'cell'+(we?' we':'')+(v===today()?' today':'')+(v===day?' sel':'')+(inWin(v)?' win':'')+(off?' off':'')+(filtered?(hit?' hit roster-hit':' dim roster-dim'):'')+(fb?' fb':''),'aria-label="'+esc(v+' '+(ids.join('、')||'未排')+(bks.length?' 備勤'+bks.join('、'):'')+(holiday(v)?' '+holiday(v):''))+'"')
  }
- return h+'</div>'+(scheduleMode?(dutyWindows().length?'<div class="winlegend"><i></i>本單位輪值期間</div>':'')+rosterFilterPanel():'')
+ return h+'</div>'+(scheduleMode?(dutyWindows().length?'<div class="winlegend"><i></i>本單位輪值期間（其他日期不可排）</div>':'')+rosterFilterPanel():'')
 }
 function crew(s){const r=roster(s);return r.length?r:staffNames(jobs(s))}
 function rosterFilterPanel(){
@@ -1169,7 +1169,7 @@ function rosterPaintPanel(){
  if(!admin())return ''
  const list=d.Persons.filter(p=>p.role==='監工'&&p.active&&eligibleStaff(p,today())||paintSel.has(p.name)&&p.role==='監工')
  for(const n of [...paintSel])if(!list.some(p=>p.name===n))paintSel.delete(n)
- const names=[...paintSel],month_=monthDates(month).filter(x=>x>=today())
+ const names=[...paintSel],month_=monthDates(month).filter(x=>x>=today()&&(!dutyWindows().length||inWin(x)))
  return '<div class="who"><b>快速排班</b></div><div class="chipsel">'+list.map(p=>btn(esc(p.name),()=>{if(paintSel.has(p.name))paintSel.delete(p.name);else paintSel.add(p.name);render()},'chip'+(paintSel.has(p.name)?' on':''))).join('')+'</div>'
  +'<div class="seg" style="margin:6px 0">'+[['上場',false],['備勤',true]].map(([l,v])=>btn(l,()=>{paintBk=v;render()},paintBk===v?'on':'')).join('')+'</div>'
  +(names.length?'<small class="hint">點月曆日期，當天'+(paintBk?'備勤 ':'上場 ')+esc(names.join('、'))+'；再點一次取消。</small><div class="row" style="margin:8px 0">'+btn('本月全排（今天起）',()=>{if(!month_.length)return toast('本月沒有今天以後的日期');if(confirm('本月今天起共 '+month_.length+' 天，全部排 '+names.join('、')+'？'))rosterApply(month_,names)},'soft grow')+btn('清除選擇',()=>{paintSel.clear();render()},'lk')+'</div>':'<small class="hint">先選人員，再點月曆日期；不選人員則點日期單獨修改。</small>')
@@ -1220,12 +1220,13 @@ function rosterPasteSheet(){
  if(!admin())return
  sheet('<div class="row"><h3 class="grow">貼上輪值表</h3>'+btn('取消',()=>$('modal').close())+'</div><small class="hint">格式：姓名一行，下一行「正 日期…　備 日期…」。月/日自動判斷年份。</small><textarea id="rpaste" placeholder="姓名\n正1/8、1/12　備1/13"></textarea><div id="rprev"></div><div class="row">'+btn('檢查',()=>{
   const r=rosterParse($('rpaste').value),ds=Object.keys(r.days).sort(),miss=r.ppl.filter(n=>!d.Persons.some(p=>p.role===roles[0]&&p.active&&p.name===n))
-  const bad=ds.filter(v=>r.days[v].on.length!==2).map(v=>v.slice(5).replace('-','/')+' '+r.days[v].on.length+' 人')
-  $('rprev').innerHTML='<div class="'+(bad.length||miss.length?'statbad':'statok')+'">'+(miss.length?'不在啟用的監工名冊：'+esc(miss.join('、'))+'<br>':'')+(bad.length?'不是 2 人：'+esc(bad.join('、')):ds.length?'共 '+ds.length+' 天，每天 2 人上場 ✓':'找不到日期')+'</div>'
+  const ow=dutyWindows().length?ds.filter(v=>!inWin(v)):[],bad=ds.filter(v=>r.days[v].on.length!==2).map(v=>v.slice(5).replace('-','/')+' '+r.days[v].on.length+' 人')
+  $('rprev').innerHTML='<div class="'+(bad.length||miss.length||ow.length?'statbad':'statok')+'">'+(miss.length?'不在啟用的監工名冊：'+esc(miss.join('、'))+'<br>':'')+(ow.length?'不在輪值期間：'+esc(ow.map(v=>v.slice(5).replace('-','/')).join('、'))+'<br>':'')+(bad.length?'不是 2 人：'+esc(bad.join('、')):ds.length?'共 '+ds.length+' 天，每天 2 人上場 ✓':'找不到日期')+'</div>'
  },'')+btn('寫入月曆',()=>{
   const r=rosterParse($('rpaste').value),ds=Object.keys(r.days).sort()
   if(!ds.length)return alert('找不到日期')
   const miss=r.ppl.filter(n=>!d.Persons.some(p=>p.role===roles[0]&&p.active&&p.name===n));if(miss.length)return alert('不在啟用的監工名冊：'+miss.join('、')+'\n請到「人員」新增或啟用')
+  const ow=dutyWindows().length?ds.filter(v=>!inWin(v)):[];if(ow.length)return alert('不在輪值期間：'+ow.map(v=>v.slice(5).replace('-','/')).join('、')+'\n請先到月曆下方「輪值期間」新增')
   if(busy||refreshing)return toast('同步中，請稍候');if(err)return toast('請先處理未儲存資料')
   const keep=d
   try{for(const v of ds)d=dayRosterPlan(v,[...new Set(r.days[v].on)],false,[...new Set(r.days[v].bk)]);changed();month=ds[0].slice(0,7);tab=1;statMode=0;$('modal').close();render()}catch(e){d=keep;alert(e.message)}
