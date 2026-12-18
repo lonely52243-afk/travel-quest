@@ -175,7 +175,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .out2 .scope{margin:6px 0}.out2 .copy{margin:4px 0 0}
 .cal2 .cell.win{box-shadow:inset 0 -4px 0 var(--amber)}.winlegend{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);margin:6px 2px 0}.winlegend i{width:16px;height:4px;border-radius:2px;background:var(--amber)}.winp{margin-top:10px}.winp .wl{display:flex;gap:6px;flex-wrap:wrap}.winp em{font-style:normal;background:#fdf0d8;color:#8a5a00;border-radius:6px;padding:3px 8px;font-size:13px;font-weight:600}
 .prow3{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:6px 0;background:#fff}.prow3 span{font-weight:600;color:var(--navy)}.seg3{display:flex;gap:4px}.seg3 button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--sub);font-weight:700}.seg3 button.on{background:var(--navy);border-color:var(--navy);color:#fff}.cal2 .cell .p.bk{color:#8aa0ad;font-size:10px}
-.seg-sm button{min-height:36px;font-size:14px}.statsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.statsum div{background:#eef4f7;border-radius:10px;padding:8px 4px;text-align:center}.statsum b{display:block;font-size:20px;color:var(--navy)}.statsum small{color:var(--sub);font-size:12px}button.cell.off{opacity:.3;pointer-events:none}table.stat td.off{color:#c0392b}.statbad{color:#c0392b;font-size:13px;margin:8px 0}.statok{color:#2e7d32;font-size:13px;margin:8px 0}table.stat td.mut{color:#889}table.stat{width:100%;border-collapse:collapse;margin:6px 0}table.stat th,table.stat td{padding:8px 6px;text-align:center;border-bottom:1px solid #edf2f4}table.stat th:first-child,table.stat td:first-child{text-align:left}table.stat th{font-size:13px;color:var(--sub);font-weight:600}
+.seg-sm button{min-height:36px;font-size:14px}.statsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.statsum div{background:#eef4f7;border-radius:10px;padding:8px 4px;text-align:center}.statsum b{display:block;font-size:20px;color:var(--navy)}.statsum small{color:var(--sub);font-size:12px}button.cell.off{opacity:.3;pointer-events:none}span.dchip{display:inline-block;padding:6px 10px;margin:4px 6px 4px 0;border:1px solid var(--line);border-radius:10px;font-size:13px;background:#fff}span.dchip.we{color:#c0504a}table.stat td.off{color:#c0392b}.statbad{color:#c0392b;font-size:13px;margin:8px 0}.statok{color:#2e7d32;font-size:13px;margin:8px 0}table.stat td.mut{color:#889}table.stat{width:100%;border-collapse:collapse;margin:6px 0}table.stat th,table.stat td{padding:8px 6px;text-align:center;border-bottom:1px solid #edf2f4}table.stat th:first-child,table.stat td:first-child{text-align:left}table.stat th{font-size:13px;color:var(--sub);font-weight:600}
 </style>
 <header><nav id="nav"></nav></header><div id="status">載入中…</div><main id="app"></main><div id="tabbar"></div><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
@@ -965,7 +965,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.43'
+const VER='V4.3.44'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -1175,30 +1175,34 @@ function rosterPaintPanel(){
  +(names.length?'<small class="hint">點月曆日期，當天'+(paintBk?'備勤 ':'上場 ')+esc(names.join('、'))+'；再點一次取消。</small><div class="row" style="margin:8px 0">'+btn('本月全排（今天起）',()=>{if(!month_.length)return toast('本月沒有今天以後的日期');if(confirm('本月今天起共 '+month_.length+' 天，全部排 '+names.join('、')+'？'))rosterApply(month_,names)},'soft grow')+btn('清除選擇',()=>{paintSel.clear();render()},'lk')+'</div>':'<small class="hint">先選人員，再點月曆日期；不選人員則點日期單獨修改。</small>')
 }
 let statMode=1,statAll=false
+function statWho(n,ds,bs){
+ const chip=v=>{const we=new Date(v).getUTCDay()%6===0||!!holiday(v);return '<span class="dchip'+(we?' we':'')+'">'+(+v.slice(5,7))+'/'+(+v.slice(8))+' 週'+'日一二三四五六'[new Date(v).getUTCDay()]+'</span>'}
+ sheet('<div class="row"><h3 class="grow">'+esc(n)+'</h3>'+btn('關閉',()=>$('modal').close())+'</div><b>'+(statMode===0?'上場':'執行')+' '+ds.length+' 天</b><div class="datechips">'+(ds.map(chip).join('')||'<small class="hint">無</small>')+'</div>'+(bs.length?'<b>備勤 '+bs.length+' 天</b><div class="datechips">'+bs.map(chip).join('')+'</div>':''))
+}
 function statRange(plan){const xs=plan?d.DutyRoster.filter(r=>r.active&&r.mode==='換班'&&r.from===r.to).map(r=>r.from):d.Jobs.filter(j=>j.active!==false).map(j=>j.date);if(!xs.length)return [];xs.sort();const out=[];let v=xs[0];while(v<=xs[xs.length-1]&&out.length<400){out.push(v);v=shift(v,1)}return out}
 function statsPanel(){
  const plan=statMode===0,dates=statAll?statRange(plan):monthDates(month),cnt={},tot={n:0,w:0,h:0},bad=[];let un=0
  const move=n=>{month=(n<0?shift(month+'-01',-1):shift(month+'-01',32)).slice(0,7);render()}
  const nm=n=>person(n)?.name||n
- for(const p of d.Persons.filter(p=>p.role===roles[0]&&p.active))cnt[p.name]={n:0,w:0,h:0,b:0}
+ for(const p of d.Persons.filter(p=>p.role===roles[0]&&p.active))cnt[p.name]={n:0,w:0,h:0,b:0,ds:[],bs:[]}
  const any=plan&&dates.some(v=>roster(v).length)
  for(const v of dates){
   const we=new Date(v).getUTCDay()%6===0||!!holiday(v)
   let names=[]
-  if(plan){const r=roster(v);names=r.map(nm);if(r.length&&r.length!==2)bad.push(v.slice(5).replace('-','/')+' '+r.length+' 人');else if(!r.length&&any&&!statAll&&(!dutyWindows().length||inWin(v)))un++;for(const n of standby(v).map(nm)){const c=cnt[n]||(cnt[n]={n:0,w:0,h:0,b:0});c.b++}if(!names.length)continue}
+  if(plan){const r=roster(v);names=r.map(nm);if(r.length&&r.length!==2)bad.push(v.slice(5).replace('-','/')+' '+r.length+' 人');else if(!r.length&&any&&!statAll&&(!dutyWindows().length||inWin(v)))un++;for(const n of standby(v).map(nm)){const c=cnt[n]||(cnt[n]={n:0,w:0,h:0,b:0,ds:[],bs:[]});c.b++;c.bs.push(v)}if(!names.length)continue}
   else{const js=jobs(v).filter(j=>last(j,'進場'));if(!js.length)continue;names=staffNames(js)}
   tot.n++;we?tot.h++:tot.w++
-  for(const n of names){const c=cnt[n]||(cnt[n]={n:0,w:0,h:0,b:0});c.n++;we?c.h++:c.w++}
+  for(const n of names){const c=cnt[n]||(cnt[n]={n:0,w:0,h:0,b:0,ds:[],bs:[]});c.n++;we?c.h++:c.w++;c.ds.push(v)}
  }
  const rows=Object.entries(cnt).filter(([,c])=>!plan||c.n||c.b).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]))
- const act=rows.filter(r=>r[1].n)
- const avg=act.length?act.reduce((x,r)=>x+r[1].n,0)/act.length:0
+ const aw=rows.filter(r=>r[1].n)
+ const avg=aw.length?aw.reduce((x,r)=>x+r[1].n,0)/aw.length:0
  return (statAll?'':'<div class="calnav">'+btn('‹',()=>move(-1),'','aria-label="上個月"')+'<b>'+month.replace('-','年')+'月</b>'+btn('›',()=>move(1),'','aria-label="下個月"')+'</div>')
  +'<div class="seg seg-sm" style="margin:0 0 10px">'+['本月','全部'].map((l,i)=>btn(l,()=>{statAll=!!i;render()},statAll===!!i?'on':'')).join('')+'</div>'
  +'<div class="seg seg-sm" style="margin:0 0 10px">'+['實際','排定'].map((l,i)=>btn(l,()=>{statMode=1-i;render()},statMode===1-i?'on':'')).join('')+'</div>'
- +'<div class="statsum"><div><b>'+tot.n+'</b><small>'+(plan?'排定天數':'執行天數')+'</small></div><div><b>'+tot.w+'</b><small>平日</small></div><div><b>'+tot.h+'</b><small>假日</small></div><div><b>'+act.length+'</b><small>人數</small></div></div>'
+ +'<div class="statsum"><div><b>'+tot.n+'</b><small>'+(plan?'排定天數':'執行天數')+'</small></div><div><b>'+tot.w+'</b><small>平日</small></div><div><b>'+tot.h+'</b><small>假日</small></div><div><b>'+aw.length+'</b><small>人數</small></div></div>'
  +(plan?(bad.length||un?'<div class="statbad">'+(bad.length?'需檢查：'+esc(bad.join('、')):'')+(un?(bad.length?'；':'')+'未排 '+un+' 天':'')+'</div>':tot.n?'<div class="statok">每天 2 人 ✓</div>':''):'')
- +'<table class="stat"><tr><th>姓名</th><th>平日</th><th>假日</th><th>合計</th>'+(plan?'<th>備勤</th>':'')+'</tr>'+rows.map(([n,c])=>'<tr><td>'+esc(n)+'</td><td>'+c.w+'</td><td>'+c.h+'</td><td'+(plan&&c.n&&Math.abs(c.n-avg)>=2?' class="off"':'')+'><b>'+c.n+'</b></td>'+(plan?'<td class="mut">'+c.b+'</td>':'')+'</tr>').join('')+'</table>'
+ +'<table class="stat"><tr><th>姓名</th><th>平日</th><th>假日</th><th>合計</th>'+(plan?'<th>備勤</th>':'')+'</tr>'+rows.map(([n,c])=>'<tr onclick="'+act(()=>statWho(n,c.ds,c.bs))+'" style="cursor:pointer"><td>'+esc(n)+' ›</td><td>'+c.w+'</td><td>'+c.h+'</td><td'+(plan&&c.n&&Math.abs(c.n-avg)>=2?' class="off"':'')+'><b>'+c.n+'</b></td>'+(plan?'<td class="mut">'+c.b+'</td>':'')+'</tr>').join('')+'</table>'
  +'<small class="hint">'+(plan?'依月曆排定的上場人員計算；與平均差 2 天以上標紅。':'有登記進場的日子才算執行；同一天多則施工只算一天。')+'</small>'
 }
 function rosterParse(t){
