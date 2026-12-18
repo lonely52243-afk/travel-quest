@@ -965,7 +965,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.38'
+const VER='V4.3.39'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -1199,10 +1199,40 @@ function statsPanel(){
  +'<table class="stat"><tr><th>姓名</th><th>平日</th><th>假日</th><th>合計</th>'+(plan?'<th>備勤</th>':'')+'</tr>'+rows.map(([n,c])=>'<tr><td>'+esc(n)+'</td><td>'+c.w+'</td><td>'+c.h+'</td><td'+(plan&&c.n&&Math.abs(c.n-avg)>=2?' class="off"':'')+'><b>'+c.n+'</b></td>'+(plan?'<td class="mut">'+c.b+'</td>':'')+'</tr>').join('')+'</table>'
  +'<small class="hint">'+(plan?'依月曆排定的上場人員計算；與平均差 2 天以上標紅。':'有登記進場的日子才算執行；同一天多則施工只算一天。')+'</small>'
 }
+function rosterParse(t){
+ const out={},ppl=[];let name='',mode='正',bad=0
+ const yr=(m,dd)=>{const pad=n=>String(n).padStart(2,'0');let y=+today().slice(0,4),v=`${y}-${pad(m)}-${pad(dd)}`;if(v<shift(today(),-30))v=`${y+1}-${pad(m)}-${pad(dd)}`;return v}
+ for(const ln of String(t).split('\n')){
+  const l=ln.trim();if(!l)continue
+  if(!/[\d正備]/.test(l)){name=l;mode='正';if(!ppl.includes(name))ppl.push(name);continue}
+  if(!name)continue
+  for(const m of l.matchAll(/(正|備)|(\d{1,2})\/(\d{1,2})/g)){
+   if(m[1]){mode=m[1];continue}
+   const v=yr(+m[2],+m[3]);if(!dateOK(v)){bad++;continue}
+   const o=out[v]||(out[v]={on:[],bk:[]});(mode==='正'?o.on:o.bk).push(name)
+  }
+ }
+ return {days:out,ppl,bad}
+}
+function rosterPasteSheet(){
+ if(!admin())return
+ sheet('<div class="row"><h3 class="grow">貼上輪值表</h3>'+btn('取消',()=>$('modal').close())+'</div><small class="hint">格式：姓名一行，下一行「正 日期…　備 日期…」。月/日自動判斷年份。</small><textarea id="rpaste" placeholder="姓名\n正1/8、1/12　備1/13"></textarea><div id="rprev"></div><div class="row">'+btn('檢查',()=>{
+  const r=rosterParse($('rpaste').value),ds=Object.keys(r.days).sort(),miss=r.ppl.filter(n=>!d.Persons.some(p=>p.role===roles[0]&&p.name===n))
+  const bad=ds.filter(v=>r.days[v].on.length!==2).map(v=>v.slice(5).replace('-','/')+' '+r.days[v].on.length+' 人')
+  $('rprev').innerHTML='<div class="'+(bad.length||miss.length?'statbad':'statok')+'">'+(miss.length?'名冊找不到：'+esc(miss.join('、'))+'<br>':'')+(bad.length?'不是 2 人：'+esc(bad.join('、')):ds.length?'共 '+ds.length+' 天，每天 2 人上場 ✓':'找不到日期')+'</div>'
+ },'')+btn('寫入月曆',()=>{
+  const r=rosterParse($('rpaste').value),ds=Object.keys(r.days).sort()
+  if(!ds.length)return alert('找不到日期')
+  const miss=r.ppl.filter(n=>!d.Persons.some(p=>p.role===roles[0]&&p.name===n));if(miss.length)return alert('名冊找不到：'+miss.join('、'))
+  if(busy||refreshing)return toast('同步中，請稍候');if(err)return toast('請先處理未儲存資料')
+  const keep=d
+  try{for(const v of ds)d=dayRosterPlan(v,[...new Set(r.days[v].on)],false,[...new Set(r.days[v].bk)]);changed();month=ds[0].slice(0,7);tab=1;statMode=0;$('modal').close();render()}catch(e){d=keep;alert(e.message)}
+ },'primary')+'</div>')
+}
 function schedule(){
  return '<div class="pagehead"><h2>監工輪值</h2></div>'
  +'<div class="seg" style="margin:0 0 10px">'+['月曆','統計','歷史紀錄'].map((l,i)=>btn(l,()=>{tab=i;render()},tab===i?'on':'')).join('')+'</div>'
- +'<section>'+(tab===0?rosterPaintPanel()+calendar(true):tab===1?statsPanel():batchHistory())+'</section>'+(tab===0?winPanel():'')
+ +'<section>'+(tab===0?(admin()?'<div class="row" style="margin-bottom:8px">'+btn('貼上輪值表',rosterPasteSheet,'')+'</div>':'')+rosterPaintPanel()+calendar(true):tab===1?statsPanel():batchHistory())+'</section>'+(tab===0?winPanel():'')
 }
 // ---- 人員名冊 ----
 const isCur=p=>p.active&&(!p.from||p.from<=today())&&(!p.to||p.to>=today())
