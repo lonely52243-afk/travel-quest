@@ -965,7 +965,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.37'
+const VER='V4.3.38'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -1174,7 +1174,7 @@ function rosterPaintPanel(){
  +'<div class="seg" style="margin:6px 0">'+[['上場',false],['備勤',true]].map(([l,v])=>btn(l,()=>{paintBk=v;render()},paintBk===v?'on':'')).join('')+'</div>'
  +(names.length?'<small class="hint">點月曆日期，當天'+(paintBk?'備勤 ':'上場 ')+esc(names.join('、'))+'；再點一次取消。</small><div class="row" style="margin:8px 0">'+btn('本月全排（今天起）',()=>{if(!month_.length)return toast('本月沒有今天以後的日期');if(confirm('本月今天起共 '+month_.length+' 天，全部排 '+names.join('、')+'？'))rosterApply(month_,names)},'soft grow')+btn('清除選擇',()=>{paintSel.clear();render()},'lk')+'</div>':'<small class="hint">先選人員，再點月曆日期；不選人員則點日期單獨修改。</small>')
 }
-let statMode=0
+let statMode=1
 function statsPanel(){
  const dates=monthDates(month),cnt={},tot={n:0,w:0,h:0},plan=statMode===0,bad=[];let un=0
  const move=n=>{month=(n<0?shift(month+'-01',-1):shift(month+'-01',32)).slice(0,7);render()}
@@ -1193,7 +1193,7 @@ function statsPanel(){
  const act=rows.filter(r=>r[1].n)
  const avg=act.length?act.reduce((x,r)=>x+r[1].n,0)/act.length:0
  return '<div class="calnav">'+btn('‹',()=>move(-1),'','aria-label="上個月"')+'<b>'+month.replace('-','年')+'月</b>'+btn('›',()=>move(1),'','aria-label="下個月"')+'</div>'
- +'<div class="seg seg-sm" style="margin:0 0 10px">'+['排定','實際'].map((l,i)=>btn(l,()=>{statMode=i;render()},statMode===i?'on':'')).join('')+'</div>'
+ +'<div class="seg seg-sm" style="margin:0 0 10px">'+['實際','排定'].map((l,i)=>btn(l,()=>{statMode=1-i;render()},statMode===1-i?'on':'')).join('')+'</div>'
  +'<div class="statsum"><div><b>'+tot.n+'</b><small>'+(plan?'排定天數':'執行天數')+'</small></div><div><b>'+tot.w+'</b><small>平日</small></div><div><b>'+tot.h+'</b><small>假日</small></div><div><b>'+act.length+'</b><small>人數</small></div></div>'
  +(plan?(bad.length||un?'<div class="statbad">'+(bad.length?'需檢查：'+esc(bad.join('、')):'')+(un?(bad.length?'；':'')+'未排 '+un+' 天':'')+'</div>':tot.n?'<div class="statok">每天 2 人 ✓</div>':''):'')
  +'<table class="stat"><tr><th>姓名</th><th>平日</th><th>假日</th><th>合計</th>'+(plan?'<th>備勤</th>':'')+'</tr>'+rows.map(([n,c])=>'<tr><td>'+esc(n)+'</td><td>'+c.w+'</td><td>'+c.h+'</td><td'+(plan&&c.n&&Math.abs(c.n-avg)>=2?' class="off"':'')+'><b>'+c.n+'</b></td>'+(plan?'<td class="mut">'+c.b+'</td>':'')+'</tr>').join('')+'</table>'
