@@ -175,6 +175,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .out2 .scope{margin:6px 0}.out2 .copy{margin:4px 0 0}
 .cal2 .cell.win{box-shadow:inset 0 -4px 0 var(--amber)}.winlegend{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);margin:6px 2px 0}.winlegend i{width:16px;height:4px;border-radius:2px;background:var(--amber)}.winp{margin-top:10px}.winp .wl{display:flex;gap:6px;flex-wrap:wrap}.winp em{font-style:normal;background:#fdf0d8;color:#8a5a00;border-radius:6px;padding:3px 8px;font-size:13px;font-weight:600}
 .prow3{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:6px 0;background:#fff}.prow3 span{font-weight:600;color:var(--navy)}.seg3{display:flex;gap:4px}.seg3 button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--sub);font-weight:700}.seg3 button.on{background:var(--navy);border-color:var(--navy);color:#fff}.cal2 .cell .p.bk{color:#8aa0ad;font-size:10px}
+.seg-sm button{min-height:36px;font-size:14px}.statsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.statsum div{background:#eef4f7;border-radius:10px;padding:8px 4px;text-align:center}.statsum b{display:block;font-size:20px;color:var(--navy)}.statsum small{color:var(--sub);font-size:12px}table.stat td.off{color:#c0392b}.statbad{color:#c0392b;font-size:13px;margin:8px 0}.statok{color:#2e7d32;font-size:13px;margin:8px 0}table.stat td.mut{color:#889}table.stat{width:100%;border-collapse:collapse;margin:6px 0}table.stat th,table.stat td{padding:8px 6px;text-align:center;border-bottom:1px solid #edf2f4}table.stat th:first-child,table.stat td:first-child{text-align:left}table.stat th{font-size:13px;color:var(--sub);font-weight:600}
 </style>
 <header><nav id="nav"></nav></header><div id="status">載入中…</div><main id="app"></main><div id="tabbar"></div><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
@@ -762,6 +763,16 @@ function chinese(n){
  for(let [i,c] of [...String(n)].entries()){let power=String(n).length-i-1;if(+c){r+=(zero?'零':'')+s[c]+(' 十百千萬'[power]?.trim()||'');zero=false}else zero=true}
  return r.replace(/^一十/,'十')
 }
+let supAll=(()=>{try{return localStorage.getItem('sa-supall')!=='0'}catch(e){return true}})()
+function setSupAll(v){supAll=v;try{localStorage.setItem('sa-supall',v?'1':'0')}catch(e){}render()}
+function batchAll(date){
+ const ns=[...roster(date),...standby(date)],f=n=>full(person(n))
+ let a=ns.map(f).filter(Boolean)
+ if(!a.length)a=d.Persons.filter(p=>p.role===roles[0]&&p.active&&(!p.from||p.from<=date)&&(!p.to||p.to>=date)).map(full)
+ return a
+}
+const supList=j=>supAll?(batchAll(j.date).length?batchAll(j.date):j.staff):j.staff
+const supSeg=()=>'<div class="seg seg-sm" style="margin:6px 0">'+[['全部監工',true],['實際監工',false]].map(([l,v])=>btn(l,()=>setSupAll(v),supAll===v?'on':'')).join('')+'</div>'
 function report(only=null,limit=2){
  let errors=[],targets=[],a=jobs(day).filter(j=>!only||j.id===only),b=duty(),delta=(Date.parse(day)-Date.parse(today()))/86400000
  let [head,body]=(setting('回報範本')||standard).split('\n{{項目}}\n')
@@ -771,14 +782,13 @@ function report(only=null,limit=2){
  if(!a.length){errors.push('請新增施工項目');targets.push({type:'new',label:'新增施工'})}
  for(let i of [1,2])if(!b['d'+i]){errors.push('請選擇'+roles[i]);targets.push({type:'duty',role:i,label:'選擇'+roles[i]})}
  let parts=a.map((j,i)=>{
- let m={中文項次:chinese(only?jobs(day).findIndex(x=>x.id===only)+1:i+1),監工:j.staff.join('、')||null,值日官:b.d1||undefined,駐隊官:b.d2||undefined}
+ let m={中文項次:chinese(only?jobs(day).findIndex(x=>x.id===only)+1:i+1),監工:supList(j).join('、')||null,值日官:b.d1||undefined,駐隊官:b.d2||undefined}
  let missing=[]
  keys.forEach((k,l)=>{let v=j[k];if(!(l<3?clean(v):l<5?validTime(v):qty(v)))missing.push(fields[l]);else m[fields[l]]=v})
  if(!m.監工)missing.push('監工')
  if(j.start&&j.end&&j.start>=j.end)missing.push('起迄時間錯誤，跨日請分日填寫')
  let adj=last(j,'調整'),en=last(j,'進場'),ex=last(j,'離場')
  if(limit>=1&&adj&&(adj.cars!==j.cars||adj.people!==j.people))m.調整='廠商人力調整：'+adj.cars+'車'+adj.people+'人'
- if(en&&limit>=1)m.進場='進場時間：於'+en.time+'分進場'
  if(ex&&limit>=2)m.離場='離場時間：於'+ex.time+'分離開'
  if(setting('過去日期需進離場')==='是'&&day<today()&&(!en||!ex))missing.push('進離場紀錄')
  if(missing.length){errors.push('第'+(i+1)+'項請確認 '+missing.join('、'));if(missing.some(x=>fields.includes(x)||x.includes('起迄時間')))targets.push({type:'plan',id:j.id,label:'補齊施工資料'});if(!m.監工)targets.push({type:'staff',id:j.id,label:'選擇監工人員'});if(missing.includes('進離場紀錄'))targets.push({type:'time',id:j.id,event:!en?'進場':'離場',label:'補登'+(!en?'進場':'離場')+'時間'})}
@@ -955,7 +965,7 @@ Object.assign(paths,{
  plus:'M12 5v14M5 12h14',
  pulse:'M3 12h4l2-6 4 12 2-6h6'
 })
-const VER='V4.3.35'
+const VER='V4.3.37'
 const MAIN=['','監工輪值','人員名冊','管理']
 let jobFilter='',repScope='all',repType='',peopleOff=false,sheetSerial=0
 const TYPES=['計畫','進場','離場']
@@ -1043,7 +1053,7 @@ function outCard(){
  const o=outSel(),L=o.L
  const scope='<div class="scope">'+btn('全部施工',()=>{repScope='all';render()},o.id==='all'?'on':'')+(L.length>1?L.map((j,i)=>btn('第'+(i+1)+'項',()=>{repScope=j.id;render()},o.id===j.id?'on':'')).join(''):'')+'</div>'
  const types='<div class="scope">'+TYPES.map((t,i)=>btn(t+'回報',()=>{repType=i===o.auto?'':i;render()},o.lim===i?'on':'')).join('')+'</div>'
- return '<section class="out2"><div class="hd"><h2>'+icon('doc')+'智慧產出</h2></div>'+(L.length>0?scope+types:'')+btn('複製完整回報',reportAction,'copy','id="copy"')+'<div class="warn" id="warnings"></div><small id="receipt" class="receipt"></small>'+detail('rep','<b>預覽回報</b><span class="chev">'+icon('chev')+'</span>','<div class="warn" id="reportErrors"></div><pre id="report"></pre>')+'</section>'
+ return '<section class="out2"><div class="hd"><h2>'+icon('doc')+'智慧產出</h2></div>'+(L.length>0?scope+types+supSeg():'')+btn('複製完整回報',reportAction,'copy','id="copy"')+'<div class="warn" id="warnings"></div><small id="receipt" class="receipt"></small>'+detail('rep','<b>預覽回報</b><span class="chev">'+icon('chev')+'</span>','<div class="warn" id="reportErrors"></div><pre id="report"></pre>')+'</section>'
 }
 function reportAction(){
  if(dirty||busy||err)return
@@ -1164,10 +1174,35 @@ function rosterPaintPanel(){
  +'<div class="seg" style="margin:6px 0">'+[['上場',false],['備勤',true]].map(([l,v])=>btn(l,()=>{paintBk=v;render()},paintBk===v?'on':'')).join('')+'</div>'
  +(names.length?'<small class="hint">點月曆日期，當天'+(paintBk?'備勤 ':'上場 ')+esc(names.join('、'))+'；再點一次取消。</small><div class="row" style="margin:8px 0">'+btn('本月全排（今天起）',()=>{if(!month_.length)return toast('本月沒有今天以後的日期');if(confirm('本月今天起共 '+month_.length+' 天，全部排 '+names.join('、')+'？'))rosterApply(month_,names)},'soft grow')+btn('清除選擇',()=>{paintSel.clear();render()},'lk')+'</div>':'<small class="hint">先選人員，再點月曆日期；不選人員則點日期單獨修改。</small>')
 }
+let statMode=0
+function statsPanel(){
+ const dates=monthDates(month),cnt={},tot={n:0,w:0,h:0},plan=statMode===0,bad=[];let un=0
+ const move=n=>{month=(n<0?shift(month+'-01',-1):shift(month+'-01',32)).slice(0,7);render()}
+ const nm=n=>person(n)?.name||n
+ for(const p of d.Persons.filter(p=>p.role===roles[0]&&p.active))cnt[p.name]={n:0,w:0,h:0,b:0}
+ const any=plan&&dates.some(v=>roster(v).length)
+ for(const v of dates){
+  const we=new Date(v).getUTCDay()%6===0||!!holiday(v)
+  let names=[]
+  if(plan){const r=roster(v);names=r.map(nm);if(r.length&&r.length!==2)bad.push(v.slice(5).replace('-','/')+' '+r.length+' 人');else if(!r.length&&any)un++;for(const n of standby(v).map(nm)){const c=cnt[n]||(cnt[n]={n:0,w:0,h:0,b:0});c.b++}if(!names.length)continue}
+  else{const js=jobs(v).filter(j=>last(j,'進場'));if(!js.length)continue;names=staffNames(js)}
+  tot.n++;we?tot.h++:tot.w++
+  for(const n of names){const c=cnt[n]||(cnt[n]={n:0,w:0,h:0,b:0});c.n++;we?c.h++:c.w++}
+ }
+ const rows=Object.entries(cnt).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]))
+ const act=rows.filter(r=>r[1].n)
+ const avg=act.length?act.reduce((x,r)=>x+r[1].n,0)/act.length:0
+ return '<div class="calnav">'+btn('‹',()=>move(-1),'','aria-label="上個月"')+'<b>'+month.replace('-','年')+'月</b>'+btn('›',()=>move(1),'','aria-label="下個月"')+'</div>'
+ +'<div class="seg seg-sm" style="margin:0 0 10px">'+['排定','實際'].map((l,i)=>btn(l,()=>{statMode=i;render()},statMode===i?'on':'')).join('')+'</div>'
+ +'<div class="statsum"><div><b>'+tot.n+'</b><small>'+(plan?'排定天數':'執行天數')+'</small></div><div><b>'+tot.w+'</b><small>平日</small></div><div><b>'+tot.h+'</b><small>假日</small></div><div><b>'+act.length+'</b><small>人數</small></div></div>'
+ +(plan?(bad.length||un?'<div class="statbad">'+(bad.length?'需檢查：'+esc(bad.join('、')):'')+(un?(bad.length?'；':'')+'未排 '+un+' 天':'')+'</div>':tot.n?'<div class="statok">每天 2 人 ✓</div>':''):'')
+ +'<table class="stat"><tr><th>姓名</th><th>平日</th><th>假日</th><th>合計</th>'+(plan?'<th>備勤</th>':'')+'</tr>'+rows.map(([n,c])=>'<tr><td>'+esc(n)+'</td><td>'+c.w+'</td><td>'+c.h+'</td><td'+(plan&&c.n&&Math.abs(c.n-avg)>=2?' class="off"':'')+'><b>'+c.n+'</b></td>'+(plan?'<td class="mut">'+c.b+'</td>':'')+'</tr>').join('')+'</table>'
+ +'<small class="hint">'+(plan?'依月曆排定的上場人員計算；與平均差 2 天以上標紅。':'有登記進場的日子才算執行；同一天多則施工只算一天。')+'</small>'
+}
 function schedule(){
  return '<div class="pagehead"><h2>監工輪值</h2></div>'
- +'<div class="seg" style="margin:0 0 10px">'+['月曆','歷史紀錄'].map((l,i)=>btn(l,()=>{tab=i;render()},tab===i?'on':'')).join('')+'</div>'
- +'<section>'+(tab===0?rosterPaintPanel()+calendar(true):batchHistory())+'</section>'+(tab===0?winPanel():'')
+ +'<div class="seg" style="margin:0 0 10px">'+['月曆','統計','歷史紀錄'].map((l,i)=>btn(l,()=>{tab=i;render()},tab===i?'on':'')).join('')+'</div>'
+ +'<section>'+(tab===0?rosterPaintPanel()+calendar(true):tab===1?statsPanel():batchHistory())+'</section>'+(tab===0?winPanel():'')
 }
 // ---- 人員名冊 ----
 const isCur=p=>p.active&&(!p.from||p.from<=today())&&(!p.to||p.to>=today())
@@ -1393,7 +1428,7 @@ function noticePage(){
  +(()=>{const r=d.DailyDuty.find(x=>x.date===noticeDate)||{};return '<div class="dutybox"><b>共同勤務</b>'+[1,2].map(i=>btn('<span>'+roles[i]+'</span><b>'+(esc(r['d'+i]||'')||'未定')+'</b><i>›</i>',()=>dutyPick(i,noticeDate),'prow')).join('')+'</div>'})()+chips+'<label class="npick">其他日期<input type="date" min="'+shift(today(),1)+'" value="'+noticeDate+'" onchange="'+act(el=>{if(el.value)noticeSet(el.value)})+'"></label>'
  +'<div class="glabel">'+esc(noticeTitle(noticeDate).replace('施工項目：',''))+'<small>'+L.length+' 項</small></div>'
  +(L.length?L.map((j,i)=>noticeJob(j,i)).join(''):'<section class="empty2">'+ill('empty')+'<p>此日尚無預告</p></section>')+btn('貼上承辦人文字匯入',noticePasteSheet,'lk')
- +(L.length?'<div class="seg" style="margin:12px 0 8px">'+['預告','回報格式'].map((l,i)=>btn(l,()=>{noticeFmt=i;render()},noticeFmt===i?'on':'')).join('')+'</div><pre class="nout">'+esc(noticeBuild(noticeDate,noticeFmt===1).text)+'</pre>'+(r.errors.length?'<div class="warn">'+r.errors.map(esc).join('<br>')+'</div>':'')+btn('複製',()=>noticeCopy(noticeFmt===1),'primary wide',(r.errors.length?'disabled':'')):'')
+ +(L.length?'<div class="seg" style="margin:12px 0 8px">'+['預告','回報格式'].map((l,i)=>btn(l,()=>{noticeFmt=i;render()},noticeFmt===i?'on':'')).join('')+'</div>'+supSeg()+'<pre class="nout">'+esc(noticeBuild(noticeDate,noticeFmt===1).text)+'</pre>'+(r.errors.length?'<div class="warn">'+r.errors.map(esc).join('<br>')+'</div>':'')+btn('複製',()=>noticeCopy(noticeFmt===1),'primary wide',(r.errors.length?'disabled':'')):'')
 }
 MAIN.push('預告')
 function tabbar(){
