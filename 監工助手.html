@@ -415,7 +415,7 @@ function toast(s) {
 function pop(l, x) {
   let m = $('modal')
   m.innerHTML =
-    row(title(l) + b('✕', close, 'text', 'aria-label="關閉"')) +
+    row(title(E(l)) + b('✕', close, 'text', 'aria-label="關閉"')) +
     '<div id="panel">' +
     x +
     '</div>'
@@ -448,7 +448,8 @@ async function copy(x) {
 }
 
 const API = 'https://script.google.com/macros/s/AKfycbxiOIPXaswMMrE_Y6EXnX_tqY4dHXGqnlhB0tWEihCLh6W_qf_ZyL-tKRMO5qzuIFURMA/exec'
-let policyText=''
+const VERSION = '6.0.2'
+let policyText='', backendVer = '', warns = []
 async function rpc(fn,...args){
  check(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API),'請先將 index.html 的後端網址欄位 換成部署網址')
  let obj
@@ -492,11 +493,15 @@ async function load(p = pass) {
     }
   }
   policyText=r.rules
-  pass = p
+  backendVer = r.version || ''
+  warns = r.warn || []
+  pass = r.token || p
+  try { if (r.token) localStorage.setItem('siteTok', r.token) } catch {}
   db = r.data
   Object.assign(calData, db.calendars || {})
   rev = r.rev
   render()
+  if (backendVer !== VERSION) toast('前後端版本不同（前端 ' + VERSION + '、後端 ' + (backendVer || '舊版') + '），請確認兩邊都已更新')
 }
 async function save(change, msg = '已儲存') {
   if (saving) return
@@ -506,8 +511,10 @@ async function save(change, msg = '已儲存') {
   document.body.classList.add('wait')
   toast('正在同步，請稍候…')
   try {
-    rev = await rpc('writeData', pass, rev, next)
-    db = next
+    let r = await rpc('writeData', pass, rev, next)
+    db = r.data // 以試算表實際內容為準
+    rev = r.rev
+    warns = r.warn || []
     Object.assign(calData, db.calendars || {})
     close()
     render()
@@ -555,7 +562,9 @@ function render() {
         '雲端 · 已同步' + '　' + now().slice(11, 16),
       ) + b('↻ 更新', () => load(), 'text'),
       'between',
-    ) + [() => home(day), () => home(future, true), schedule, settings][tab]()
+    ) +
+    (warns.length ? '<p class="alert pad">試算表資料需修正：' + E(warns.join('；')) + '</p>' : '') +
+    [() => home(day), () => home(future, true), schedule, settings][tab]()
   q('nav').innerHTML =
     '<div>' +
     ['監工', '預告', '輪值', '設定']
@@ -626,7 +635,7 @@ function home(s, f = false) {
     L = jobs(s),
     active = L.filter((j) => !j.cancel && j.enter && !j.exit),
     pending = L.filter((j) => !j.cancel && !j.enter),
-    lines = [L, active, pending][filter]
+    lines = f ? L : [L, active, pending][filter]
   let picker = f
     ? '<div class="scroll">' +
       Array.from({ length: 7 }, (_, i) => add(today(), i + 1))
@@ -687,6 +696,7 @@ function home(s, f = false) {
                 '查看預告',
                 () => {
                   tab = 1
+                  filter = 0
                   render()
                 },
                 'text',
@@ -1078,8 +1088,13 @@ function report(s, L, out) {
           '，施作區域範圍說明如下：',
         j.loc,
         '進場人車：' + j.cars + '車' + j.count + '人',
-        +j.ac !== +j.cars || +j.ap !== +j.count
-          ? '廠商人力調整：' + j.ac + '車' + j.ap + '人'
+        j.enter
+          ? '進場時間：於' +
+            j.enter +
+            '分' +
+            (+j.ac !== +j.cars || +j.ap !== +j.count
+              ? '，廠商人力調整改' + j.ac + '車' + j.ap + '人'
+              : '')
           : '',
         db.showTeam !== false && all.length
           ? '監工編組：' + actualNames(all)
@@ -1090,7 +1105,7 @@ function report(s, L, out) {
             : actualNames(a.length ? a : p)),
         '單位值日官：' + f(off, 1),
         '監工單位駐隊官：' + f(t < '1200' ? am : pm, 2),
-        out ? '離場時間：於' + t + '時離開' : '',
+        out ? '離場時間：於' + t + '分離開' : '',
       ]
         .filter(Boolean)
         .join('\n')
@@ -1179,26 +1194,14 @@ function pasteJobs(s, history = false) {
             end,
           }
           if (history) {
-            let x = str.match(/離場時間：於(\d{4})/),
-              ad = str.match(/廠商人力調整：(\d+)車(\d+)人/),
-              staff = str.match(/監工人員：(.+)/)?.[1] || '',
-              ns = people(0)
-                .map((p) => p.name)
-                .filter((n) => staff.includes(n))
-            check(
-              x &&
-                tm(x[1]) &&
-                x[1] > start &&
-                ns.length &&
-                !staff.includes('下午'),
-              '需有離場時間及可辨識的全天實到名單，交接請手動登記',
-            )
+            let r = readReport(str, date, db.people.filter((p) => p.r === 0).map((p) => p.name))
+            check(r?.job, r?.skip?.split('：')[1] || '需有離場時間及可辨識的全天實到名單，交接請手動登記')
             Object.assign(j, {
-              enter: start,
-              exit: x[1],
-              ac: ad?.[1] || cars,
-              ap: ad?.[2] || count,
-              personal: { am: ns, pm: ns },
+              enter: r.job.enter,
+              exit: r.job.exit,
+              ac: r.job.ac,
+              ap: r.job.ap,
+              personal: r.job.personal,
             })
           }
           return j
@@ -1218,7 +1221,7 @@ function pasteJobs(s, history = false) {
         pop(
           '確認匯入 ' + date,
           (history
-            ? hint('以原訂開始作進場時間，請核對實際人員及時段後再計入出勤。')
+            ? hint('進場時間依回報內的「進場時間」，沒有則以原訂開始計，請核對後再計入出勤。')
             : '') +
             pre(
               arr
@@ -1571,7 +1574,7 @@ function windowsOf(a) {
   }
   return L
 }
-const span = (a) => md(a[0]) + '～' + md(a.at(-1))
+const span = (a) => (a.length ? md(a[0]) + '～' + md(a.at(-1)) : '—')
 function annual() {
   let y = +period.slice(0, 4),
     old = db.days.filter((s) => s.startsWith(y)).sort()
@@ -1864,6 +1867,75 @@ function notice() {
   $('week').onchange()
 }
 
+// 名單比對：長名字優先（避免「王明」誤中「王明華」），依文字出現順序。
+// extra 為去掉人名、階級、標點後剩下的文字；有剩下代表名單中有人無法辨識。
+const RANKS = ['士官長', '上校', '中校', '少校', '上尉', '中尉', '少尉', '准尉', '準尉', '上士', '中士', '下士', '軍士官', '聘員', '雇員']
+function matchNames(staff, names) {
+  let rest = staff,
+    hits = []
+  for (let n of [...new Set(names)].sort((a, b) => b.length - a.length)) {
+    for (let i = rest.indexOf(n); n && i >= 0; i = rest.indexOf(n)) {
+      hits.push([i, n])
+      rest = rest.slice(0, i) + '\u0000'.repeat(n.length) + rest.slice(i + n.length)
+    }
+  }
+  let ranks = [...new Set([...RANKS, ...db.people.map((p) => p.rank).filter(Boolean)])].sort((a, b) => b.length - a.length)
+  for (let r of ranks) rest = rest.split(r).join('')
+  return {
+    ns: unique(hits.sort((a, b) => a[0] - b[0]).map((h) => h[1])),
+    extra: rest.replace(/[\u0000\s\d、，,及和與共計等人名()（）:：.。;；\-–]/g, ''),
+  }
+}
+// 回報內容的日期：「回報今日（DD）／昨日（DD）／M月（DD）」；沒有標題視為訊息當天；明日預告回傳 null
+function logDate(body, y, mo, d) {
+  let h = body.match(/回報(?:今日|昨日|(\d{1,2})月)[（(](\d{1,2})[）)]/)
+  if (!h) return /明日|預告/.test(body) ? null : mk(y, mo, d)
+  let day = +h[2],
+    m = mo,
+    yr = y
+  if (h[1]) {
+    m = +h[1]
+    if (m - mo > 6) yr--
+    if (mo - m > 6) yr++
+  } else {
+    if (day - d > 15) m--
+    if (d - day > 15) m++
+    if (m < 1) (m = 12), yr--
+    if (m > 12) (m = 1), yr++
+  }
+  let t = new Date(Date.UTC(yr, m - 1, day))
+  if (t.getUTCMonth() !== m - 1 || t.getUTCDate() !== day || m < 1 || m > 12) return 'bad'
+  let date = mk(yr, m, day)
+  return Math.abs(Date.parse(date) - Date.UTC(y, mo - 1, d)) > 20 * 86400000 ? 'far' : date
+}
+// 單則回報內容 → 施工資料；無法匯入時回傳 { skip: 原因 }
+function readReport(c, date, names) {
+  let a = c.match(
+    /(\d{4})[-–](\d{4})時，(.+?)執行(.+?)，施作區域[^\n]*\n(.+)\n進場人車：\s*(\d+)車(\d+)人/,
+  )
+  if (!a) return null
+  let x = c.match(/離場時間：於(\d{4})/)
+  if (!x) return null
+  let [, start, end, vendor, work, loc, cars, count] = a,
+    tag = date.slice(5) + ' ' + work
+  if (!(tm(start) && tm(end) && start < end)) return { skip: tag + '：原訂時間格式不符，請手動登記' }
+  let en = c.match(/進場時間：於(\d{4})/)?.[1] || start,
+    ad =
+      c.match(/廠商人力調整：(\d+)車(\d+)人/) ||
+      c.match(/進場時間[^\n]*?改(\d+)車(\d+)人/),
+    staff = c.match(/監工人員：([\s\S]*?)(?=單位值日官|監工單位駐隊官|離場時間|進場時間|$)/)?.[1] || '',
+    { ns, extra } = matchNames(staff, names)
+  if (!tm(en) || !tm(x[1]) || x[1] <= en) return { skip: tag + '：進離場時間不合理，請手動登記' }
+  if (/上午|下午/.test(staff) || !ns.length) return { skip: tag + '：交接或名單無法辨識，請手動登記' }
+  if (extra) return { skip: tag + '：監工名單有無法辨識的「' + extra.slice(0, 8) + '」，請手動登記' }
+  return {
+    job: {
+      id: uid(), date, vendor, work, loc, cars, count, start, end,
+      enter: en, exit: x[1], ac: ad?.[1] || cars, ap: ad?.[2] || count,
+      personal: { am: ns, pm: ns },
+    },
+  }
+}
 function parseLog(text, names) {
   let msgs = [],
     cur = null
@@ -1878,57 +1950,25 @@ function parseLog(text, names) {
   let out = new Map(),
     skipped = []
   for (let g of msgs) {
-    let h = g.body.match(/回報今日[（(](\d{1,2})[）)]/),
-      day = g.d,
-      mo = g.mo,
-      yr = g.y
     if (!/施作區域/.test(g.body) || !/離場時間/.test(g.body)) continue
-    if (h) {
-      day = +h[1]
-      if (day - g.d > 15) mo--
-      if (g.d - day > 15) mo++
-      if (mo < 1) (mo = 12), yr--
-      if (mo > 12) (mo = 1), yr++
-    } else if (/明日|預告/.test(g.body)) continue
-    let date = yr + '-' + String(mo).padStart(2, '0') + '-' + String(day).padStart(2, '0'),
-      chunks = g.body.split(/[（(][一二三四五六七八九十\d]+[）)](?=\s*\d{4})/)
+    let date = logDate(g.body, g.y, g.mo, g.d)
+    if (!date) continue
+    if (date === 'bad' || date === 'far') {
+      skipped.push(g.mo + '/' + g.d + ' 訊息：回報日期' + (date === 'bad' ? '不存在' : '與訊息時間相差過大') + '，請手動登記')
+      continue
+    }
+    let chunks = g.body.split(/[（(][一二三四五六七八九十\d]+[）)](?=\s*\d{4})/)
     if (chunks.length > 1) chunks = chunks.slice(1)
     for (let c of chunks) {
-      let a = c.match(
-        /(\d{4})[-–](\d{4})時，(.+?)執行(.+?)，施作區域[^\n]*\n(.+)\n進場人車：\s*(\d+)車(\d+)人/,
-      )
-      if (!a) continue
-      let x = c.match(/離場時間：於(\d{4})/)
-      if (!x) continue
-      let [, start, end, vendor, work, loc, cars, count] = a,
-        en = c.match(/進場時間：於(\d{4})/),
-        ad =
-          c.match(/廠商人力調整：(\d+)車(\d+)人/) ||
-          c.match(/進場時間[^\n]*?改(\d+)車(\d+)人/),
-        staff = c.match(/監工人員：([\s\S]*?)(?=單位值日官|監工單位駐隊官|離場時間|進場時間|$)/)?.[1] || '',
-        ns = names.filter((n) => staff.includes(n)),
-        key = [date, vendor, work, start].join('|')
-      if (/上午|下午/.test(staff) || !ns.length || x[1] <= start) {
-        skipped.push(date.slice(5) + ' ' + work + '：交接或名單無法辨識，請手動登記')
-        out.delete(key)
+      let r = readReport(c, date, names)
+      if (!r) continue
+      if (r.skip) {
+        skipped.push(r.skip)
+        let a = c.match(/(\d{4})[-–]\d{4}時，(.+?)執行(.+?)，/)
+        if (a) out.delete([date, a[2], a[3], a[1]].join('|'))
         continue
       }
-      out.set(key, {
-        id: uid(),
-        date,
-        vendor,
-        work,
-        loc,
-        cars,
-        count,
-        start,
-        end,
-        enter: en && en[1] < x[1] ? en[1] : start,
-        exit: x[1],
-        ac: ad?.[1] || cars,
-        ap: ad?.[2] || count,
-        personal: { am: ns, pm: ns },
-      })
+      out.set([date, r.job.vendor, r.job.work, r.job.start].join('|'), r.job)
     }
   }
   return { jobs: [...out.values()].sort((p, q) => p.date.localeCompare(q.date) || p.start.localeCompare(q.start)), skipped: [...new Set(skipped)] }
@@ -1948,7 +1988,12 @@ function importLog() {
             ),
           arr = r.jobs.filter((a) => !dup(a)),
           same = r.jobs.length - arr.length
-        check(arr.length || r.skipped.length, '沒有可匯入項目')
+        check(
+          arr.length || r.skipped.length,
+          same
+            ? '已有相同施工 ' + same + ' 項，不需再匯入'
+            : '讀到 ' + v('logText').length + ' 字、監工 ' + names.length + ' 人，找不到可匯入的回報',
+        )
         pop(
           '確認匯入 ' + arr.length + ' 項',
           (same ? hint('已有相同施工 ' + same + ' 項，已略過。') : '') +
@@ -2006,7 +2051,7 @@ function settings() {
       ) + list('分享監工助手', share, 'copy'),
     ) +
     getPackage() +
-    hint('監工助手　5.1 · ' + 'Google 試算表')
+    hint('監工助手　前端 ' + VERSION + (backendVer ? '　後端 ' + backendVer : '') + ' · Google 試算表')
   )
 }
 function help() {
@@ -2042,12 +2087,13 @@ function security() {
   pop(
     '登入與安全',
     field('old', '目前密碼', '', 'password') +
-      field('new', '新密碼（至少 8 碼）', '', 'password') +
+      field('new', '新密碼（至少 4 碼）', '', 'password') +
       ok('修改密碼', async () => {
         let n = v('new')
-        check(v('old') === pass && n.length >= 8, '請確認目前密碼及新密碼長度')
-        await rpc('passwordChange', pass, n)
-        pass = n
+        check(v('old') && n.length >= 4, '請確認目前密碼及新密碼長度')
+        let t = await rpc('passwordChange', v('old'), n)
+        pass = t || n
+        try { localStorage.setItem('siteTok', t) } catch {}
         close()
         toast('已更新')
       }) +
@@ -2057,6 +2103,7 @@ function security() {
           close()
           db = null
           pass = ''
+          try { localStorage.removeItem('siteTok') } catch {}
           policyText=''
           $('modal').innerHTML = ''
           login()
@@ -2489,9 +2536,30 @@ function imageImport() {
 }
 $('splash').innerHTML =
   ic('logo') + '<h1>監工助手</h1><div>S I T E　 A S S I S T A N T</div>'
+async function boot() {
+  let t = ''
+  try { t = localStorage.getItem('siteTok') || '' } catch {}
+  if (!t) return login()
+  try {
+    await load(t)
+  } catch (e) {
+    if (/^(登入已過期|密碼錯誤)/.test(e.message)) {
+      try { localStorage.removeItem('siteTok') } catch {}
+      login()
+      toast('登入已過期，請重新輸入密碼')
+    } else fatal(e.message)
+  }
+}
+// 讀取失敗（網路、試算表異常等）：保留登入狀態，顯示原因並可重試
+function fatal(msg) {
+  actions = []
+  q('header').innerHTML = '<div>' + ic('logo') + '<strong>監工助手</strong></div>'
+  q('nav').innerHTML = ''
+  q('main').innerHTML = box(title('無法讀取資料') + '<p>' + E(msg) + '</p>' + ok('重試', boot) + b('重新輸入密碼', login, 'text wide'))
+}
 setTimeout(() => {
   $('splash').remove()
-  login()
+  boot()
 }, 500)
 
 function calendarImport() {
