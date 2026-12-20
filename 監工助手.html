@@ -448,7 +448,7 @@ async function copy(x) {
 }
 
 const API = 'https://script.google.com/macros/s/AKfycbxiOIPXaswMMrE_Y6EXnX_tqY4dHXGqnlhB0tWEihCLh6W_qf_ZyL-tKRMO5qzuIFURMA/exec'
-const VERSION = '6.0.3'
+const VERSION = '6.0.4'
 let policyText='', backendVer = '', warns = []
 async function rpc(fn,...args){
  check(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API),'請先將 index.html 的後端網址欄位 換成部署網址')
@@ -501,7 +501,7 @@ async function load(p = pass) {
   Object.assign(calData, db.calendars || {})
   rev = r.rev
   render()
-  if (backendVer !== VERSION) toast('前後端版本不同（前端 ' + VERSION + '、後端 ' + (backendVer || '舊版') + '），請確認兩邊都已更新')
+  if (backendVer.split('.').slice(0, 2).join('.') !== VERSION.split('.').slice(0, 2).join('.')) toast('前後端版本不同（前端 ' + VERSION + '、後端 ' + (backendVer || '舊版') + '），請確認兩邊都已更新')
 }
 async function save(change, msg = '已儲存') {
   if (saving) return
