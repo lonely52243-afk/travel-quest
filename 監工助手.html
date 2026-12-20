@@ -448,7 +448,7 @@ async function copy(x) {
 }
 
 const API = 'https://script.google.com/macros/s/AKfycbxiOIPXaswMMrE_Y6EXnX_tqY4dHXGqnlhB0tWEihCLh6W_qf_ZyL-tKRMO5qzuIFURMA/exec'
-const VERSION = '6.0.2'
+const VERSION = '6.0.3'
 let policyText='', backendVer = '', warns = []
 async function rpc(fn,...args){
  check(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API),'請先將 index.html 的後端網址欄位 換成部署網址')
@@ -1075,9 +1075,7 @@ function report(s, L, out) {
         all = team(s),
         t = out ? j.exit : j.enter
       return [
-        '（' +
-          ('一二三四五六七八九十'[i] || i + 1) +
-          '）' +
+        (L.length > 1 ? '（' + ('一二三四五六七八九十'[i] || i + 1) + '）' : '') +
           j.start +
           '-' +
           j.end +
@@ -1088,29 +1086,35 @@ function report(s, L, out) {
           '，施作區域範圍說明如下：',
         j.loc,
         '進場人車：' + j.cars + '車' + j.count + '人',
-        j.enter
-          ? '進場時間：於' +
-            j.enter +
-            '分' +
-            (+j.ac !== +j.cars || +j.ap !== +j.count
-              ? '，廠商人力調整改' + j.ac + '車' + j.ap + '人'
-              : '')
+        +j.ac !== +j.cars || +j.ap !== +j.count
+          ? '廠商人力調整：' + j.ac + '車' + j.ap + '人'
           : '',
-        db.showTeam !== false && all.length
-          ? '監工編組：' + actualNames(all)
-          : '',
-        '監工人員：' +
-          (a.length && p.length && a.join() != p.join()
-            ? '上午 ' + actualNames(a) + '，下午 ' + actualNames(p)
-            : actualNames(a.length ? a : p)),
+        '\n監工人員：' +
+          (db.showTeam !== false && all.length
+            ? actualNames(all)
+            : a.length && p.length && a.join() != p.join()
+              ? '上午 ' + actualNames(a) + '，下午 ' + actualNames(p)
+              : actualNames(a.length ? a : p)),
         '單位值日官：' + f(off, 1),
         '監工單位駐隊官：' + f(t < '1200' ? am : pm, 2),
-        out ? '離場時間：於' + t + '分離開' : '',
+        out ? '離場時間：於' + t + '時離開' : '',
       ]
         .filter(Boolean)
         .join('\n')
     }).join('\n')
   )
+}
+// 實際監工（只顯示在畫面上，不進複製文字）
+function actualOf(j, out) {
+  let [a, p] = out
+      ? slots(j)
+      : j.enter < '1200'
+        ? [assigned(j).am, []]
+        : [[], assigned(j).pm],
+    f = (x) => x.map((n) => full(n)).join('、') || '待確認'
+  return a.length && p.length && a.join() != p.join()
+    ? '上午 ' + f(a) + '，下午 ' + f(p)
+    : f(a.length ? a : p)
 }
 function single(j) {
   let x = report(j.date, [j], true)
@@ -1134,7 +1138,20 @@ function output(s) {
             '複製全部' + (out ? '離場' : '進場') + '回報',
             () => copy(x),
             'wide deep',
-          ) + details('預覽回報', pre(x))
+          ) +
+          details('預覽回報', pre(x)) +
+          (db.showTeam !== false
+            ? details(
+                '實際監工',
+                pre(
+                  L.map(
+                    (j, i) =>
+                      (L.length > 1 ? '（' + ('一二三四五六七八九十'[i] || i + 1) + '）' : '') +
+                      j.vendor + j.work + '：' + actualOf(j, out),
+                  ).join('\n'),
+                ),
+              )
+            : '')
         : hint(
             pending
               ? '仍有廠商施工中，可從卡片複製單項離場回報。'
@@ -2032,8 +2049,8 @@ function settings() {
         list('回報設定', () =>
           pop(
             '回報設定',
-            tick('teamLine', '列出完整監工編組', db.showTeam !== false) +
-              hint('「監工人員」依實際到場名單產出。') +
+            tick('teamLine', '回報的監工人員列出全部監工', db.showTeam !== false) +
+              hint('關閉則回報改列實際到場的人。實際監工會另外顯示在「智慧產出」頁。') +
               ok('儲存', () =>
                 save((d) => (d.showTeam = $('teamLine').checked)),
               ),
