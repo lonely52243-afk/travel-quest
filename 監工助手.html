@@ -1864,6 +1864,115 @@ function notice() {
   $('week').onchange()
 }
 
+function parseLog(text, names) {
+  let msgs = [],
+    cur = null
+  for (let line of text.replace(/\r/g, '').split('\n')) {
+    let m = line.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2}) \d{1,2}:\d{2}:\d{2} (.*)$/)
+    if (m) {
+      let s = m[4].match(/^([^:：]{1,40}?)[:：] ?([\s\S]*)$/)
+      cur = s ? { y: +m[1], mo: +m[2], d: +m[3], body: s[2] } : null
+      if (cur) msgs.push(cur)
+    } else if (cur) cur.body += '\n' + line
+  }
+  let out = new Map(),
+    skipped = []
+  for (let g of msgs) {
+    let h = g.body.match(/回報今日[（(](\d{1,2})[）)]/),
+      day = g.d,
+      mo = g.mo,
+      yr = g.y
+    if (!/施作區域/.test(g.body) || !/離場時間/.test(g.body)) continue
+    if (h) {
+      day = +h[1]
+      if (day - g.d > 15) mo--
+      if (g.d - day > 15) mo++
+      if (mo < 1) (mo = 12), yr--
+      if (mo > 12) (mo = 1), yr++
+    } else if (/明日|預告/.test(g.body)) continue
+    let date = yr + '-' + String(mo).padStart(2, '0') + '-' + String(day).padStart(2, '0'),
+      chunks = g.body.split(/[（(][一二三四五六七八九十\d]+[）)](?=\s*\d{4})/)
+    if (chunks.length > 1) chunks = chunks.slice(1)
+    for (let c of chunks) {
+      let a = c.match(
+        /(\d{4})[-–](\d{4})時，(.+?)執行(.+?)，施作區域[^\n]*\n(.+)\n進場人車：\s*(\d+)車(\d+)人/,
+      )
+      if (!a) continue
+      let x = c.match(/離場時間：於(\d{4})/)
+      if (!x) continue
+      let [, start, end, vendor, work, loc, cars, count] = a,
+        en = c.match(/進場時間：於(\d{4})/),
+        ad =
+          c.match(/廠商人力調整：(\d+)車(\d+)人/) ||
+          c.match(/進場時間[^\n]*?改(\d+)車(\d+)人/),
+        staff = c.match(/監工人員：([\s\S]*?)(?=單位值日官|監工單位駐隊官|離場時間|進場時間|$)/)?.[1] || '',
+        ns = names.filter((n) => staff.includes(n)),
+        key = [date, vendor, work, start].join('|')
+      if (/上午|下午/.test(staff) || !ns.length || x[1] <= start) {
+        skipped.push(date.slice(5) + ' ' + work + '：交接或名單無法辨識，請手動登記')
+        out.delete(key)
+        continue
+      }
+      out.set(key, {
+        id: uid(),
+        date,
+        vendor,
+        work,
+        loc,
+        cars,
+        count,
+        start,
+        end,
+        enter: en && en[1] < x[1] ? en[1] : start,
+        exit: x[1],
+        ac: ad?.[1] || cars,
+        ap: ad?.[2] || count,
+        personal: { am: ns, pm: ns },
+      })
+    }
+  }
+  return { jobs: [...out.values()].sort((p, q) => p.date.localeCompare(q.date) || p.start.localeCompare(q.start)), skipped: [...new Set(skipped)] }
+}
+function importLog() {
+  pop(
+    '匯入 Juiker 聊天紀錄',
+    hint('選記事本檔，或直接貼上整份聊天紀錄。自動依日期分開，每項只取最後一則含離場時間的回報。') +
+      '<label>選擇記事本檔<input type="file" id="logFile" accept=".txt,text/plain"></label>' +
+      area('logText', '', 6) +
+      ok('預覽', () => {
+        let names = db.people.filter((p) => p.r === 0).map((p) => p.name),
+          r = parseLog(v('logText'), names),
+          dup = (a) =>
+            db.jobs.some(
+              (j) => j.date === a.date && j.vendor === a.vendor && j.work === a.work && j.start === a.start,
+            ),
+          arr = r.jobs.filter((a) => !dup(a)),
+          same = r.jobs.length - arr.length
+        check(arr.length || r.skipped.length, '沒有可匯入項目')
+        pop(
+          '確認匯入 ' + arr.length + ' 項',
+          (same ? hint('已有相同施工 ' + same + ' 項，已略過。') : '') +
+            (r.skipped.length ? hint(r.skipped.join('<br>')) : '') +
+            pre(
+              arr
+                .map((j) =>
+                  [j.date.slice(5), j.work, j.enter + '-' + j.exit, j.ac + '車' + j.ap + '人', j.personal.am.join('、')].join(' '),
+                )
+                .join('\n'),
+            ) +
+            (arr.length ? ok('確認寫入', () => save((d) => d.jobs.push(...arr))) : ''),
+        )
+      }),
+  )
+  $('logFile').onchange = (e) => {
+    let f = e.target.files[0]
+    if (!f) return
+    let r = new FileReader()
+    r.onload = () => ($('logText').value = r.result)
+    r.readAsText(f, 'utf-8')
+  }
+}
+
 function settings() {
   return (
     title('設定') +
@@ -1873,7 +1982,8 @@ function settings() {
         list('常用施工', templates, 'doc'),
     ) +
     box(
-      list('匯入 Juiker 紀錄', () => pasteJobs(day, true), 'paste') +
+      list('匯入 Juiker 聊天紀錄', importLog, 'paste') +
+        list('匯入 Juiker 單日', () => pasteJobs(day, true), 'paste') +
         list('回報設定', () =>
           pop(
             '回報設定',
