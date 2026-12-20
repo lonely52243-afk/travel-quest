@@ -448,7 +448,7 @@ async function copy(x) {
 }
 
 const API = 'https://script.google.com/macros/s/AKfycbxiOIPXaswMMrE_Y6EXnX_tqY4dHXGqnlhB0tWEihCLh6W_qf_ZyL-tKRMO5qzuIFURMA/exec'
-const VERSION = '6.0.4'
+const VERSION = '6.0.6'
 let policyText='', backendVer = '', warns = []
 async function rpc(fn,...args){
  check(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API),'請先將 index.html 的後端網址欄位 換成部署網址')
@@ -1941,7 +1941,7 @@ function readReport(c, date, names) {
       c.match(/廠商人力調整：(\d+)車(\d+)人/) ||
       c.match(/進場時間[^\n]*?改(\d+)車(\d+)人/),
     staff = c.match(/監工人員：([\s\S]*?)(?=單位值日官|監工單位駐隊官|離場時間|進場時間|$)/)?.[1] || '',
-    { ns, extra } = matchNames(staff, names)
+    { ns, extra } = matchNames(staff.replace(/[@＠][~～]?/g, ''), names)
   if (!tm(en) || !tm(x[1]) || x[1] <= en) return { skip: tag + '：進離場時間不合理，請手動登記' }
   if (/上午|下午/.test(staff) || !ns.length) return { skip: tag + '：交接或名單無法辨識，請手動登記' }
   if (extra) return { skip: tag + '：監工名單有無法辨識的「' + extra.slice(0, 8) + '」，請手動登記' }
