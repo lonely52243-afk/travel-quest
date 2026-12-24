@@ -449,7 +449,7 @@ async function copy(x, tip = '已複製') {
 }
 
 const API = 'https://script.google.com/macros/s/AKfycbxiOIPXaswMMrE_Y6EXnX_tqY4dHXGqnlhB0tWEihCLh6W_qf_ZyL-tKRMO5qzuIFURMA/exec'
-const VERSION = '6.0.9'
+const VERSION = '6.0.10'
 let policyText='', backendVer = '', warns = []
 async function rpc(fn,...args){
  check(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API),'請先將 index.html 的後端網址欄位 換成部署網址')
@@ -536,6 +536,8 @@ const roles = ['監工', '值日官', '駐隊官'],
       (calData[s.slice(0, 4)]
         ? calData[s.slice(0, 4)].includes(s.slice(5))
         : [0, 6].includes(wd(s)))),
+  // 0 平日　1 週六　2 週日　3 國定假日（週一至週五的放假日）
+  kind = (s) => (!holiday(s) ? 0 : wd(s) === 6 ? 1 : wd(s) === 0 ? 2 : 3),
   dates = () => db.days.filter((d) => batch(d) === period).sort(),
   duties = (s) => db.duty[s] || ['', '', ''],
   jobs = (s) =>
@@ -614,9 +616,7 @@ function dutyBox(s, f) {
               'text grow',
               'style="text-align:left"',
             ) +
-              (p?.phone
-                ? '<a href="tel:' + E(p.phone) + '">' + ic('phone') + '</a>'
-                : ''),
+              (p?.phone ? b(ic('phone'), () => personEdit(i + 1, p), '', 'aria-label="聯絡資料"') : ''),
           ) +
           '</div>'
         )
@@ -1000,7 +1000,7 @@ function crewEdit(s, j) {
         tick(
           k + i,
           n +
-            (plan(s)[2] === n ? '（備）' : '') +
+            (plan(s)[2] === n ? '（候補）' : '') +
             '　' +
             (idx ? '假' : '平') +
             '日 ' +
@@ -1270,23 +1270,31 @@ function pasteJobs(s) {
   )
 }
 
-function stats(s, real = false, P = db.plan) {
+const KIND = ['平日', '週六', '週日', '國定假日'],
+  CATS = [...KIND.map((k) => k + '監工'), ...KIND.map((k) => k + '候補')]
+// 預排統計：[姓名, 正式×4(平日/週六/週日/國定), 候補×4]
+function pstats(s, P = db.plan) {
   let map = new Map(),
     get = (n) => {
-      if (!map.has(n)) map.set(n, [n, 0, 0, 0, 0])
+      if (!map.has(n)) map.set(n, [n, 0, 0, 0, 0, 0, 0, 0, 0])
       return map.get(n)
     }
   team(s).forEach(get)
-  if (real) {
-    for (let d of unique(
-      db.jobs.filter((j) => batch(j.date) === s).map((j) => j.date),
-    ))
-      for (let arr of attendance(d))
-        for (let n of arr) get(n)[1 + Number(holiday(d))] += 0.5
-  } else
-    for (let [d, row] of Object.entries(P))
-      if (batch(d) === s)
-        row.forEach((n, i) => get(n)[(i === 2 ? 3 : 1) + Number(holiday(d))]++)
+  for (let [d, row] of Object.entries(P))
+    if (batch(d) === s) row.forEach((n, i) => get(n)[1 + kind(d) + (i === 2 ? 4 : 0)]++)
+  return [...map.values()]
+}
+// 實際出勤統計：[姓名, 平日, 假日]
+function stats(s, real = true) {
+  let map = new Map(),
+    get = (n) => {
+      if (!map.has(n)) map.set(n, [n, 0, 0])
+      return map.get(n)
+    }
+  team(s).forEach(get)
+  for (let d of unique(db.jobs.filter((j) => batch(j.date) === s).map((j) => j.date)))
+    for (let arr of attendance(d))
+      for (let n of arr) get(n)[1 + Number(holiday(d))] += 0.5
   return [...map.values()]
 }
 function schedule() {
@@ -1416,7 +1424,7 @@ function calendar() {
                   '<span class="' +
                   (i === 2 ? 'bk' : '') +
                   '">' +
-                  (i === 2 ? '備' : '') +
+                  (i === 2 ? '候' : '') +
                   abbr(n) +
                   '</span>',
               )
@@ -1439,11 +1447,11 @@ function daily(s) {
   let a = plan(s),
     [am, pm] = attendance(s)
   pop(
-    fmt(s) + (holiday(s) ? ' 假日' : ' 平日'),
+    fmt(s) + ' ' + KIND[kind(s)],
     box(
       '預排監工　' +
         names(a.slice(0, 2)) +
-        '<br>預排備勤　' +
+        '<br>預排候補　' +
         names(a.slice(2)) +
         '<hr>實際上午　' +
         names(am) +
@@ -1456,7 +1464,7 @@ function daily(s) {
             Array.from({ length: 3 }, (_, i) =>
               sel(
                 'p' + i,
-                ['監工一', '監工二', '備勤'][i],
+                ['監工一', '監工二', '候補'][i],
                 ['請選擇', ...team(s)],
                 a[i],
               ),
@@ -1481,23 +1489,49 @@ function daily(s) {
 }
 // 預排統計：正式監工／備勤橫向堆疊長條（寬度依本批最大合計換算）
 function stackBars(rows) {
-  let mx = Math.max(1, ...rows.map((r) => r[1] + r[2] + r[3] + r[4]))
+  let mx = Math.max(1, ...rows.map((r) => r.slice(1).reduce((a, x) => a + x, 0)))
   return (
-    '<p class="cat"><b>正式監工 ＋ 備勤</b></p>' +
+    '<p class="cat"><b>正式監工 ＋ 候補</b></p>' +
     rows
       .map((r) => {
-        let f = r[1] + r[2],
-          k = r[3] + r[4]
+        let f = r[1] + r[2] + r[3] + r[4],
+          k = r[5] + r[6] + r[7] + r[8]
         return (
-          '<div class="sb"><span>' + E(r[0]) + '</span><div class="bar" role="img" aria-label="' + E(r[0]) + ' 正式監工 ' + f + ' 次、備勤 ' + k + ' 次"><i class="f" style="width:' + (f / mx) * 100 + '%"></i><i class="k" style="width:' + (k / mx) * 100 + '%"></i></div><em>' + f + ' ＋ ' + k + '</em></div>'
+          '<div class="sb"><span>' + E(r[0]) + '</span><div class="bar" role="img" aria-label="' + E(r[0]) + ' 正式監工 ' + f + ' 次、候補 ' + k + ' 次"><i class="f" style="width:' + (f / mx) * 100 + '%"></i><i class="k" style="width:' + (k / mx) * 100 + '%"></i></div><em>' + f + ' ＋ ' + k + '</em></div>'
         )
       })
       .join('') +
-    hint('藍＝正式監工　橘＝備勤。預排結果，不代表實際出勤。')
+    hint('藍＝正式監工　橘＝候補。預排結果，不代表實際出勤。')
   )
 }
+// 預排分配表：正式監工、候補各一張（平日／週六／週日／國定假日）；本批沒有國定假日就不顯示該欄
+function kindCols(rows) {
+  return [0, 1, 2, 3].filter((k) => k < 3 || rows.some((r) => r[4] || r[8]))
+}
+function kindTables(rows, nameCell, mins, firstExtra) {
+  let ks = kindCols(rows)
+  return [0, 4]
+    .map((off, t) => {
+      let sum = (r) => ks.reduce((a, k) => a + r[1 + off + k], 0)
+      return (
+        '<p class="cat"><b>' + (t ? '候補' : '正式監工') + '</b></p>' +
+        table(
+          ['姓名', ...ks.map((k) => KIND[k].replace('假日', '')), '小計'],
+          rows.map((r, i) => [
+            nameCell(r[0], i, t),
+            ...ks.map((k) => {
+              let x = r[1 + off + k]
+              return mins && x > mins[off + k] ? '<b class="alert">' + x + '</b>' : x
+            }),
+            sum(r),
+          ]),
+        )
+      )
+    })
+    .join('')
+}
 function statTable() {
-  let rows = stats(period, actual),
+  let rows = actual ? stats(period, true) : pstats(period),
     i = statsType + 1
   return (
     (actual
@@ -1511,21 +1545,12 @@ function statTable() {
             .sort((a, b) => a[i] - b[i])
             .map((r) => [b(E(r[0]), () => who(r[0]), 'text'), r[i] + ' 天']),
         )
-      : table(
-          ['姓名', '平監', '假監', '平備', '假備', '正式', '備勤', '合計'],
-          rows.map((r) => [
-            b(E(r[0]), () => who(r[0]), 'text'),
-            ...r.slice(1),
-            r[1] + r[2],
-            r[3] + r[4],
-            r[1] + r[2] + r[3] + r[4],
-          ]),
-        ) +
+      : kindTables(rows, (n) => b(E(n), () => who(n), 'text')) +
         stackBars(rows)) +
     hint(
       actual
         ? '依實際出勤由少到多。同半天只計一次，進行中依目前時段暫計。'
-        : '平監、假監為平假日監工，平備、假備為平假日備勤。',
+        : '平日、週六、週日、國定假日各自平分，候補同樣分類。',
     ) +
     '<br>' +
     hint('點姓名查看本批日期明細。')
@@ -1718,14 +1743,14 @@ function allocate(days, rest) {
   let best = Infinity,
     ans
   for (let trial = 0; trial < 160; trial++) {
-    let C = Array.from({ length: 5 }, () => [0, 0, 0, 0]),
+    let C = Array.from({ length: 5 }, () => [0, 0, 0, 0, 0, 0, 0, 0]),
       prev = [],
       last = '',
       score = 0,
       out = {},
       pairs = {}
     for (let s of days) {
-      let h = +holiday(s),
+      let h = kind(s),
         pool = [],
         min = Infinity
       for (let i = 0; i < 5; i++)
@@ -1738,7 +1763,7 @@ function allocate(days, rest) {
                 : 0
             let key = i + '-' + j,
               cost =
-                100 * (C[i][h] + C[j][h] + C[k][h + 2]) +
+                100 * (C[i][h] + C[j][h] + C[k][h + 4]) +
                 (rest ? 15 * consecutive : 0) +
                 (pairs[key] || 0) +
                 Math.random() * 4
@@ -1750,7 +1775,7 @@ function allocate(days, rest) {
       let [i, j, k, c, key] = pool
       C[i][h]++
       C[j][h]++
-      C[k][h + 2]++
+      C[k][h + 4]++
       score += rest ? c * 10 : 0
       score += pairs[key] || 0
       pairs[key] = (pairs[key] || 0) + 1
@@ -1758,12 +1783,12 @@ function allocate(days, rest) {
       prev = [i, j]
       last = s
     }
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 8; k++) {
       let a = C.map((r) => r[k])
       score += 10000 * (Math.max(...a) - Math.min(...a))
     }
-    for (let h = 0; h < 2; h++)
-      score += C.reduce((a, r) => a + (r[h] + r[h + 2]) ** 2, 0) * 30
+    for (let h = 0; h < 4; h++)
+      score += C.reduce((a, r) => a + (r[h] + r[h + 4]) ** 2, 0) * 30
     if (score < best) {
       best = score
       ans = out
@@ -1779,7 +1804,7 @@ function planner(mode = 0, order = team(period).slice(), keep = false) {
     P,
     ui = keep && plannerUI ? plannerUI : (plannerUI = { tab: 0, who: '', win: 0 }),
     dm = (s) => s.slice(5).replace('-', '/'),
-    CAT = ['平日監工', '假日監工', '平日備勤', '假日備勤']
+    CAT = CATS
   pop(
     '智慧排班 · ' + label(period),
     '<div id="pfix"><div id="psum" class="tiles"></div>' +
@@ -1813,41 +1838,44 @@ function planner(mode = 0, order = team(period).slice(), keep = false) {
   // 個人輪值：由目前預排結果反向查出，不另存
   function mine(n) {
     return CAT.map((_, i) =>
-      ds.filter((s) => +holiday(s) === i % 2 && (i < 2 ? P[s].slice(0, 2).includes(n) : P[s][2] === n)),
+      ds.filter((s) => kind(s) === i % 4 && (i < 4 ? P[s].slice(0, 2).includes(n) : P[s][2] === n)),
     )
   }
+  let hasNat = ds.some((s) => kind(s) === 3),
+    sumOf = (m, o) => m.slice(o, o + 4).reduce((a, x) => a + x.length, 0)
   function personText(n) {
     let m = mine(n)
     return (
       n + '　光電監工輪值｜' + label(period) +
-      '\n正式監工：' + (m[0].length + m[1].length) + '次' +
-      '\n備勤：' + (m[2].length + m[3].length) + '次' +
+      '\n正式監工：' + sumOf(m, 0) + '次' +
+      '\n候補：' + sumOf(m, 4) + '次' +
       '\n合計：' + m.reduce((a, x) => a + x.length, 0) + '次\n\n' +
-      CAT.map((t, i) => t + '（' + m[i].length + '次）\n' + (m[i].map(dm).join('、') || '無安排')).join('\n\n')
+      CAT.map((t, i) => (i % 4 === 3 && !hasNat ? null : t + '（' + m[i].length + '次）\n' + (m[i].map(dm).join('、') || '無安排'))).filter(Boolean).join('\n\n')
     )
   }
   function viewDist(rows) {
-    let mins = [1, 2, 3, 4].map((k) => Math.min(...rows.map((r) => r[k]))),
-      maxs = [1, 2, 3, 4].map((k) => Math.max(...rows.map((r) => r[k]))),
-      tot = rows.map((r) => r[1] + r[2] + r[3] + r[4]),
-      tmin = Math.min(...tot)
+    let mins = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => Math.min(...rows.map((r) => r[k]))),
+      maxs = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => Math.max(...rows.map((r) => r[k]))),
+      mn = mins.map((x) => x),
+      gap = Math.max(...maxs.map((x, k) => x - mins[k]))
+    // 輪序表（可交換）：正式監工；候補表只顯示
+    let byName = (n) => rows.find((x) => x[0] === n),
+      ord = order.map(byName),
+      T = kindTables(
+        ord,
+        (n, i, t) =>
+          t
+            ? E(n)
+            : '<button class="grip" aria-label="交換輪序">☰ ' + (i + 1) + '</button><button type="button" class="text nm" data-n="' + E(n) + '">' + E(n) + '</button>',
+        mn,
+      )
     return (
       '<select id="strat" aria-label="分配策略">' +
       ['公平分配優先', '盡量避免連續監工'].map((t, i) => '<option ' + (i === mode ? 'selected' : '') + '>' + t + '</option>').join('') +
       '</select>' +
       hint('點 ☰ 再點另一個 ☰ 可交換兩人整批勤務，也可拖曳。橘色為該欄多分配的天數，點姓名看個人輪值。') +
-      table(
-        ['姓名', '平正', '假正', '平備', '假備', '合計'],
-        order.map((n, i) => {
-          let r = rows.find((x) => x[0] === n)
-          return [
-            '<button class="grip" aria-label="交換輪序">☰ ' + (i + 1) + '</button><button type="button" class="text nm" data-n="' + E(n) + '">' + E(n) + '</button>',
-            ...r.slice(1).map((x, k) => (x > mins[k] ? '<b class="alert">' + x + '</b>' : x)),
-            r[1] + r[2] + r[3] + r[4] > tmin ? '<b class="alert">' + (r[1] + r[2] + r[3] + r[4]) + '</b>' : r[1] + r[2] + r[3] + r[4],
-          ]
-        }),
-      ) +
-      hint('各類最多與最少相差：平正 ' + (maxs[0] - mins[0]) + '・假正 ' + (maxs[1] - mins[1]) + '・平備 ' + (maxs[2] - mins[2]) + '・假備 ' + (maxs[3] - mins[3])) +
+      T +
+      hint(gap > 1 ? '各類最多與最少相差 ' + gap + ' 次' : '各類人員相差皆不超過 1 次') +
       row(
         b('隨機輪序', () => {
           for (let i = 4; i > 0; i--) swap(i, Math.floor(Math.random() * (i + 1)), false)
@@ -1868,7 +1896,7 @@ function planner(mode = 0, order = team(period).slice(), keep = false) {
       sel('pwin', '日期區間', ws.map(span), span(ws[ui.win])) +
       '<div class="pt">' +
       table(
-        ['日期', '監工一', '監工二', '備勤'],
+        ['日期', '監工一', '監工二', '候補'],
         ws[ui.win].map((s) => [
           '<span class="' + (holiday(s) ? 'red' : '') + '">' + fmt(s) + '</span>',
           E(P[s][0]),
@@ -1885,18 +1913,18 @@ function planner(mode = 0, order = team(period).slice(), keep = false) {
       c = (x) => (x.length ? x.map((s) => '<span>' + dm(s) + '</span>').join('') : '<small>無安排</small>')
     return (
       sel('pwho', '人員', order, ui.who) +
-      '<div class="tiles"><div><small>正式監工</small><b>' + (m[0].length + m[1].length) + '</b></div><div><small>備勤</small><b>' + (m[2].length + m[3].length) + '</b></div><div><small>合計</small><b>' + m.reduce((a, x) => a + x.length, 0) + '</b></div></div>' +
-      CAT.map((t, i) => '<p class="cat"><b>' + t + '（' + m[i].length + '次）</b></p><div class="chips c' + i + '">' + c(m[i]) + '</div>').join('') +
+      '<div class="tiles"><div><small>正式監工</small><b>' + sumOf(m, 0) + '</b></div><div><small>候補</small><b>' + sumOf(m, 4) + '</b></div><div><small>合計</small><b>' + m.reduce((a, x) => a + x.length, 0) + '</b></div></div>' +
+      CAT.map((t, i) => (i % 4 === 3 && !hasNat ? '' : '<p class="cat"><b>' + t + '（' + m[i].length + '次）</b></p><div class="chips c' + (i % 4) + '">' + c(m[i]) + '</div>')).join('') +
       b(ic('copy') + '複製個人輪值', () => copy(personText(ui.who)), 'wide')
     )
   }
   function draw() {
     picked = null
     P = Object.fromEntries(ds.map((s) => [s, slots[s].map((i) => order[i])]))
-    let rows = stats(period, false, P),
+    let rows = pstats(period, P),
       cn = [ds.length * 2, ds.length]
     $('psum').innerHTML =
-      '<div><b>' + ds.length + '</b><small>輪值天數</small></div><div><b>' + cn[0] + '</b><small>監工人次</small></div><div><b>' + cn[1] + '</b><small>備勤人次</small></div>'
+      '<div><b>' + ds.length + '</b><small>輪值天數</small></div><div><b>' + cn[0] + '</b><small>監工人次</small></div><div><b>' + cn[1] + '</b><small>候補人次</small></div>'
     ;[...$('ptabs').children].forEach((x, i) => x.classList.toggle('on', i === ui.tab))
     $('pbody').innerHTML = [() => viewDist(rows), viewDaily, viewPerson][ui.tab]()
     if (ui.tab === 1) $('pwin').onchange = (e) => ((ui.win = e.target.selectedIndex), draw())
@@ -1904,7 +1932,7 @@ function planner(mode = 0, order = team(period).slice(), keep = false) {
     if (ui.tab !== 0) return
     $('strat').onchange = (e) => planner(e.target.selectedIndex, order, true)
     $('pbody').querySelectorAll('.nm').forEach((x) => (x.onclick = () => ((ui.who = x.dataset.n), (ui.tab = 2), draw())))
-    let tr = [...$('pbody').querySelectorAll('tbody tr')]
+    let tr = [...$('pbody').querySelector('table').querySelectorAll('tbody tr')]
     tr.forEach((r, i) => {
       let el = r.querySelector('button'),
         target = i
@@ -1948,19 +1976,20 @@ function message(ns, a, P) {
       .map((n) =>
         [
           n,
-          ...['平日監工', '假日監工', '平日備勤', '假日備勤'].map(
-            (t, i) =>
-              t +
-              '：' +
-              (a
-                .filter(
-                  (s) =>
-                    +holiday(s) === i % 2 &&
-                    (i < 2 ? P[s]?.slice(0, 2).includes(n) : P[s]?.[2] === n),
-                )
-                .map(md)
-                .join('、') || '無'),
-          ),
+          ...CATS.map((t, i) =>
+            i % 4 === 3 && !a.some((s) => kind(s) === 3)
+              ? ''
+              : t +
+                '：' +
+                (a
+                  .filter(
+                    (s) =>
+                      kind(s) === i % 4 &&
+                      (i < 4 ? P[s]?.slice(0, 2).includes(n) : P[s]?.[2] === n),
+                  )
+                  .map(md)
+                  .join('、') || '無'),
+          ).filter(Boolean),
         ].join('\n'),
       )
       .join('\n\n')
@@ -2124,14 +2153,17 @@ function vendors() {
               E(a.name) + ' ' + hint(E(a.contact)),
               () => vendorEdit(a),
               'building',
-            ) +
-              (a.phone
-                ? '<a href="tel:' + E(a.phone) + '">' + ic('phone') + '</a>'
-                : ''),
+            ),
           ),
         )
         .join(''),
   )
+}
+// 撥號鈕只放在聯絡資料頁，清單上不放，避免誤觸直接撥出
+function callLink(phone) {
+  return phone
+    ? '<a href="tel:' + E(phone) + '" style="display:block;margin:6px 0;padding:11px;border-radius:11px;text-align:center;font-size:16px">' + ic('phone') + ' 撥打 ' + E(phoneFmt(phone)) + '</a>'
+    : ''
 }
 function vendorEdit(a = {}) {
   pop(
@@ -2139,6 +2171,7 @@ function vendorEdit(a = {}) {
     field('vn', '廠商', a.name) +
       field('vc', '聯絡人', a.contact) +
       field('vp', '電話', phoneFmt(a.phone), 'tel') +
+      callLink(a.phone) +
       tick(
         'defvendor',
         '設為預設廠商',
@@ -2247,10 +2280,7 @@ function directory() {
             E(p.name) + ' ' + hint(E(p.rank) + (p.active ? '' : ' · 停用')),
             () => personEdit(role, p),
             'people',
-          ) +
-            (p.phone
-              ? '<a href="tel:' + E(p.phone) + '">' + ic('phone') + '</a>'
-              : ''),
+          ),
         ),
       )
       .join('')
@@ -2264,6 +2294,7 @@ function personEdit(r, p = {}) {
     field('pn', '姓名', p.name, 'text', p.id ? 'readonly' : '') +
       field('rank', '階級', p.rank) +
       field('tel', '電話', phoneFmt(p.phone), 'tel') +
+      callLink(p.phone) +
       (r === 2
         ? sel('code', 'TimeTree 代號', ['無', 'A', 'B', 'C'], p.code)
         : '') +
