@@ -42,6 +42,35 @@ header strong,h2,h3,.tiles b,button.batch,.bd span{font-family:var(--serif)}
 .bd .nav{display:flex;flex-direction:column;align-items:flex-end;gap:0}
 .bd .nav button{padding:6px 2px;color:var(--ink);font-size:15px}
 .cal button{background:#fffdf8;border-color:#e6dfd0}.cal .duty{background:#f6ece2;border-bottom:3px solid var(--teal)}.cal span{color:#1f2f55}.cal .bk{color:#8a5a12}.cal .now{border:2px solid var(--teal)}
+
+.arr{min-width:44px;min-height:44px;padding:0;font-size:24px;line-height:1;background:transparent;color:var(--ink)}
+.dc{display:flex;align-items:center;gap:4px}
+.dp{flex:1;min-width:0;border:1px solid #1f2f5555;border-radius:12px;padding:8px 6px 4px;text-align:center}
+.dp .date{justify-content:center;min-height:64px}
+.dp .back{display:block;margin:2px auto 0;font-size:14px;padding:6px 14px;min-height:32px}
+.et{font-family:var(--serif);font-size:20px;margin:6px 0 2px;color:var(--ink)}
+.dr{display:flex;align-items:stretch;margin:8px 0;border-bottom:1px solid #1f2f5544}
+.dq{flex:1;min-width:0;gap:0;overflow-x:auto}
+.dq button{background:transparent;border:0;border-radius:0;padding:7px 11px;line-height:1.3;font-weight:500;font-size:15px;position:relative;white-space:nowrap}
+.dq .on{background:transparent;color:var(--ink);font-weight:800}
+.dq .on:after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:26px;height:3px;background:var(--teal);border-radius:2px}
+.dsel{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:78px;min-height:48px;padding:3px 10px;border-left:1px solid #1f2f5544;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink);margin:0;white-space:nowrap}
+.dsel.on{color:var(--teal)}.dsel svg{color:var(--teal)}
+.dsel input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;border:0}
+.bp{display:flex;align-items:center;border:1px solid #1f2f5566;border-radius:22px;background:#fffdf8;min-width:0}
+.bp .batch{padding:8px 2px;font-size:16px}.bp .arr{min-width:40px}
+.seg.tabs{gap:0;margin:6px 0}.seg.tabs button{background:transparent;border:0;border-radius:0;border-bottom:2px solid transparent;flex:none;padding:10px 16px;min-height:44px;font-weight:600;color:#5b6785}
+.seg.tabs .on{background:transparent;color:var(--teal);border-bottom-color:var(--teal)}
+.seg.soft2{gap:0;flex:none;background:#f3ead9;border-radius:9px;padding:3px}
+.seg.soft2 button{background:transparent;border:0;border-radius:7px;flex:none;padding:8px 14px;min-height:40px;font-weight:600;color:#5b6785}
+.seg.soft2 .on{background:#fffdf8;color:var(--ink);box-shadow:0 0 0 1px #1f2f5533}
+.seg.mo{justify-content:flex-end;gap:0;margin:2px 0 0}
+.seg.mo button{flex:none;background:transparent;border:0;border-radius:0;min-height:44px;padding:8px 16px;font-weight:600;color:#5b6785}
+.seg.mo button+button{border-left:1px solid #1f2f5544}
+.seg.mo .on{background:transparent;color:var(--teal);box-shadow:inset 0 -3px 0 var(--teal)}
+p.mt{text-align:center;font-family:var(--serif);font-weight:700;font-size:17px;margin:2px 0 6px}
+.cal .duty{background:#fffdf8}
+.dp .date{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;font-weight:400;font-size:17px;line-height:1.45}.dp .n{font:700 58px/1 var(--serif);color:var(--teal);letter-spacing:-1px}.dp .sep{align-self:stretch;width:1px;background:#1f2f5555;margin:4px 0}.dp span{font-family:var(--serif)}
 </style></head><body><header></header><main></main><nav></nav><dialog id="modal"></dialog><div id="toast" popover="manual"></div><div id="splash"></div><script>
 'use strict'
 const $ = (id) => document.getElementById(id),
@@ -371,8 +400,8 @@ const ic = (k) => '<svg viewBox="0 0 24 24"><path d="' + paths[k] + '"/></svg>',
     '</button>',
   ok = (x, f) => b(x, f, 'wide pri'),
   list = (x, f, i = 'doc') => b(ic(i) + x, f, 'list'),
-  seg = (a, k, f) =>
-    '<div class="seg">' +
+  seg = (a, k, f, cls = '') =>
+    '<div class="seg ' + cls + '">' +
     a.map((x, i) => b(x, () => f(i), i === k ? 'on' : '')).join('') +
     '</div>',
   field = (id, l, val = '', type = 'text', attr = '') =>
@@ -491,7 +520,7 @@ async function copy(x, tip = '已複製') {
 }
 
 const API = 'https://script.google.com/macros/s/AKfycbxiOIPXaswMMrE_Y6EXnX_tqY4dHXGqnlhB0tWEihCLh6W_qf_ZyL-tKRMO5qzuIFURMA/exec'
-const VERSION = '6.0.12'
+const VERSION = '6.0.13'
 let policyText='', backendVer = '', warns = []
 async function rpc(fn,...args){
  check(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API),'請先將 index.html 的後端網址欄位 換成部署網址')
@@ -674,30 +703,33 @@ function home(s, f = false) {
     pending = L.filter((j) => !j.cancel && !j.enter),
     done = L.filter((j) => !j.cancel && j.exit),
     lines = f ? L : [L, pending, active, done][filter]
+  let wk = (t) => '日一二三四五六'[wd(t)],
+    md = (t) => +t.slice(5, 7) + '/' + +t.slice(8),
+    quick = Array.from({ length: 7 }, (_, i) => add(today(), i + 1)),
+    inQ = quick.includes(s)
   let picker = f
-    ? '<div class="scroll">' +
-      Array.from({ length: 7 }, (_, i) => add(today(), i + 1))
-        .map((t) => b(fmt(t), () => choose(t, true), s === t ? 'on' : ''))
+    ? '<div class="dr"><div class="scroll dq">' +
+      quick
+        .map((t) =>
+          b(md(t) + '<br>（' + wk(t) + '）', () => choose(t, true), s === t ? 'on' : '', 'aria-label="' + md(t) + ' 星期' + wk(t) + '"'),
+        )
         .join('') +
-      '</div>' +
-      field('date', '其他日期', s, 'date')
+      '</div><label class="dsel' + (inQ ? '' : ' on') + '">' +
+      ic('date') +
+      '<span>' + (inQ ? '選日期' : md(s) + '（' + wk(s) + '）⌄') + '</span>' +
+      '<input id="date" type="date" value="' + s + '" aria-label="選擇其他日期"></label></div>'
     : box(
-        '<div class="bd"><div class="date"><b class="n">' +
+        '<div class="dc">' +
+          b('‹', () => choose(add(s, -1)), 'arr', 'aria-label="前一天"') +
+          '<div class="dp"><div class="date"><b class="n">' +
           +s.slice(8) +
           '</b><i class="sep"></i><span>' +
-          s.slice(0, 4) +
-          ' 年<br>' +
-          +s.slice(5, 7) +
-          ' 月<br>星期' +
-          '日一二三四五六'[wd(s)] +
-          '</span><input id="date" type="date" value="' +
-          s +
-          '" aria-label="選擇日期"></div><div class="nav">' +
-          b('〈 前一日', () => choose(add(s, -1)), 'text') +
-          b('後一日 〉', () => choose(add(s, 1)), 'text') +
-          (diff ? b('回今天', () => choose(today()), 'text') : '') +
-          '</div></div>' +
-          '<hr>' +
+          s.slice(0, 4) + ' 年 ' + +s.slice(5, 7) + ' 月<br>星期' + wk(s) + ' ⌄' +
+          '</span><input id="date" type="date" value="' + s + '" aria-label="選擇日期"></div>' +
+          (diff ? b('回今天', () => choose(today()), 'text back') : '') +
+          '</div>' +
+          b('›', () => choose(add(s, 1)), 'arr', 'aria-label="後一天"') +
+          '</div><hr>' +
           dutyBox(s, f),
       )
   let head = row(
@@ -707,8 +739,8 @@ function home(s, f = false) {
   return (
     (f
       ? head +
-        box(hint('共同勤務') + dutyBox(s, f), 'soft') +
         picker +
+        box('<h3 class="et" style="margin:2px 0 6px">共同勤務</h3>' + dutyBox(s, f)) +
         title(fmt(s) + '　' + L.length + ' 項')
       : picker +
         head +
@@ -727,11 +759,10 @@ function home(s, f = false) {
         )) +
     (lines.map((j) => card(j, f)).join('') ||
       box(
-        '<div style="text-align:center;padding:18px 0"><img class="art" alt="" src="' +
-          (f ? IMG.plan : IMG.carport) +
-          '"><p class="muted">' +
-          (f ? '此日尚無預告' : '尚無符合的施工項目') +
-          '</p>' +
+        '<div style="text-align:center;padding:12px 0">' +
+          (L.length ? '' : '<h3 class="et">' + (f ? '當日尚無預告' : '當日無施工') + '</h3>') +
+          '<img class="art" alt="" src="' + (f ? IMG.plan : IMG.carport) + '">' +
+          (L.length ? '<p class="muted">尚無符合的施工項目</p>' : '') +
           (!f
             ? b(
                 '查看預告',
@@ -1347,9 +1378,12 @@ function schedule() {
     row(title('監工輪值') + b('管理', manage, 'pri')) +
     box(
       row(
-        b('〈', () => setBatch(-2)) +
-          b(E(label(period)), pickBatch, 'grow batch', 'aria-label="選擇年度與批次"') +
-          b('〉', () => setBatch(2)),
+        '<div class="bp">' +
+          b('〈', () => setBatch(-2), 'arr', 'aria-label="上一批次"') +
+          b(E(label(period).replace('年 ', '年・')), pickBatch, 'grow batch', 'aria-label="選擇年度與批次"') +
+          b('〉', () => setBatch(2), 'arr', 'aria-label="下一批次"') +
+          '</div>' +
+          (t.length ? b('智慧排班', () => planner(), 'pri') : ''),
         'between',
       ) +
         hint(t.length ? names(t) : '尚無名單') +
@@ -1363,11 +1397,7 @@ function schedule() {
               'text wide',
             )
           : '') +
-        (!t.length
-          ? ok('建立本批名單', groupEdit)
-          : !dates().some((x) => plan(x).length)
-            ? ok('智慧排班', () => planner())
-            : '') +
+        (!t.length ? ok('建立本批名單', groupEdit) : '') +
         (!calData[period.slice(0, 4)]
           ? '<p class="alert pad">本年度僅標示週末、軍人節及手動設定，請核對假日。</p>'
           : ''),
@@ -1377,12 +1407,12 @@ function schedule() {
         seg(['月曆', '統計'], view, (i) => {
           view = i
           render()
-        }) +
+        }, 'tabs') +
           seg(['預排', '實際'], actual, (i) => {
             actual = i
             render()
-          }),
-        'equal',
+          }, 'soft2'),
+        'between',
       ) +
         (view
           ? statTable()
@@ -1393,7 +1423,8 @@ function schedule() {
                 month = move(period, i)
                 render()
               },
-            ) + calendar()),
+              'mo',
+            ) + '<p class="mt">' + month.slice(0, 4) + ' 年 ' + m + ' 月</p>' + calendar()),
       'calendar',
     )
   )
