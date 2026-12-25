@@ -1582,6 +1582,10 @@ body{background:var(--bg)}
       e.setAttribute('aria-label', '記錄買入的股票或ETF');
       e.onclick = function () { openTrd(null, '買'); };
       box.appendChild(e);
+      var im = el('button', 'trow');   // 沒有持股時，也要找得到「匯入成交」
+      im.appendChild(el('span', '', '匯入成交 ›'));
+      im.onclick = function () { closeAll(); openImp(); };
+      box.appendChild(im);
       return;
     }
     var head = el('div', 'sec');
