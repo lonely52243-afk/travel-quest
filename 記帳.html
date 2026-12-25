@@ -1134,7 +1134,13 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-
 
   /* 按下儲存先顯示在畫面上，背景再送後端。S.raw＝後端確認過的資料；OPT＝還沒確認的操作（蓋在上面顯示） */
   var OPT = {}, queue = Promise.resolve();
+  // 試算表會把「7-11」當成 7 月 11 日：一律改用 7-ELEVEN（已變成日期的舊資料也還原）
+  function fixStore(v) {
+    v = String(v == null ? '' : v);
+    return /^\s*7\s*-\s*11\s*$/.test(v) || /^\w{3} Jul 11 \d{4} 00:00:00 GMT/.test(v) ? '7-ELEVEN' : v;
+  }
   function setData(res) {
+    [res && res.rows, res && res.delta && res.delta.rows].forEach(function (l) { (l || []).forEach(function (r) { r.store = fixStore(r.store); }); });
     if (res && res.unchanged) return;
     if (res && res.delta) { if (!applyDelta(res)) return; res = S.raw; }
     else {
@@ -1822,7 +1828,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-
     var amt = parseFloat(String($('fAmt').value).replace(/,/g, ''));
     if (!(amt > 0)) { $('shErr').textContent = '請輸入金額'; return; }
     var t = new Date($('fTime').value).getTime();
-    var body = { action: S.editId ? 'update' : 'add', type: S.isInc ? 'income' : 'expense', amount: amt, store: $('fStore').value, category: fCat, source: fSrc, tag: fTag, time: isNaN(t) ? 0 : t };
+    var body = { action: S.editId ? 'update' : 'add', type: S.isInc ? 'income' : 'expense', amount: amt, store: fixStore($('fStore').value), category: fCat, source: fSrc, tag: fTag, time: isNaN(t) ? 0 : t };
     if (!S.isInc) body.card = fCard;
     if (!S.isInc && /卡費|信用卡/.test(body.store) && !window.confirm('繳卡費不用記支出（刷卡時記過就會重複）。仍要記這一筆嗎？')) return;
     if (!S.editId && !fTag) delete body.tag;
