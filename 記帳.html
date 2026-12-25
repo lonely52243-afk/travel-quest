@@ -451,6 +451,12 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-
 #setSheet .pill{flex:none;font-size:14px;color:#8A5A14;border:1px solid var(--acc);border-radius:999px;padding:5px 18px}
 #setSheet .dg2{color:#99372E}#setSheet .dg2 .si{stroke:#99372E}
 #setSheet button:disabled{opacity:.5}
+.hl{display:block;width:100%;text-align:left;padding:11px 10px;border-top:1px solid var(--line);background:none}
+.hl .l1,.hl .l2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hl .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hl .nm b{margin-right:6px;font-family:var(--num)}
+.hl .am{font-family:var(--num);font-size:19px;font-variant-numeric:lining-nums tabular-nums}
+.hl .l2{margin-top:3px;font-size:13px;white-space:nowrap;color:var(--sub)}.hl .pl{white-space:nowrap;font-weight:600}
+.hlnote{border-top:1px solid var(--line);padding:8px 10px 0;font-size:12px;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -2087,35 +2093,21 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-
   function pl(n) { return (n > 0 ? '+' : (n < 0 ? '-' : '')) + money(Math.abs(n)); }
   function plColor(n) { return n > 0 ? 'var(--up)' : (n < 0 ? 'var(--dn)' : 'var(--sub)'); }   // 台灣習慣：紅漲綠跌（只用在股票；收支仍是綠收入、橘棕支出）
   function heldItems() { return S.hold ? S.hold.items.filter(function (h) { return h.shares > 0; }) : []; }
-  function holdRow(box, h) {
-    var open = !!HOPEN[h.sym];
-    var wrap = el('div', 'hi' + (open ? ' open' : ''));
-    var b = el('button', 'acc iv');
-    b.setAttribute('aria-expanded', open ? 'true' : 'false');
-    b.appendChild(ico('invest'));
-    var mid = el('div', 'mid'), st = el('div', 'st');
-    st.appendChild(el('b', '', h.sym)); st.appendChild(document.createTextNode(h.name || ''));
-    mid.appendChild(st); b.appendChild(mid);
-    var basis;
-    if (h.hasPrice) {
-      var old = h.priceSrc !== '手動' && h.priceDate && daysBetween(h.priceDate) > 5;
-      basis = (h.priceSrc === '手動' ? '手動價' : '報價') + (h.priceDate ? ' ' + md(h.priceDate) : '') + (old ? '（較舊）' : '');
-    } else basis = '按成本估列';
-    var rt = el('div', 'rt'); rt.appendChild(el('div', 'am', money(h.value))); rt.appendChild(el('div', 'bs', basis));
-    b.appendChild(rt);
-    b.onclick = function () { HOPEN[h.sym] = !HOPEN[h.sym]; renderAsset(); };
-    wrap.appendChild(b);
-    if (open) {
-      var d = el('div', 'hd');
-      function kv(k, v, color) { var r = el('div', 'kv'); r.appendChild(el('span', '', k)); var x = el('b', '', v); if (color) x.style.color = color; r.appendChild(x); d.appendChild(r); }
-      kv('股數', h.shares + ' 股'); kv('均價', String(h.avg)); kv('含費成本', m2(h.cost));
-      if (h.hasPrice) kv('損益', pl(h.unreal) + (h.cost > 0 ? '（' + (h.unreal >= 0 ? '+' : '') + (h.unreal / h.cost * 100).toFixed(1) + '%）' : ''), plColor(h.unreal));
-      else kv('損益', '未設價');
-      var go = el('button', 'go', '交易明細 ›'); go.onclick = function () { openDet(h.sym, 'asset'); };
-      d.appendChild(go);
-      wrap.appendChild(d);
-    }
-    box.appendChild(wrap);
+  function holdRow(box, h, last) {
+    var b = el('button', 'hl'), l1 = el('span', 'l1'), l2 = el('span', 'l2');
+    var st = el('span', 'nm'); st.appendChild(el('b', '', h.sym)); st.appendChild(document.createTextNode(h.name || ''));
+    l1.appendChild(st); l1.appendChild(el('b', 'am', money(h.value)));
+    // 只有「跟別檔不一樣」的價格來源才標在列上，一般收盤日期統一寫在下面
+    var flag = '';
+    if (!h.hasPrice) flag = '未設價';
+    else if (h.priceSrc === '手動') flag = '手動' + (h.priceDate ? ' ' + md(h.priceDate) : '');
+    else if (h.priceDate && h.priceDate !== last) flag = md(h.priceDate) + ' 價';
+    l2.appendChild(el('span', '', h.shares + ' 股・均價 ' + Number(h.avg).toFixed(2) + (flag ? '・' + flag : '')));
+    var p = el('span', 'pl', h.hasPrice ? pl(h.unreal) + (h.cost > 0 ? '（' + (h.unreal >= 0 ? '+' : '') + (h.unreal / h.cost * 100).toFixed(1) + '%）' : '') : '按成本估列');
+    if (h.hasPrice) p.style.color = plColor(h.unreal);
+    l2.appendChild(p); b.appendChild(l1); b.appendChild(l2);
+    b.onclick = function () { openDet(h.sym, 'asset'); };
+    box.appendChild(b);
   }
   function fillHold(box) {
     var items = heldItems();
@@ -2133,7 +2125,9 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-
       im.onclick = function () { closeAll(); openImp(); }; box.appendChild(im);
       return;
     }
-    items.forEach(function (h) { holdRow(box, h); });
+    var last = items.filter(function (h) { return h.hasPrice && h.priceSrc !== '手動' && h.priceDate; }).map(function (h) { return h.priceDate; }).sort().pop() || '';
+    items.forEach(function (h) { holdRow(box, h, last); });
+    if (last) box.appendChild(el('div', 'hlnote', '收盤價 ' + md(last) + (daysBetween(last) > 5 ? '（較舊）' : '') + '・點股票看明細'));
     var more = el('button', 'trow');
     more.appendChild(el('span', '', '交易、配息與更新狀態 ›'));
     more.onclick = openHold;
