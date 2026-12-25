@@ -1709,6 +1709,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-
   function drawSrc() {   // 付款方式只選一次：現金、Apple Pay…，以及每一張信用卡；選卡就等於「來源＝信用卡、付款卡＝那張卡」
     var cards = S.accounts.filter(function (a) { return a.type === '信用卡'; });
     var base = (S.sources || []).slice();
+    if (base.indexOf('街口支付') < 0) base.splice(base.indexOf('LINE Pay') + 1 || base.length, 0, '街口支付');
     if (fSrc && base.indexOf(fSrc) < 0) base.push(fSrc);
     var keepGeneric = fSrc === '信用卡' && !fCard && cards.length !== 1;   // 舊資料沒指定哪張卡時，保留原本的「信用卡」選項
     var names = cards.length ? base.filter(function (n) { return n !== '信用卡' || keepGeneric; }).concat(cards.map(function (a) { return a.name; })) : base;
