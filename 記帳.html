@@ -486,6 +486,7 @@ body{background:var(--bg)}
   <h3>匯入成交</h3>
   <p class="hint">把券商的成交明細、對帳單（可從表格直接複製）或截圖辨識出的文字貼在下面。只會認「成交」，委託、庫存、餘額會自動略過。先預覽，確認後才入帳。</p>
   <textarea id="impTx" class="fld" rows="6" placeholder="例如：&#10;2026/11/10 買進 0050 元大台灣50 31股 95.25 手續費 1"></textarea>
+  <label class="srow" style="margin:8px 0 0;border:1px solid var(--line);border-radius:12px;cursor:pointer"><span>選擇檔案<em>選對帳單 CSV 或文字檔，自動填入上面</em></span><i>›</i><input id="impFile" type="file" accept=".csv,.txt,text/csv,text/plain" style="display:none"></label>
   <div class="lab">交割帳戶</div>
   <div class="opts" id="impAcc"></div>
   <div class="err" id="impErr"></div>
@@ -2539,6 +2540,19 @@ body{background:var(--bg)}
     $('impOk').classList.toggle('hide', !imp.items.length); $('impOk').textContent = n ? '確認入帳（' + n + ' 筆）' : '確認入帳'; $('impOk').disabled = !n;
   }
   $('hImp').onclick = function () { closeAll(); openImp(); };
+  $('impFile').onchange = function () {   // 讀檔：先當 UTF-8，若有亂碼再改用 Big5（國泰舊檔可能是 Big5）
+    var f = this.files && this.files[0]; if (!f) return;
+    var inp = this;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var buf = rd.result, txt = '';
+      try { txt = new TextDecoder('utf-8').decode(buf); if (txt.indexOf('\ufffd') >= 0) txt = new TextDecoder('big5').decode(buf); } catch (e) { try { txt = new TextDecoder('utf-8').decode(buf); } catch (e2) { txt = ''; } }
+      if (!txt) { $('impErr').textContent = '讀不到這個檔案，請改用貼上文字'; return; }
+      $('impTx').value = txt; $('impErr').textContent = ''; inp.value = '';
+    };
+    rd.onerror = function () { $('impErr').textContent = '讀不到這個檔案，請改用貼上文字'; };
+    rd.readAsArrayBuffer(f);
+  };
   $('impClose').onclick = function () { closeAll(); renderHold(); $('mask').classList.add('on'); $('holdSheet').classList.add('on'); };
   $('impPrev').onclick = function () {
     var tx = $('impTx').value.trim(); $('impErr').textContent = '';
