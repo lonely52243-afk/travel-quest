@@ -943,11 +943,12 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-
     down: 'M12 4v14M6 12l6 6 6-6',
     dots: 'M6 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M16 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0'
   };
-  var CAT_KEYS = [[/金融/, 'bank'], [/物流|貨運|運費/, 'car'], [/咖啡|cafe/i, 'coffee'], [/機車/, 'moto'], [/餐|飯|食|早餐|午餐|晚餐|宵夜/, 'food'], [/飲|咖啡|茶|cafe/i, 'cup'], [/超商|超市|日用/, 'store'], [/購物|網購|衣|蝦皮|momo/i, 'bag'], [/油|停車/, 'fuel'], [/交通|車|捷運|高鐵|停車|悠遊/, 'car'],
+  var CAT_KEYS = [[/訂閱/, 'phone'], [/金融/, 'bank'], [/物流|貨運|運費/, 'car'], [/咖啡|cafe/i, 'coffee'], [/機車/, 'moto'], [/餐|飯|食|早餐|午餐|晚餐|宵夜/, 'food'], [/飲|咖啡|茶|cafe/i, 'cup'], [/超商|超市|日用/, 'store'], [/購物|網購|衣|蝦皮|momo/i, 'bag'], [/油|停車/, 'fuel'], [/交通|車|捷運|高鐵|停車|悠遊/, 'car'],
     [/電信|手機|網路/, 'phone'], [/水電|電費/, 'bulb'], [/禮|送/, 'gift'], [/居家|房|租|家/, 'home'], [/醫|藥|健康/, 'cross'], [/休閒|娛樂|旅|遊|運動|影/, 'leisure'], [/教育|書|學/, 'book'], [/繳費|費|稅|保險/, 'doc'],
     [/銀行|利息/, 'bank'], [/投資|股/, 'invest'], [/外幣/, 'globe']];
   function rowKey(r) {   // 店名有明確關鍵字就用對應插圖，否則用分類圖示
     var t = r.store || '';
+    if (/chatgpt|claude|openai|anthropic|^ai$/i.test(t.trim())) return 'phone';
     if (/酒/.test(t)) return 'beer';
     if (/高鐵/.test(t)) return 'train';
     if (/統聯|客運|巴士|公車/.test(t)) return 'car';
