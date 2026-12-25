@@ -496,6 +496,15 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
 .total .c{background:none;padding:0;margin-top:0;color:#B9C3D6}
 .total::before{top:8px}
 #list .day.dh .dsum{gap:0}#list .day.dh .dsum i+i{margin-left:12px;padding-left:12px;border-left:1px solid #CFC6B6}
+.mgh{display:grid;grid-template-columns:56px 1fr 56px;align-items:center}.mgh h3{margin:0;text-align:center}
+.mgh button{min-height:44px;background:none;font-weight:700;color:#9A6B1F}.mgh #mgBack{font-size:28px;text-align:left;color:var(--ink)}
+#mgTip{text-align:center}
+.mgfold{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;margin-top:10px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r2);background:var(--card);font-weight:600}.mgfold i{font-style:normal;color:var(--sub)}
+#mgList .mgrow{width:100%;text-align:left;padding-left:12px;padding-right:10px;background:var(--card);min-height:56px}
+.mgrow .mid span{display:block}.mgrow .ct{color:var(--sub);white-space:nowrap}.mgrow .go{color:var(--sub);font-size:20px}
+.mgrow .grip{width:44px;align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--sub);touch-action:none;-webkit-user-select:none;user-select:none}
+#mgList .mgrow.drag{position:relative;z-index:1;box-shadow:0 6px 18px rgba(20,35,60,.2)}
+#mgFoot #mgAdd{width:100%;margin-top:14px}#mgReBox .btn{width:100%}
 </style>
 </head>
 <body>
@@ -915,13 +924,14 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
 </div></div>
 
 <div id="mgSheet" class="sheet z2"><div class="in">
-  <h3 id="mgT"></h3>
-  <p class="hint" id="mgHint"></p>
+  <div class="mgh"><button id="mgBack" aria-label="返回">‹</button><h3 id="mgT"></h3><button id="mgSort">排序</button></div>
+  <p class="hint hide" id="mgTip">拖曳右側把手調整順序</p>
+  <div id="mgRuleBox"><button id="mgRule" class="mgfold"><span id="mgRuleT"></span><i>⌄</i></button><p class="hint hide" id="mgHint"></p></div>
   <div id="mgList"></div>
-  <div class="btns">
-    <button id="mgAdd" class="btn">＋ 新增</button>
-    <button id="mgRe" class="btn">套用到舊資料</button>
-    <button id="mgClose" class="btn p">完成</button>
+  <div id="mgFoot">
+    <button id="mgRe" class="mgfold"><span>套用到舊資料</span><i>›</i></button>
+    <div id="mgReBox" class="hide"><p class="hint">依目前的關鍵字，只處理分類是「其他」或品項空白的舊紀錄；已經填好的不會改。</p><button id="mgReOk" class="btn">確定套用</button></div>
+    <button id="mgAdd" class="btn p"></button>
   </div>
 </div></div>
 
@@ -2940,37 +2950,81 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   function openMg(kind) {
     S.mg = kind;
     $('setSheet').classList.remove('on');
-    $('mgT').textContent = kind === 'cat' ? '分類管理' : '品項管理';
-    $('mgHint').textContent = kind === 'cat'
-      ? '點一個分類可改名、換色、改關鍵字。店名含關鍵字就歸這一類；同時符合好幾類時，以比較長的關鍵字為準。↑↓ 調整順序。「' + S.fallback + '」放猜不到的，不能改名或刪除。'
-      : '品項是記帳時的選填標籤（例如 3C網路、戶外露營）。點一個品項可改名或改關鍵字；店名含關鍵字就自動帶入。';
-    renderMg();
+    var isCat = kind === 'cat';
+    $('mgT').textContent = isCat ? '分類管理' : '品項管理';
+    $('mgRuleT').textContent = isCat ? '分類規則' : '品項規則';
+    $('mgAdd').textContent = isCat ? '＋ 新增分類' : '＋ 新增品項';
+    $('mgHint').textContent = isCat
+      ? '店名含關鍵字就歸這一類；同時符合好幾類時，以比較長的關鍵字為準。「' + S.fallback + '」放猜不到的，不能改名、刪除或移動。'
+      : '品項是記帳時的選填標籤。店名含關鍵字就自動帶入。';
+    $('mgHint').classList.add('hide'); $('mgReBox').classList.add('hide');
+    S.sorting = false; renderMg();
     $('mask').classList.add('on'); $('mgSheet').classList.add('on');
   }
   function renderMg() {
     var box = $('mgList'); box.textContent = '';
-    var list = mgList();
-    list.forEach(function (it, i) {
-      var fb = (S.mg === 'cat' && it.name === S.fallback);
-      var row = el('div', 'mgrow');
-      if (S.mg === 'cat') { var d = el('span', 'dot'); d.style.background = it.color; row.appendChild(d); }
-      var mid = el('button', 'mid');
-      mid.appendChild(el('div', 'nm', it.name + '　' + countOf(it.name) + ' 筆'));
-      mid.appendChild(el('div', 'kw', it.keywords || '（沒有關鍵字）'));
-      mid.onclick = function () { openEd(it); };
+    var list = mgList(), sorting = !!S.sorting, isCat = S.mg === 'cat';
+    $('mgSort').textContent = sorting ? '完成' : '排序';
+    $('mgSort').classList.toggle('hide', list.length < 2);
+    $('mgTip').classList.toggle('hide', !sorting);
+    $('mgRuleBox').classList.toggle('hide', sorting); $('mgFoot').classList.toggle('hide', sorting);
+    list.forEach(function (it) {
+      var fb = (isCat && it.name === S.fallback);
+      var row = el(sorting ? 'div' : 'button', 'mgrow' + (fb ? ' fb' : ''));
+      row.setAttribute('data-n', it.name);
+      if (isCat) { var d = el('span', 'dot'); d.style.background = it.color; row.appendChild(d); }
+      var mid = el('span', 'mid');
+      mid.appendChild(el('span', 'nm', it.name));
+      if (!sorting) mid.appendChild(el('span', 'kw', it.keywords || '（沒有關鍵字）'));
       row.appendChild(mid);
-      var up = el('button', 'arr', '↑'), dn = el('button', 'arr', '↓');
-      var lastIdx = list.length - (S.mg === 'cat' ? 2 : 1);   // 分類的最後一個是「其他」，不參與
-      up.disabled = fb || i === 0; dn.disabled = fb || i >= lastIdx;
-      up.onclick = function () { moveItem(it.name, -1); };
-      dn.onclick = function () { moveItem(it.name, 1); };
-      row.appendChild(up); row.appendChild(dn);
+      row.appendChild(el('span', 'ct', countOf(it.name).toLocaleString('en-US') + ' 筆'));
+      if (!sorting) { row.appendChild(el('span', 'go', '›')); row.onclick = function () { openEd(it); }; }
+      else {
+        var h = el('span', 'grip', fb ? '' : '≡'); row.appendChild(h);
+        if (!fb) dragRow(h, row);
+      }
       box.appendChild(row);
     });
-    if (!list.length) box.appendChild(el('div', 'empty', '還沒有品項，按「＋ 新增」'));
+    if (!list.length) box.appendChild(el('div', 'empty', '還沒有品項'));
   }
-  function moveItem(name, dir) {
-    call({ action: S.mg + 'Move', name: name, dir: dir }).then(function (res) { setData(res); renderMg(); }).catch(function (e) { toast(e.message); });
+  function dragRow(h, row) {
+    h.onpointerdown = function (e) {
+      if (S.moving) return;
+      e.preventDefault();
+      var box = $('mgList'), rows = function () { return Array.prototype.slice.call(box.querySelectorAll('.mgrow')); };
+      var from = rows().indexOf(row), sc = $('mgSheet').querySelector('.in');
+      row.classList.add('drag'); haptic(8);
+      try { h.setPointerCapture(e.pointerId); } catch (x) {}
+      h.onpointermove = function (ev) {
+        var y = ev.clientY, r = sc.getBoundingClientRect();
+        if (y > Math.min(r.bottom, innerHeight) - 60) sc.scrollTop += 10; else if (y < r.top + 70) sc.scrollTop -= 10;
+        var others = rows().filter(function (x) { return x !== row && !x.classList.contains('fb'); }), before = null;
+        for (var i = 0; i < others.length; i++) { var b = others[i].getBoundingClientRect(); if (y < b.top + b.height / 2) { before = others[i]; break; } }
+        if (!before) before = box.querySelector('.mgrow.fb');
+        // 移動其他列而不是被拖的那列，避免手指的追蹤中斷
+        var list = rows().filter(function (x) { return x !== row; }), at = before ? list.indexOf(before) : list.length;
+        list.slice(0, at).forEach(function (x) { box.insertBefore(x, row); });
+        var prev = row; list.slice(at).forEach(function (x) { if (prev.nextSibling !== x) box.insertBefore(x, prev.nextSibling); prev = x; });
+      };
+      h.onpointerup = h.onpointercancel = function () {
+        h.onpointermove = h.onpointerup = h.onpointercancel = null;
+        row.classList.remove('drag');
+        moveItem(row.getAttribute('data-n'), rows().indexOf(row) - from);
+      };
+    };
+  }
+  // 後端一次只能移一格，拖幾格就依序送幾次；中途失敗就照後端實際順序重畫
+  function moveItem(name, delta) {
+    if (!delta) return;
+    var left = Math.abs(delta), dir = delta < 0 ? -1 : 1, kind = S.mg;
+    S.moving = true; $('mgSort').disabled = true; $('mgSort').textContent = '儲存中';
+    function end(msg) { S.moving = false; $('mgSort').disabled = false; renderMg(); toast(msg); }
+    (function step() {
+      call({ action: kind + 'Move', name: name, dir: dir }).then(function (res) {
+        setData(res);
+        if (--left > 0) step(); else end('已儲存');
+      }).catch(function (e) { end(e.message); });
+    })();
   }
   var edColor = '';
   function openEd(it) {
@@ -3531,8 +3585,11 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   $('mgCat').onclick = function () { openMg('cat'); };
   $('mgTag').onclick = function () { openMg('tag'); };
   $('mgAdd').onclick = function () { openEd(null); };
-  $('mgRe').onclick = recat;
-  $('mgClose').onclick = closeAll;
+  $('mgRe').onclick = function () { $('mgReBox').classList.toggle('hide'); };
+  $('mgReOk').onclick = function () { $('mgReBox').classList.add('hide'); recat(); };
+  $('mgRule').onclick = function () { $('mgHint').classList.toggle('hide'); };
+  $('mgSort').onclick = function () { S.sorting = !S.sorting; renderMg(); };
+  $('mgBack').onclick = function () { if (S.moving) return; $('mgSheet').classList.remove('on'); $('setSheet').classList.add('on'); };
   $('edCancel').onclick = closeEd;
   $('edSave').onclick = edSave;
   $('edDel').onclick = edDel;
