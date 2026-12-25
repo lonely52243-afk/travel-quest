@@ -379,7 +379,7 @@ body{background:var(--bg)}
   <div id="expBox">
   <div class="lab">分類</div>
   <div class="opts" id="fCats"></div>
-  <div class="lab">來源</div>
+  <div class="lab">付款方式</div>
   <div class="opts" id="fSrc"></div>
   <div id="cardBox" class="hide"><div class="lab">付款卡（選了才會增加那張卡的未繳）</div><div class="opts" id="fCard"></div></div>
   <div id="tagBox"><div class="lab">品項（選填）</div><div class="opts" id="fTags"></div></div>
@@ -1335,16 +1335,20 @@ body{background:var(--bg)}
     document.activeElement && document.activeElement.blur && document.activeElement.blur();
   }
   var fCard = '';
-  function drawCard() {
+  function drawSrc() {   // 付款方式只選一次：現金、Apple Pay…，以及每一張信用卡；選卡就等於「來源＝信用卡、付款卡＝那張卡」
     var cards = S.accounts.filter(function (a) { return a.type === '信用卡'; });
-    $('cardBox').classList.toggle('hide', !cards.length);
-    var names = ['不指定'].concat(cards.map(function (a) { return a.name; })), cur = cards.filter(function (a) { return a.id === fCard; })[0];
-    drawOpts('fCard', names, cur ? cur.name : '不指定', function (n) { var x = cards.filter(function (a) { return a.name === n; })[0]; fCard = x ? x.id : ''; });
+    var base = (S.sources || []).slice();
+    if (fSrc && base.indexOf(fSrc) < 0) base.push(fSrc);
+    var keepGeneric = fSrc === '信用卡' && !fCard && cards.length !== 1;   // 舊資料沒指定哪張卡時，保留原本的「信用卡」選項
+    var names = cards.length ? base.filter(function (n) { return n !== '信用卡' || keepGeneric; }).concat(cards.map(function (a) { return a.name; })) : base;
+    var cur = fSrc;
+    if (fSrc === '信用卡' && cards.length) { var cc = cards.filter(function (a) { return a.id === fCard; })[0]; if (cc) cur = cc.name; else if (cards.length === 1) { fCard = cards[0].id; cur = cards[0].name; } }
+    drawOpts('fSrc', names, cur, function (n) {
+      var x = cards.filter(function (a) { return a.name === n; })[0];
+      if (x) { fSrc = '信用卡'; fCard = x.id; } else { fSrc = n; fCard = ''; }
+    });
   }
-  function autoCard(src) {
-    var cards = S.accounts.filter(function (a) { return a.type === '信用卡'; });
-    if (src === '信用卡' && !fCard && cards.length === 1) { fCard = cards[0].id; drawCard(); }
-  }
+  function drawCard() { $('cardBox').classList.add('hide'); drawSrc(); }
   function openAdd() {
     S.editId = '';
     $('shT').textContent = '記一筆';
@@ -1355,7 +1359,7 @@ body{background:var(--bg)}
     setType(false, true);
     fTag = ''; drawTags();
     drawOpts('fCats', catNames(), fCat, function (n) { fCat = (fCat === n ? '' : n); });
-    drawOpts('fSrc', S.sources, fSrc, function (n) { fSrc = n; autoCard(n); });
+    drawSrc();
     openSheet();
     setTimeout(function () { $('fAmt').focus(); }, 260);
   }
@@ -1371,9 +1375,8 @@ body{background:var(--bg)}
     fCat = r.category; fSrc = r.source; fCard = r.card || ''; drawCard();
     $('fTime').value = localInput(r.time);
     $('shDel').classList.remove('hide'); $('shErr').textContent = '';
-    var srcs = S.sources.slice(); if (srcs.indexOf(fSrc) < 0 && fSrc) srcs.push(fSrc);
     drawOpts('fCats', catNames(), fCat, function (n) { fCat = n; });
-    drawOpts('fSrc', srcs, fSrc, function (n) { fSrc = n; autoCard(n); });
+    drawSrc();
     openSheet();
   }
   function save() {
@@ -2607,7 +2610,7 @@ body{background:var(--bg)}
   function chip(st) { return el('span', 'cch ' + (st === '已繳清' ? 'ok' : (st === '逾期' || st === '即將到期' ? 'warn' : 'mu')), st); }
   function daysTxt(n) { return n < 0 ? '已逾期 ' + (-n) + ' 天' : (n === 0 ? '今天' : '剩 ' + n + ' 天'); }
   function dueText(c) {
-    if (!c) return '還沒設定結帳日';
+    if (!c) return '';
     var b = c.bill;
     if (c.needBill && (!b || b.remain <= 0)) return '結帳日已過，請輸入帳單';
     if (b && b.remain > 0) return md(b.due) + ' 截止・' + daysTxt(b.days);
@@ -2663,70 +2666,15 @@ body{background:var(--bg)}
     body.appendChild(hero);
     setNum('ccAmt', a.balance, money);
 
-    if (!c) {
-      var sc = el('div', 'card');
-      sc.appendChild(el('h4', '', '設定這張卡'));
-      sc.appendChild(el('div', 'hint', '填結帳日和繳款日，才能算「本期刷卡」和繳款截止日。'));
-      var sb = el('button', 'btn p', '設定結帳日與繳款日'); sb.onclick = function () { openCcSet(a.id); };
-      sc.appendChild(sb); body.appendChild(sc);
-    } else {
-      var g = el('div', 'ccgrid');
-      [['本期刷卡', 'NT$ ' + money(c.spend), c.nSpend + ' 筆已指定這張卡'], ['結帳日', '每月 ' + c.cutoff + ' 日', daysTxt(c.daysToCut).replace('已逾期', '已過') + '（' + md(c.next) + '）'],
-        ['繳款截止日', c.bill && c.bill.remain > 0 ? md(c.bill.due) : '每月 ' + c.due + ' 日', c.bill && c.bill.remain > 0 ? daysTxt(c.bill.days) : (c.bill ? '上期已繳清' : '待輸入帳單')]].forEach(function (x, k) {
-        var cell = el('div', 'gi2' + (k === 2 && dueWarn(c) ? ' warn' : '')); cell.appendChild(el('div', 'k', x[0])); cell.appendChild(el('div', 'v', x[1])); cell.appendChild(el('div', 's', x[2])); g.appendChild(cell);
-      });
-      body.appendChild(g);
-    }
     var acts = el('div', 'ccact');
-    var b1 = el('button', 'btn', '查看本期消費'); b1.onclick = function () { CC.tab = 'det'; CC.range = 'cur'; renderCC(true); };
     var b2 = el('button', 'btn p', '繳卡費'); b2.onclick = function () { openPay(a.id); };
-    acts.appendChild(b1); acts.appendChild(b2); body.appendChild(acts);
-
-    if (S.cc && S.cc.unassigned && S.cc.unassigned.n > 0) {
-      var ub = el('button', 'ccnote', '有 ' + S.cc.unassigned.n + ' 筆信用卡消費還沒指定是哪張卡（合計 NT$ ' + money(S.cc.unassigned.sum) + '），不會算進未繳 ›');
-      ub.onclick = function () { CC.tab = 'det'; CC.range = 'un'; renderCC(true); };
-      body.appendChild(ub);
-    }
-    if (!c) { body.appendChild(ccTools(a, c)); return; }
-
-    var bc = el('div', 'card'), bh = el('h4', '', '銀行帳單');
-    if (c.bill) bh.appendChild(chip(c.bill.status));
-    bc.appendChild(bh);
-    function bl(k, v, cls) { var o = el('div', 'bd'); o.appendChild(el('span', '', k)); o.appendChild(el('b', cls || '', v)); bc.appendChild(o); }
-    if (c.needBill && (!c.bill || c.bill.remain <= 0)) {
-      bc.appendChild(el('div', 'hint', md(c.prev) + ' 已結帳，銀行帳單金額你輸入後才會顯示「應繳」。系統不會自己估算正式帳單。'));
-      if (c.est > 0) bl('參考：上一期已指定這張卡的消費', 'NT$ ' + money(c.est));
-    } else if (c.bill) {
-      bl('帳單金額（' + md(c.bill.end) + ' 結帳）', 'NT$ ' + money(c.bill.amount));
-      bl('已繳', 'NT$ ' + money(c.bill.paid));
-      bl('剩餘應繳', 'NT$ ' + money(c.bill.remain), c.bill.remain > 0 ? 'dn' : 'up');
-      bl('繳款截止', c.bill.due ? md(c.bill.due) + (c.bill.remain > 0 ? '（' + daysTxt(c.bill.days) + '）' : '') : '—');
-      if (c.needBill) bc.appendChild(el('div', 'hint', md(c.prev) + ' 又結帳了，記得輸入新的帳單。'));
-    }
-    var bb = el('button', 'more', (c.bill && !c.needBill ? '修改帳單' : '輸入帳單') + ' ›'); bb.onclick = function () { openCcBill(a.id); };
-    bc.appendChild(bb); body.appendChild(bc);
-
-    var pf = c.payFrom ? accById(c.payFrom) : null;
-    if (pf && c.bill && c.bill.remain > 0) {
-      var pc = el('div', 'card'); pc.appendChild(el('h4', '', '扣款準備'));
-      var o1 = el('div', 'bd'); o1.appendChild(el('span', '', '下次應繳')); o1.appendChild(el('b', '', 'NT$ ' + money(c.bill.remain))); pc.appendChild(o1);
-      var o2 = el('div', 'bd'); o2.appendChild(el('span', '', pf.name + ' 目前餘額')); o2.appendChild(el('b', '', 'NT$ ' + smoney(pf.balance))); pc.appendChild(o2);
-      var need = Math.max(0, c.bill.remain - pf.balance);
-      var o3 = el('div', 'bd'); o3.appendChild(el('span', '', need > 0 ? '尚需補入' : '餘額足夠')); o3.appendChild(el('b', need > 0 ? 'dn' : 'up', need > 0 ? 'NT$ ' + money(need) : '✓')); pc.appendChild(o3);
-      if (need > 0) {
-        var tb2 = el('button', 'more', '記錄轉入 ' + pf.name + ' ›'); tb2.onclick = function () { openTrfTo(pf.id, need); };
-        pc.appendChild(tb2);
-        pc.appendChild(el('div', 'hint', '這只是記帳（記下你自己轉了錢），App 不會幫你操作銀行。'));
-      }
-      body.appendChild(pc);
-    }
+    acts.appendChild(b2); body.appendChild(acts);
     body.appendChild(ccTools(a, c));
   }
   function ccTools(a, c) {
     var w = el('div', 'cctools');
-    var s1 = el('button', 'more', '卡片設定（結帳日、繳款日、額度、扣款帳戶）'); s1.onclick = function () { openCcSet(a.id); };
     var s2 = el('button', 'more', '校正未繳金額／改名／刪除卡片'); s2.onclick = function () { openAcc(a); };
-    w.appendChild(s1); w.appendChild(s2);
+    w.appendChild(s2);
     return w;
   }
   function openTrfTo(toId, amt) {
