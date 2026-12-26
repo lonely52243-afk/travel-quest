@@ -709,7 +709,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   <div class="opts" id="accType"></div>
   <div class="lab" id="accBalLab">餘額</div>
   <input id="accBal" class="fld amt" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
-  <div id="accApyBox" class="hide"><div class="lab">年利率 %（選填，只存在這支手機）</div><input id="accApy" class="fld" type="text" inputmode="decimal" autocomplete="off" placeholder="例如 0.8"></div>
+  <div id="accApyBox" class="hide"><div class="lab">年利率 %（選填）</div><input id="accApy" class="fld" type="text" inputmode="decimal" autocomplete="off" placeholder="例如 0.8"></div>
   <div id="accRateBox" class="hide"><div class="lab">幣別（3 個英文字母，例如 JPY、USD）</div><input id="accCur" class="fld" type="text" maxlength="3" autocapitalize="characters" autocomplete="off" placeholder="JPY"><div class="lab">匯率來源</div><div class="opts" id="accMode"></div><div class="lab">匯率（1 單位外幣＝幾元台幣）</div><input id="accRate" class="fld" type="text" inputmode="decimal" placeholder="例如：31.5" autocomplete="off"></div>
   <p class="hint" style="margin-top:10px" id="accHint"></p>
   <button id="accLogB" class="opt hide">異動紀錄</button>
@@ -738,7 +738,6 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   <div class="mgh"><button id="calBack" aria-label="返回">‹</button><h3>帳戶校正</h3><button id="calX" aria-label="關閉">×</button></div>
   <div id="calTabs"></div>
   <div id="calList"></div>
-  <p class="hint hide" id="calNote">利率是你自己填的，只存在這支手機。</p>
   <div id="calFoot"><button id="calClose" class="btn p">關閉</button></div>
 </div></div>
 
@@ -2192,7 +2191,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
       tabs.appendChild(o);
     });
     var box = $('calList'); box.textContent = '';
-    var apy = apyAll(), used = {}, shownApy = false;
+    var apy = apyAll(), used = {};
     CAL_GROUPS.forEach(function (g) {
       // 現金、投資等沒有自己的分頁，放在「全部」和「存款」裡
       if (calTab !== '全部' && calTab !== g[0] && !(calTab === '存款' && g[0] === '其他')) return;
@@ -2207,9 +2206,8 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
         var rt = el('span', 'rt');
         rt.appendChild(el('b', '', isDebtT(a.type) ? money(a.balance) : smoney(accVal(a))));
         if (isBankAcc(a.type, a.name)) {
-          var v = apy[a.id], has = typeof v === 'number';
+          var v = typeof a.apy === 'number' ? a.apy : apy[a.id], has = typeof v === 'number';
           rt.appendChild(el('small', has && v >= 1 ? 'hi' : '', has ? '年利率 ' + v.toFixed(v * 100 % 1 ? 3 : 2) + '%' : '利率未設定'));
-          if (has) shownApy = true;
         }
         b.appendChild(rt);
         b.onclick = function () { actClose(); openAcc(a); };
@@ -2217,7 +2215,6 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
       });
     });
     if (!box.firstChild) box.appendChild(el('p', 'hint', '這一類還沒有帳戶'));
-    $('calNote').classList.toggle('hide', !shownApy);
   }
   function openCal() { calTab = '全部'; drawCal(); $('mask').classList.add('on'); $('calSheet').classList.add('on'); $('calSheet').scrollTop = 0; }
 
@@ -2759,7 +2756,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
     $('accDel').classList.toggle('hide', !a);
     $('accLogB').classList.toggle('hide', !a);
     $('accLogBox').classList.add('hide'); $('accLogBox').textContent = '';
-    var av = a ? apyAll()[a.id] : undefined;
+    var av = a ? (typeof a.apy === 'number' ? a.apy : apyAll()[a.id]) : undefined;
     $('accApy').value = typeof av === 'number' ? String(av) : '';
     drawAccType(); accLabels();
     apyShow();
@@ -2777,12 +2774,15 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
     if (apyTxt !== '' && !(apyV >= 0 && apyV < 20)) { $('accErr').textContent = '年利率請填百分比數字，例如 0.8'; return; }
     var apyName = String($('accName').value).trim(), apyOn = isBankAcc(accType, apyName), apyId = accEdit ? accEdit.id : '';
     var body = { action: 'accSave', name: $('accName').value, type: accType, balance: bal, rate: rate > 0 ? rate : 1 };
+    if (apyOn) body.apy = apyV === null ? '' : apyV;
     if (accEdit) body.id = accEdit.id;
     $('accSave').disabled = true; $('accErr').textContent = '';
     call(body).then(function (res) {
       if (apyOn) {
         if (!apyId) res.accounts.forEach(function (x) { if (x.name === apyName) apyId = x.id; });
-        if (apyId) apySet(apyId, apyV);
+        // 新後端會存進試算表，手機上的暫存就清掉；還沒更新後端時先存在手機
+        var saved = res.accounts.filter(function (x) { return x.id === apyId; })[0];
+        if (apyId) apySet(apyId, saved && saved.apy !== undefined ? null : apyV);
       }
       if (accType !== '外幣') return res;
       var nm = String($('accName').value).trim(), id = accEdit ? accEdit.id : '';
