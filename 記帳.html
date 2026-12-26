@@ -2174,7 +2174,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   function apyAll() { try { return JSON.parse(lsGet('zz_apy') || '{}') || {}; } catch (e) { return {}; } }
   function apySet(id, v) { var m = apyAll(); if (v > 0 || v === 0) m[id] = v; else delete m[id]; lsSet('zz_apy', JSON.stringify(m)); }
   function isPayAcc(name) { return /街口|line\s?a?pa?y|悠遊|全支付|一卡通/i.test(String(name)); }
-  function isBankAcc(type, name) { return type === '活存' && !isPayAcc(name); }
+  function isBankAcc(type, name) { return (type === '活存' || type === '外幣') && !isPayAcc(name); }
   var calTab = '全部';
   var CAL_GROUPS = [['存款', '銀行存款'], ['外幣', '外幣'], ['支付', '電子支付'], ['其他', '現金與其他'], ['負債', '信用卡與貸款']];
   function calKind(a) {
