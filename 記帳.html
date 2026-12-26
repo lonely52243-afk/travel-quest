@@ -912,6 +912,20 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   </div>
 </div></div>
 
+<div id="yykSheet" class="sheet z2"><div class="in">
+  <div class="grab"></div>
+  <div class="shd" style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">匯入悠遊卡</h3><button id="yykClose" aria-label="關閉">✕</button></div>
+  <div class="btns" style="margin-bottom:6px"><button id="yykSheetB" class="btn">讀取驗算表「悠遊卡」分頁</button></div>
+  <a id="yykLink" class="btn" href="https://masweb.easycard.com.tw/CardSearch/search" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:6px;color:var(--ink)">開啟悠遊卡查詢網站 ↗</a>
+  <div class="lab">或貼上悠遊卡紀錄</div>
+  <textarea id="yykText" rows="6" placeholder="2026-12-26 18:00:00　扣款　日月亭128-微　95　…" style="width:100%;box-sizing:border-box;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px;background:transparent;color:var(--ink)"></textarea>
+  <div class="lab">從哪一天開始記</div>
+  <input id="yykFrom" type="date" style="width:100%;box-sizing:border-box;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px;background:transparent;color:var(--ink)">
+  <p style="font-size:14px;color:var(--sub)">只記扣款。加值、0 元、記過的會跳過。</p>
+  <div id="yykSum" aria-live="polite" style="font-size:15px;white-space:pre-line;margin:8px 0"></div>
+  <div class="btns"><button id="yykGo" class="btn p" disabled>匯入</button></div>
+</div></div>
+
 <div id="setSheet" class="sheet"><div class="in">
   <div class="grab"></div>
   <div class="shd"><h3>設定</h3><button id="setClose" aria-label="關閉">✕</button></div>
@@ -919,6 +933,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   <div class="sgrp">
     <button id="mgCat" class="srow"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg><span>分類管理</span><i>›</i></button>
     <button id="mgTag" class="srow"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM4 8l2-4h12l2 4M9 13h6"/></svg><span>品項管理</span><i>›</i></button>
+    <button id="yykB" class="srow"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg><span>匯入悠遊卡<em>貼上紀錄，只記扣款</em></span><i>›</i></button>
     <button id="trashB" class="srow"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg><span>最近刪除<em>可還原已刪除的紀錄</em></span><i>›</i></button>
   </div>
   <div class="lab">資料維護</div>
@@ -987,7 +1002,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
             isInc: false, tags: [], fallback: '其他', mg: '', ed: null, delArmed: false, cats: [], sources: [], ver: '',
             y: 0, m: 0, filter: '', editId: '', dupSel: {}, sw: null, swMoved: false };
   var $ = function (id) { return document.getElementById(id); };
-  var SHEETS = ['impSheet', 'toolSheet', 'trashSheet', 'actSheet', 'calSheet', 'detSheet', 'annSheet', 'holdSheet', 'trdSheet', 'stlSheet', 'divSheet', 'migSheet', 'sheet', 'filSheet', 'dupSheet', 'pendSheet', 'accSheet', 'trfSheet', 'payS', 'ccSetS', 'ccBillS', 'setSheet', 'mgSheet', 'edSheet', 'moSheet', 'catSheet', 'srcSheet', 'tagSheet'];
+  var SHEETS = ['yykSheet', 'impSheet', 'toolSheet', 'trashSheet', 'actSheet', 'calSheet', 'detSheet', 'annSheet', 'holdSheet', 'trdSheet', 'stlSheet', 'divSheet', 'migSheet', 'sheet', 'filSheet', 'dupSheet', 'pendSheet', 'accSheet', 'trfSheet', 'payS', 'ccSetS', 'ccBillS', 'setSheet', 'mgSheet', 'edSheet', 'moSheet', 'catSheet', 'srcSheet', 'tagSheet'];
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -1130,7 +1145,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   };
 
   var EXPIRED = '登入已過期，請重新登入';
-  var PLAIN = { invImportPreview: 1, list: 1, login: 1, opStatus: 1, health: 1, backupList: 1, restorePreview: 1, accLog: 1 };
+  var PLAIN = { yykRead: 1, invImportPreview: 1, list: 1, login: 1, opStatus: 1, health: 1, backupList: 1, restorePreview: 1, accLog: 1 };
   var inflight = {}, TIMEOUT_MS = 25000, RESEND_MAX = 1;
   function newOpId() { return 't' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 5); }
   function pendLoad() { try { return JSON.parse(lsGet('zz_ops') || '{}') || {}; } catch (e) { return {}; } }
@@ -3672,6 +3687,96 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   };
   $('toolClose').onclick = closeAll;
   $('reload').onclick = function () { closeAll(); load(false).then(function () { toast('已更新'); }); };
+  /* ---------- 匯入悠遊卡：只記扣款，加值不算支出 ---------- */
+  var yyk = { list: [], busy: false };
+  function yykCat(store) {
+    var names = (S.cats || []).map(function (c) { return c.name; });
+    if (/停車|日月亭/.test(store)) {
+      var hit = (S.cats || []).filter(function (c) { return String(c.keywords || '').split(/[,，、]/).some(function (k) { k = k.trim(); return k && k !== '停車' && store.indexOf(k) >= 0; }); })[0];
+      if (hit) return hit.name;
+      if (/日月亭/.test(store) && names.indexOf('機車') >= 0) return '機車';
+    }
+    return '交通';
+  }
+  function yykParse(text, from) {
+    var re = /(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})[\s,]+(\d{1,2}):(\d{2})(?::(\d{2}))?[\s,]+(扣款|自動加值|加值)[\s,]+([^\s,]+)[\s,]+(?:[^\d\s,][^\s,]*[\s,]+)?(\d+)/;
+    var out = { list: [], lines: 0, top: 0, zero: 0, early: 0, dup: 0 }, used = {};
+    var have = (S.rows || []).filter(function (r) { return r.source === '悠遊卡'; });
+    String(text).split(/\n/).forEach(function (line) {
+      var m = re.exec(line);
+      if (!m) return;
+      out.lines++;
+      if (m[7] !== '扣款') { out.top++; return; }
+      var amt = +m[9];
+      if (!(amt > 0)) { out.zero++; return; }
+      var day = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+      if (from && day < from) { out.early++; return; }
+      var t = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)).getTime();
+      var old = have.filter(function (r) { return !used[r.id] && r.amount === amt && Math.abs(r.time - t) < 60000; })[0];
+      if (old) { used[old.id] = 1; out.dup++; return; }
+      var park = /日月亭/.test(m[8]);
+      out.list.push({ time: t, amount: amt, store: m[8], category: yykCat(m[8]), note: park ? '機車停車' : '' });
+    });
+    return out;
+  }
+  function yykDraw() {
+    var x = yykParse($('yykText').value, $('yykFrom').value), sum = 0;
+    yyk.list = x.list;
+    x.list.forEach(function (r) { sum += r.amount; });
+    var t = '';
+    if ($('yykText').value.trim()) {
+      t = x.lines ? '要記 ' + x.list.length + ' 筆，共 $' + sum.toLocaleString() + '\n跳過：加值 ' + x.top + '、0 元 ' + x.zero + '、日期之前 ' + x.early + '、記過 ' + x.dup : '看不懂這段文字，請貼悠遊卡紀錄。';
+      var wrong = (S.rows || []).filter(function (r) { return r.status !== '已取消' && /悠遊卡?.*加值|加值.*悠遊/.test(r.store); }).length;
+      if (wrong) t += '\n注意：帳本裡有 ' + wrong + ' 筆「悠遊卡加值」支出，會重複，請刪除。';
+    }
+    $('yykSum').textContent = t;
+    $('yykGo').disabled = yyk.busy || !x.list.length;
+    $('yykGo').textContent = x.list.length ? '匯入 ' + x.list.length + ' 筆' : '匯入';
+  }
+  function yykRun() {
+    if (yyk.busy) return;
+    yyk.busy = true; $('yykGo').disabled = true; $('yykGo').textContent = '讀取中…';
+    var done = 0, total = 0;
+    call({ action: 'list' }).then(function (res) {
+      setData(res); yykDraw();
+      var todo = yyk.list.slice(); total = todo.length; $('yykGo').disabled = true;
+      return chain(todo.map(function (r) {
+        return function () {
+          $('yykGo').textContent = '匯入中 ' + (done + 1) + '/' + total;
+          return call({ action: 'add', type: 'expense', amount: r.amount, store: r.store, category: r.category, source: '悠遊卡', note: r.note, time: r.time, lite: 1 })
+            .then(function (res2) { done++; setData(res2); });
+        };
+      }));
+    }).then(function () {
+      yyk.busy = false; $('yykText').value = ''; yykDraw();
+      $('yykSum').textContent = total ? '已記下 ' + done + ' 筆。' : '沒有新的紀錄。';
+    }).catch(function (e) {
+      yyk.busy = false; yykDraw();
+      $('yykSum').textContent = '中斷：' + e.message + '\n已記 ' + done + ' 筆。再按一次匯入，記過的會跳過。';
+    });
+  }
+  $('yykB').onclick = function () {
+    closeAll();
+    $('yykFrom').value = lsGet('zz_yyk_from') || '2026-12-26';
+    yykDraw(); $('mask').classList.add('on'); $('yykSheet').classList.add('on');
+  };
+  $('yykClose').onclick = closeAll;
+  $('yykText').oninput = yykDraw;
+  $('yykFrom').onchange = function () { try { localStorage.setItem('zz_yyk_from', $('yykFrom').value); } catch (e) {} yykDraw(); };
+  $('yykGo').onclick = yykRun;
+  $('yykSheetB').onclick = function () {
+    var b = $('yykSheetB'); b.disabled = true; $('yykSum').textContent = '讀取中…';
+    call({ action: 'yykRead' }).then(function (r) {
+      var days = String(r.text).match(/\d{4}[-\/]\d{1,2}[-\/]\d{1,2}/g) || [];
+      var first = days.map(function (d) { var p = d.split(/[-\/]/); return p[0] + '-' + ('0' + p[1]).slice(-2) + '-' + ('0' + p[2]).slice(-2); }).sort()[0];
+      $('yykText').value = r.text;
+      if (first) $('yykFrom').value = first;   // 讀驗算表＝整張都算；不改貼上用的起始日
+      b.disabled = false; yykDraw();
+    }).catch(function (e) {
+      b.disabled = false; $('yykSum').textContent = /action|找不到這筆/.test(e.message) ? '後端還是舊版，請先部署 19.0.5。' : '讀取失敗：' + e.message;
+    });
+  };
+
   $('setClose').onclick = closeAll;
   $('mgCat').onclick = function () { openMg('cat'); };
   $('mgTag').onclick = function () { openMg('tag'); };
