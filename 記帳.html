@@ -505,6 +505,23 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
 .mgrow .grip{width:44px;align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--sub);touch-action:none;-webkit-user-select:none;user-select:none}
 #mgList .mgrow.drag{position:relative;z-index:1;box-shadow:0 6px 18px rgba(20,35,60,.2)}
 #mgFoot #mgAdd{width:100%;margin-top:14px}#mgReBox .btn{width:100%}
+#calSheet{padding-bottom:0}
+#calSheet .mgh #calBack{font-size:28px;text-align:left;color:var(--ink)}#calSheet .mgh #calX{font-size:30px;font-weight:400;text-align:right;color:var(--ink)}
+#calTabs{display:flex;justify-content:space-between;border-bottom:1px solid rgba(30,40,60,.14);padding:6px 0 10px}
+#calTabs button{min-height:40px;min-width:56px;padding:0 14px;border-radius:20px;background:none;font-weight:700;color:#77736A}
+#calTabs button.on{background:#1F2E4A;color:#fff}
+.calg{margin:16px 0 0;padding-bottom:8px;font-weight:800;border-bottom:1px solid rgba(30,40,60,.14);color:#1F2E4A}
+.calr{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;width:100%;min-height:62px;padding:8px 2px;background:none;text-align:left;border-bottom:1px solid rgba(30,40,60,.12);color:var(--ink)}
+.calr .ic{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px}
+.calr .ic.sm{font-size:13px}
+.calr .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.calr .rt{text-align:right}.calr .rt b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.calr .rt small{display:inline-block;font-size:12px;color:#77736A}
+.calr .rt small.hi{background:#E3EEDB;color:#3D6B2C;border-radius:9px;padding:2px 8px;font-weight:700}
+#calFoot{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(14px + env(safe-area-inset-bottom))}
+#calFoot .btn{width:100%;background:#1F2E4A;color:#fff;border-color:#1F2E4A}
+#rwNote em{font-style:normal;font-weight:400;font-size:13px;color:#8c8577}
+.row .mid .nt{font-size:14px;color:#1F2E4A;opacity:.8;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -623,6 +640,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   <div class="amtw"><small>NT$</small><input id="fAmt" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
   <label class="rw"><span class="k" id="storeLab">店名</span><input id="fStore" class="ed" type="text" maxlength="40" placeholder="例如：全家" autocomplete="off"><svg class="cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></label>
   <div id="expBox">
+    <label class="rw" id="rwNote"><span class="k">備註<em>（選填）</em></span><input id="fNote" class="ed" type="text" maxlength="40" placeholder="例如：台北到台中" autocomplete="off"></label>
     <div class="cath2"><span class="k">分類</span><button id="catAll" class="r">全部 <svg class="cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <div class="tiles" id="fQuick"></div>
     <div id="storeChips" class="stc"></div>
@@ -691,6 +709,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   <div class="opts" id="accType"></div>
   <div class="lab" id="accBalLab">餘額</div>
   <input id="accBal" class="fld amt" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
+  <div id="accApyBox" class="hide"><div class="lab">年利率 %（選填，只存在這支手機）</div><input id="accApy" class="fld" type="text" inputmode="decimal" autocomplete="off" placeholder="例如 0.8"></div>
   <div id="accRateBox" class="hide"><div class="lab">幣別（3 個英文字母，例如 JPY、USD）</div><input id="accCur" class="fld" type="text" maxlength="3" autocapitalize="characters" autocomplete="off" placeholder="JPY"><div class="lab">匯率來源</div><div class="opts" id="accMode"></div><div class="lab">匯率（1 單位外幣＝幾元台幣）</div><input id="accRate" class="fld" type="text" inputmode="decimal" placeholder="例如：31.5" autocomplete="off"></div>
   <p class="hint" style="margin-top:10px" id="accHint"></p>
   <button id="accLogB" class="opt hide">異動紀錄</button>
@@ -713,6 +732,14 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   <h3 id="actT">資產操作</h3>
   <div id="actList"></div>
   <div class="btns"><button id="actClose" class="btn">關閉</button></div>
+</div></div>
+
+<div id="calSheet" class="sheet"><div class="in">
+  <div class="mgh"><button id="calBack" aria-label="返回">‹</button><h3>帳戶校正</h3><button id="calX" aria-label="關閉">×</button></div>
+  <div id="calTabs"></div>
+  <div id="calList"></div>
+  <p class="hint hide" id="calNote">利率是你自己填的，只存在這支手機。</p>
+  <div id="calFoot"><button id="calClose" class="btn p">關閉</button></div>
 </div></div>
 
 <div id="trfSheet" class="sheet"><div class="in">
@@ -961,7 +988,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
             isInc: false, tags: [], fallback: '其他', mg: '', ed: null, delArmed: false, cats: [], sources: [], ver: '',
             y: 0, m: 0, filter: '', editId: '', dupSel: {}, sw: null, swMoved: false };
   var $ = function (id) { return document.getElementById(id); };
-  var SHEETS = ['impSheet', 'toolSheet', 'trashSheet', 'actSheet', 'detSheet', 'annSheet', 'holdSheet', 'trdSheet', 'stlSheet', 'divSheet', 'migSheet', 'sheet', 'filSheet', 'dupSheet', 'pendSheet', 'accSheet', 'trfSheet', 'payS', 'ccSetS', 'ccBillS', 'setSheet', 'mgSheet', 'edSheet', 'moSheet', 'catSheet', 'srcSheet', 'tagSheet'];
+  var SHEETS = ['impSheet', 'toolSheet', 'trashSheet', 'actSheet', 'calSheet', 'detSheet', 'annSheet', 'holdSheet', 'trdSheet', 'stlSheet', 'divSheet', 'migSheet', 'sheet', 'filSheet', 'dupSheet', 'pendSheet', 'accSheet', 'trfSheet', 'payS', 'ccSetS', 'ccBillS', 'setSheet', 'mgSheet', 'edSheet', 'moSheet', 'catSheet', 'srcSheet', 'tagSheet'];
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -1266,7 +1293,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
       var o = OPT[op], b = o.body, mark = o.failed ? 'bad' : 'wait';
       if (b.action === 'add') {
         if (b.type === 'income') S.income.unshift({ id: op, time: b.time || o.t, amount: b.amount, note: b.store || '薪資', sync: mark });
-        else S.rows.push({ id: op, time: b.time || o.t, amount: b.amount, store: b.store || '', category: b.category || S.fallback || '其他', source: b.source || '現金', status: '正常', tag: b.tag || '', card: b.card || '', sync: mark });
+        else S.rows.push({ id: op, time: b.time || o.t, amount: b.amount, store: b.store || '', category: b.category || S.fallback || '其他', source: b.source || '現金', status: '正常', tag: b.tag || '', card: b.card || '', note: b.note || '', sync: mark });
         return;
       }
       ['rows', 'income'].forEach(function (k) {
@@ -1279,7 +1306,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
           if (b.action === 'update') {
             c.amount = b.amount; if (b.time) c.time = b.time;
             if (k === 'income') c.note = b.store || '薪資';
-            else { c.store = b.store; if (b.category) c.category = b.category; c.source = b.source; if (b.tag !== undefined) c.tag = b.tag; if (b.card !== undefined) c.card = b.card; if (b.status) c.status = b.status; }
+            else { c.store = b.store; if (b.category) c.category = b.category; c.source = b.source; if (b.tag !== undefined) c.tag = b.tag; if (b.card !== undefined) c.card = b.card; if (b.note !== undefined) c.note = b.note; if (b.status) c.status = b.status; }
           }
           a[i] = c; return;
         }
@@ -1400,11 +1427,11 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   /* ---------- 復原用的小工具 ---------- */
   function renderPage(n) { if (n === 'asset') renderAsset(); else if (n === 'ana') renderAna(); else renderHome(); }
   function snapOf(r) {
-    return { inc: !!r.inc, amount: r.amount, store: r.store, category: r.category, source: r.source, tag: r.tag || '', time: r.time };
+    return { inc: !!r.inc, amount: r.amount, store: r.store, category: r.category, source: r.source, tag: r.tag || '', note: r.inc ? '' : (r.note || ''), time: r.time };
   }
   function addBody(x) {
     var b = { action: 'add', type: x.inc ? 'income' : 'expense', amount: x.amount, store: x.store, time: x.time };
-    if (!x.inc) { b.category = x.category; b.source = x.source; b.tag = x.tag; }
+    if (!x.inc) { b.category = x.category; b.source = x.source; b.tag = x.tag; b.note = x.note; }
     return b;
   }
   function readd(list) {
@@ -1519,6 +1546,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
       var ic = ico(r.inc ? 'income' : rowKey(r)); if (!r.inc) { ic.style.background = tint(col); ic.style.color = col; }
       var mid = el('div', 'mid');
       mid.appendChild(el('div', 'st', r.store || (r.inc ? r.note : '') || '（沒有店名）'));
+      if (!r.inc && r.note) mid.appendChild(el('div', 'nt', r.note));
       if (r.sync) mid.appendChild(el('div', 'sy' + (r.sync === 'bad' ? ' bad' : ''), r.sync === 'bad' ? '未同步，點一下重試' : '同步中…'));
       mid.appendChild(el('div', 'sb', r.inc ? (hm(r.time) + ' · 收入') : ([hm(r.time), srcText(r), r.category + (r.tag ? '·' + r.tag : ''), r.status === '已取消' ? '已取消' : (r.status === '待確認' ? '待確認' : '')].filter(function (x) { return x; }).join(' · '))));
       var am = el('div', 'am', (r.inc ? '+' : '−') + money(r.amount));
@@ -1635,7 +1663,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
     g.forEach(function (r) { if (r.id === keepId) keep = r; else others.push(r); });
     if (!keep) return;
     var orig = snapOf(keep), all = [keep].concat(others), changed = false;
-    var store = keep.store, cat = keep.category, tag = keep.tag || '';
+    var store = keep.store, cat = keep.category, tag = keep.tag || '', note = keep.note || '';
     if (merge) {
       if (isGeneric(store)) {
         var cand = others.filter(function (o) { return !isGeneric(o.store); }).sort(function (a, b) { return b.store.length - a.store.length; })[0];
@@ -1643,17 +1671,18 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
       }
       if (cat === S.fallback) { var c2 = all.filter(function (x) { return x.category !== S.fallback; })[0]; if (c2) cat = c2.category; }
       if (!tag) { var t2 = all.filter(function (x) { return x.tag; })[0]; if (t2) tag = t2.tag; }
-      changed = (store !== keep.store || cat !== keep.category || tag !== (keep.tag || ''));
+      if (!note) { var t3 = all.filter(function (x) { return x.note; })[0]; if (t3) note = t3.note; }
+      changed = (store !== keep.store || cat !== keep.category || tag !== (keep.tag || '') || note !== (keep.note || ''));
     }
     var steps = [];
-    if (changed) steps.push(function () { return call({ action: 'update', id: keep.id, type: 'expense', amount: keep.amount, store: store, category: cat, source: keep.source, tag: tag, time: keep.time }); });
+    if (changed) steps.push(function () { return call({ action: 'update', id: keep.id, type: 'expense', amount: keep.amount, store: store, category: cat, source: keep.source, tag: tag, note: note, time: keep.time }); });
     others.forEach(function (o) { steps.push(function () { return call({ action: 'delete', id: o.id }); }); });
     var snaps = others.map(snapOf);
     chain(steps).then(function (res) {
       if (res) setData(res);
       toast(merge ? '已合併' : '已刪除其他筆', '復原', function () {
         var undo = [];
-        if (changed) undo.push(function () { return call({ action: 'update', id: keep.id, type: 'expense', amount: orig.amount, store: orig.store, category: orig.category, source: orig.source, tag: orig.tag, time: orig.time }); });
+        if (changed) undo.push(function () { return call({ action: 'update', id: keep.id, type: 'expense', amount: orig.amount, store: orig.store, category: orig.category, source: orig.source, tag: orig.tag, note: orig.note, time: orig.time }); });
         snaps.forEach(function (x) { undo.push(function () { return call(addBody(x)); }); });
         chain(undo).then(function (r2) { if (r2) setData(r2); toast('已復原'); }).catch(function (e) { toast('復原失敗：' + e.message); });
       });
@@ -1854,7 +1883,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   function openAdd() {
     S.editId = '';
     $('shT').textContent = '記一筆';
-    $('fAmt').value = ''; $('fStore').value = '';
+    $('fAmt').value = ''; $('fStore').value = ''; $('fNote').value = '';
     fCat = ''; fSrc = '現金'; fCard = ''; drawCard();
     $('fTime').value = localInput(Date.now());
     $('shDel').classList.add('hide'); $('shErr').textContent = '';
@@ -1873,7 +1902,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
     setType(isInc, false);
     fTag = r.tag || ''; drawTags();
     $('shT').textContent = '修改';
-    $('fAmt').value = String(r.amount); $('fStore').value = r.store;
+    $('fAmt').value = String(r.amount); $('fStore').value = r.store; $('fNote').value = r.note && !isInc ? r.note : '';
     fCat = r.category; fSrc = r.source; fCard = r.card || ''; drawCard();
     $('fTime').value = localInput(r.time);
     $('shDel').classList.remove('hide'); $('shErr').textContent = '';
@@ -1886,7 +1915,7 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
     if (!(amt > 0)) { $('shErr').textContent = '請輸入金額'; return; }
     var t = new Date($('fTime').value).getTime();
     var body = { action: S.editId ? 'update' : 'add', type: S.isInc ? 'income' : 'expense', amount: amt, store: fixStore($('fStore').value), category: fCat, source: fSrc, tag: fTag, time: isNaN(t) ? 0 : t };
-    if (!S.isInc) body.card = fCard;
+    if (!S.isInc) { body.card = fCard; body.note = $('fNote').value.trim(); }
     if (!S.isInc && /卡費|信用卡/.test(body.store) && !window.confirm('繳卡費不用記支出（刷卡時記過就會重複）。仍要記這一筆嗎？')) return;
     if (!S.editId && !fTag) delete body.tag;
     if (S.editId) body.id = S.editId;
@@ -2143,6 +2172,55 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
       var u = el('button', 'trow'); u.appendChild(el('span', '', '立即更新行情與匯率')); u.onclick = function () { actClose(); refreshQuotes(true); }; box.appendChild(u);
     });
   }
+  function apyAll() { try { return JSON.parse(lsGet('zz_apy') || '{}') || {}; } catch (e) { return {}; } }
+  function apySet(id, v) { var m = apyAll(); if (v > 0 || v === 0) m[id] = v; else delete m[id]; lsSet('zz_apy', JSON.stringify(m)); }
+  function isPayAcc(name) { return /街口|line\s?a?pa?y|悠遊|全支付|一卡通/i.test(String(name)); }
+  function isBankAcc(type, name) { return type === '活存' && !isPayAcc(name); }
+  var calTab = '全部';
+  var CAL_GROUPS = [['存款', '銀行存款'], ['外幣', '外幣'], ['支付', '電子支付'], ['其他', '現金與其他'], ['負債', '信用卡與貸款']];
+  function calKind(a) {
+    if (isDebtT(a.type)) return '負債';
+    if (a.type === '外幣') return '外幣';
+    if (isPayAcc(a.name)) return '支付';
+    return a.type === '活存' ? '存款' : '其他';
+  }
+  function drawCal() {
+    var tabs = $('calTabs'); tabs.textContent = '';
+    ['全部', '存款', '外幣', '支付', '負債'].forEach(function (t) {
+      var o = el('button', t === calTab ? 'on' : '', t);
+      o.onclick = function () { calTab = t; drawCal(); };
+      tabs.appendChild(o);
+    });
+    var box = $('calList'); box.textContent = '';
+    var apy = apyAll(), used = {}, shownApy = false;
+    CAL_GROUPS.forEach(function (g) {
+      // 現金、投資等沒有自己的分頁，放在「全部」和「存款」裡
+      if (calTab !== '全部' && calTab !== g[0] && !(calTab === '存款' && g[0] === '其他')) return;
+      var list = S.accounts.filter(function (a) { return calKind(a) === g[0]; });
+      if (!list.length) return;
+      box.appendChild(el('div', 'calg', g[1]));
+      list.forEach(function (a) {
+        var b = el('button', 'calr'), ic = accBadge(a, used), cf = S.fx.cfg[a.id];
+        if (a.type === '外幣' && cf && cf.cur) { ic.textContent = cf.cur; ic.className = 'ic abg sm'; }
+        b.appendChild(ic);
+        b.appendChild(el('span', 'nm', a.name));
+        var rt = el('span', 'rt');
+        rt.appendChild(el('b', '', isDebtT(a.type) ? money(a.balance) : smoney(accVal(a))));
+        if (isBankAcc(a.type, a.name)) {
+          var v = apy[a.id], has = typeof v === 'number';
+          rt.appendChild(el('small', has && v >= 1 ? 'hi' : '', has ? '年利率 ' + v.toFixed(v * 100 % 1 ? 3 : 2) + '%' : '利率未設定'));
+          if (has) shownApy = true;
+        }
+        b.appendChild(rt);
+        b.onclick = function () { actClose(); openAcc(a); };
+        box.appendChild(b);
+      });
+    });
+    if (!box.firstChild) box.appendChild(el('p', 'hint', '這一類還沒有帳戶'));
+    $('calNote').classList.toggle('hide', !shownApy);
+  }
+  function openCal() { calTab = '全部'; drawCal(); $('mask').classList.add('on'); $('calSheet').classList.add('on'); $('calSheet').scrollTop = 0; }
+
   function openAct() { actMain(); $('mask').classList.add('on'); $('actSheet').classList.add('on'); }
 
   /* ---------- 股票／ETF 持股 ---------- */
@@ -2663,9 +2741,10 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
     var labels = ACC_TYPES.map(function (t) { return ACC_LABEL[t]; });
     drawOpts('accType', labels, ACC_LABEL[accType], function (n) {
       ACC_TYPES.forEach(function (t) { if (ACC_LABEL[t] === n) accType = t; });
-      accLabels();
+      accLabels(); apyShow();
     });
   }
+  function apyShow() { $('accApyBox').classList.toggle('hide', !isBankAcc(accType, $('accName').value)); }
   function openAcc(a, preset) {
     accEdit = a || null;
     accType = a ? a.type : (preset ? preset[1] : '活存');
@@ -2680,7 +2759,10 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
     $('accDel').classList.toggle('hide', !a);
     $('accLogB').classList.toggle('hide', !a);
     $('accLogBox').classList.add('hide'); $('accLogBox').textContent = '';
+    var av = a ? apyAll()[a.id] : undefined;
+    $('accApy').value = typeof av === 'number' ? String(av) : '';
     drawAccType(); accLabels();
+    apyShow();
     $('mask').classList.add('on'); $('accSheet').classList.add('on');
     if (!a) setTimeout(function () { $('accBal').focus(); }, 260);
   }
@@ -2691,10 +2773,17 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
     if (accType === '外幣' && !(rate > 0)) { $('accErr').textContent = '請輸入匯率'; return; }
     var cur = String($('accCur').value || '').toUpperCase().replace(/[^A-Z]/g, '');
     if (accType === '外幣' && !/^[A-Z]{3}$/.test(cur)) { $('accErr').textContent = '幣別請填 3 個英文字母，例如 JPY'; return; }
+    var apyTxt = String($('accApy').value).replace(/[%％\s]/g, ''), apyV = apyTxt === '' ? null : Number(apyTxt);
+    if (apyTxt !== '' && !(apyV >= 0 && apyV < 20)) { $('accErr').textContent = '年利率請填百分比數字，例如 0.8'; return; }
+    var apyName = String($('accName').value).trim(), apyOn = isBankAcc(accType, apyName), apyId = accEdit ? accEdit.id : '';
     var body = { action: 'accSave', name: $('accName').value, type: accType, balance: bal, rate: rate > 0 ? rate : 1 };
     if (accEdit) body.id = accEdit.id;
     $('accSave').disabled = true; $('accErr').textContent = '';
     call(body).then(function (res) {
+      if (apyOn) {
+        if (!apyId) res.accounts.forEach(function (x) { if (x.name === apyName) apyId = x.id; });
+        if (apyId) apySet(apyId, apyV);
+      }
       if (accType !== '外幣') return res;
       var nm = String($('accName').value).trim(), id = accEdit ? accEdit.id : '';
       if (!id) res.accounts.forEach(function (x) { if (x.name === nm) id = x.id; });
@@ -3160,7 +3249,9 @@ body:has(#pAsset:not(.hide)) .top :is(h1,h2,button,.ico,span){color:#fff}
   $('dupClose').onclick = closeAll;
   $('actBtn').onclick = openAct;
   $('aImp').onclick = openImp;
-  $('aCal').onclick = function () { actPick('校正哪個帳戶？', S.accounts, function (a) { actClose(); openAcc(a); }); $('mask').classList.add('on'); $('actSheet').classList.add('on'); };
+  $('aCal').onclick = openCal;
+  $('calX').onclick = $('calClose').onclick = closeAll;
+  $('calBack').onclick = function () { closeAll(); openAct(); };
   $('trashB').onclick = openTrash;
   $('trashClose').onclick = closeAll;
   $('actClose').onclick = closeAll;
